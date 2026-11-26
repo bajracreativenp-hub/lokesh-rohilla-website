@@ -94,7 +94,26 @@ export function extractTextFromLexical(lexical: unknown): string {
 }
 
 /**
- * Get active products from Payload CMS.
+ * Checks whether a CMS media URL is safe to render in production.
+ * On Vercel without BLOB_READ_WRITE_TOKEN, `/api/media/file/*` points to
+ * ephemeral `/tmp` storage that 404s across serverless invocations.
+ */
+export function isUsableMediaUrl(url?: string | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (
+    process.env.VERCEL &&
+    !process.env.BLOB_READ_WRITE_TOKEN &&
+    trimmed.startsWith("/api/media/file/")
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Get active products from Payload CMS, excluding obvious test/dummy records.
  */
 export async function getLiveProducts(): Promise<LiveProduct[]> {
   try {
@@ -110,7 +129,34 @@ export async function getLiveProducts(): Promise<LiveProduct[]> {
       limit: 50,
       depth: 1,
     });
-    return (result.docs as unknown as LiveProduct[]) ?? [];
+    const docs = (result.docs as unknown as LiveProduct[]) ?? [];
+    return docs
+      .filter((p) => {
+        const t = (p.title || "").trim().toLowerCase();
+        const s = (p.slug || "").trim().toLowerCase();
+        const d = (p.description || "").trim().toLowerCase();
+        if (t === "test book" || s === "hello" || d === "buy this book") {
+          return false;
+        }
+        return true;
+      })
+      .map((p) => {
+        const cleanTitle = (p.title || "").trim();
+        const rawUrl = p.image && typeof p.image === "object" ? p.image.url : undefined;
+        const rawAlt = p.image && typeof p.image === "object" ? p.image.alt?.trim() : undefined;
+        const safeAlt =
+          !rawAlt || rawAlt.length <= 3 || rawAlt.toLowerCase() === "hello"
+            ? `${cleanTitle} by Lokesh Rohilla — book cover`
+            : rawAlt;
+
+        return {
+          ...p,
+          title: cleanTitle,
+          image: isUsableMediaUrl(rawUrl)
+            ? { url: rawUrl!, alt: safeAlt }
+            : null,
+        };
+      });
   } catch (error) {
     console.warn("Could not query live products from Payload CMS:", error);
     return [];
@@ -118,7 +164,7 @@ export async function getLiveProducts(): Promise<LiveProduct[]> {
 }
 
 /**
- * Get upcoming & ongoing events from Payload CMS.
+ * Get upcoming, ongoing & completed events from Payload CMS with sanitized metadata.
  */
 export async function getLiveEvents(): Promise<LiveEvent[]> {
   try {
@@ -134,7 +180,42 @@ export async function getLiveEvents(): Promise<LiveEvent[]> {
       limit: 50,
       depth: 1,
     });
-    return (result.docs as unknown as LiveEvent[]) ?? [];
+    const docs = (result.docs as unknown as LiveEvent[]) ?? [];
+    return docs.map((e) => {
+      const cleanTitle = (e.title || "")
+        .trim()
+        .replace(/\bMarriot\b/gi, "Marriott");
+      const rawVenue = (e.venue || "").trim();
+      const isVirtualVenue = /^virtual$/i.test(rawVenue);
+      const resolvedLocationType: LiveEvent["locationType"] = isVirtualVenue
+        ? "virtual"
+        : e.locationType;
+      const resolvedVenue = isVirtualVenue
+        ? "Online (Live Cohort)"
+        : rawVenue || (resolvedLocationType === "in-person" ? "Kathmandu / New Delhi" : "Online (Live Cohort)");
+
+      const rawUrl =
+        e.bannerImage && typeof e.bannerImage === "object" ? e.bannerImage.url : undefined;
+      const rawAlt =
+        e.bannerImage && typeof e.bannerImage === "object" ? e.bannerImage.alt?.trim() : undefined;
+      const safeAlt =
+        !rawAlt || rawAlt.toLowerCase() === "hello" || rawAlt.length <= 3
+          ? `${cleanTitle} — live session banner`
+          : rawAlt;
+
+      const isPast = e.date ? new Date(e.date).getTime() <= Date.now() : false;
+
+      return {
+        ...e,
+        title: cleanTitle,
+        locationType: resolvedLocationType,
+        venue: resolvedVenue,
+        status: isPast ? "completed" : e.status,
+        bannerImage: isUsableMediaUrl(rawUrl)
+          ? { url: rawUrl!, alt: safeAlt }
+          : null,
+      };
+    });
   } catch (error) {
     console.warn("Could not query live events from Payload CMS:", error);
     return [];
@@ -340,10 +421,15 @@ export function resolveMediaUrl(
   urlFallback: string | null | undefined,
   defaultSrc: string,
 ): string {
-  if (upload && typeof upload === "object" && typeof upload.url === "string" && upload.url.trim()) {
+  if (
+    upload &&
+    typeof upload === "object" &&
+    typeof upload.url === "string" &&
+    isUsableMediaUrl(upload.url)
+  ) {
     return upload.url.trim();
   }
-  if (typeof urlFallback === "string" && urlFallback.trim()) {
+  if (typeof urlFallback === "string" && isUsableMediaUrl(urlFallback)) {
     return urlFallback.trim();
   }
   return defaultSrc;

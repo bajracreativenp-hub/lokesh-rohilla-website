@@ -5,7 +5,6 @@ import { FinalCta } from "@/components/sections/final-cta";
 import { Hero } from "@/components/sections/hero";
 import { HungerSection } from "@/components/sections/hunger-section";
 import { Testimonials } from "@/components/sections/testimonials";
-import { TransformationPillars } from "@/components/sections/transformation-pillars";
 import { TransformPaths } from "@/components/sections/transform-paths";
 import { WorkedWith } from "@/components/sections/worked-with";
 import { getSiteSettings, resolveMediaUrl } from "@/lib/cms";
@@ -100,7 +99,6 @@ export default async function HomePage() {
         videoUrl={settings.coachingVideoUrl || undefined}
       />
       <BrandStatement />
-      <TransformationPillars />
       <TransformPaths pathImages={pathImages} />
       {settings.diagnosticQuizActive !== false ? <DiagnosticSection /> : null}
       <Testimonials videoOverrides={videoOverrides} />

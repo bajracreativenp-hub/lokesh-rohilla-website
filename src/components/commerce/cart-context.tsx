@@ -169,7 +169,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ready,
       itemCount,
       subtotal,
-      currency: lines[0]?.currency ?? "USD",
+      currency: lines[0]?.currency ?? "INR",
       add,
       setQuantity,
       remove,

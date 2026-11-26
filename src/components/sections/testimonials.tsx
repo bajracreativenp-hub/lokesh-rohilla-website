@@ -51,6 +51,19 @@ export function Testimonials({
   const { googleReviews } = testimonials;
   const [activeVideo, setActiveVideo] = useState<{ label: string; videoUrl?: string } | null>(null);
 
+  const playableVideos = testimonials.videoSlots
+    .map((slot, index) => {
+      const override = videoOverrides?.[index];
+      return {
+        slot,
+        index,
+        finalLabel: override?.label?.trim() || slot.label,
+        finalSrc: override?.src?.trim() || slot.src,
+        finalVideoUrl: override?.videoUrl?.trim(),
+      };
+    })
+    .filter((item) => Boolean(item.finalVideoUrl));
+
   return (
     <section>
       <Container className="section-y">
@@ -61,14 +74,9 @@ export function Testimonials({
           size="lg"
         />
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-16 lg:grid-cols-12">
-          {testimonials.videoSlots.map((slot, index) => {
-            const override = videoOverrides?.[index];
-            const finalLabel = override?.label?.trim() || slot.label;
-            const finalSrc = override?.src?.trim() || slot.src;
-            const finalVideoUrl = override?.videoUrl?.trim();
-
-            return (
+        {playableVideos.length > 0 ? (
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-16 lg:grid-cols-12">
+            {playableVideos.map(({ slot, index, finalLabel, finalSrc, finalVideoUrl }) => (
               <Reveal
                 key={`${finalLabel}-${index}`}
                 delay={index * 0.08}
@@ -88,12 +96,12 @@ export function Testimonials({
                   />
                 </div>
               </Reveal>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        ) : null}
 
         {/* Google Reviews Rating Banner */}
-        <div className="mt-8 sm:mt-10 flex flex-col gap-5 sm:gap-6">
+        <div className={`${playableVideos.length > 0 ? "mt-8 sm:mt-10" : "mt-12 md:mt-16"} flex flex-col gap-5 sm:gap-6`}>
           <Reveal delay={0.1}>
             <div className="flex flex-col gap-6 rounded-panel bg-surface p-5 sm:p-7 md:p-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
               <div className="flex flex-col gap-3">

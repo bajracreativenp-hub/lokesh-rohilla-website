@@ -72,6 +72,7 @@ export function Nav() {
 
   const triggerRefs = useRef<(HTMLElement | null)[]>([]);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOpenedRef = useRef<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const diagnosticRef = useRef<HTMLDivElement>(null);
 
@@ -85,6 +86,7 @@ export function Nav() {
       clearTimeout(closeTimer.current);
       closeTimer.current = null;
     }
+    hoverOpenedRef.current = null;
     setOpenEntry(null);
     setHoveredEntry(null);
   }, []);
@@ -93,7 +95,8 @@ export function Nav() {
   useEffect(() => {
     setDiagnosticOpen(false);
     setMobileOpen(false);
-  }, [pathname]);
+    closeAll();
+  }, [pathname, closeAll]);
 
   // Click outside closes diagnostic dropdown
   useEffect(() => {
@@ -161,9 +164,10 @@ export function Nav() {
   const scheduleClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = setTimeout(() => {
+      hoverOpenedRef.current = null;
       setOpenEntry(null);
       setHoveredEntry(null);
-    }, 140);
+    }, 180);
   };
   const cancelClose = () => {
     if (closeTimer.current) {
@@ -241,7 +245,7 @@ export function Nav() {
 
           <nav
             aria-label="Primary"
-            className="hidden xl:block"
+            className="hidden lg:block"
             onMouseLeave={() => setHoveredEntry(null)}
           >
             <ul className="flex items-center gap-1">
@@ -277,6 +281,11 @@ export function Nav() {
                         aria-haspopup="true"
                         onClick={() => {
                           cancelClose();
+                          if (openEntry === entry.label && hoverOpenedRef.current === entry.label) {
+                            hoverOpenedRef.current = null;
+                            return;
+                          }
+                          hoverOpenedRef.current = null;
                           setOpenEntry((currentEntry) =>
                             currentEntry === entry.label ? null : entry.label,
                           );
@@ -284,7 +293,10 @@ export function Nav() {
                         onMouseEnter={() => {
                           cancelClose();
                           setHoveredEntry(entry.label);
-                          setOpenEntry(entry.label);
+                          if (openEntry !== entry.label) {
+                            hoverOpenedRef.current = entry.label;
+                            setOpenEntry(entry.label);
+                          }
                         }}
                         onKeyDown={(e) => onTriggerKeyDown(e, index)}
                         className={`relative z-10 flex items-center gap-1.5 rounded-pill px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ease-brand hover:text-accent ${
@@ -306,9 +318,11 @@ export function Nav() {
                           triggerRefs.current[index] = el;
                         }}
                         href={entry.href}
+                        prefetch={false}
                         aria-current={current ? "page" : undefined}
                         onMouseEnter={() => {
                           cancelClose();
+                          hoverOpenedRef.current = null;
                           setHoveredEntry(entry.label);
                           setOpenEntry(null);
                         }}
@@ -333,7 +347,7 @@ export function Nav() {
                               ? { duration: 0 }
                               : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
                           }
-                          className="absolute left-0 top-[calc(100%_+_8px)] z-10 w-[21rem] max-h-[calc(100dvh_-_7rem)] overflow-y-auto overscroll-contain rounded-card border border-hairline bg-canvas p-5 shadow-lift"
+                          className="absolute left-0 top-[calc(100%_+_8px)] z-50 w-[21rem] max-h-[calc(100dvh_-_7rem)] overflow-y-auto overscroll-contain rounded-card border border-hairline bg-canvas p-5 shadow-lift"
                           onMouseEnter={cancelClose}
                         >
                           <ul id={panelId} aria-label={entry.label} className="flex flex-col gap-4">
@@ -341,6 +355,7 @@ export function Nav() {
                               <li key={child.href}>
                                 <Link
                                   href={child.href}
+                                  prefetch={false}
                                   onClick={closeAll}
                                   aria-current={isCurrent(child.href) ? "page" : undefined}
                                   className="group flex flex-col gap-0.5 rounded-input p-1.5 -m-1.5 transition-colors duration-200 ease-brand hover:bg-surface"
@@ -486,7 +501,7 @@ export function Nav() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
               aria-controls={mobileId}
-              className="inline-flex size-11 items-center justify-center rounded-pill border border-hairline-strong text-ink transition-all duration-200 ease-brand hover:border-accent hover:text-accent active:scale-95 xl:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-pill border border-hairline-strong text-ink transition-all duration-200 ease-brand hover:border-accent hover:text-accent active:scale-95 lg:hidden"
             >
               <span className="sr-only">{mobileOpen ? "Close menu" : "Open menu"}</span>
               {mobileOpen ? (
@@ -503,7 +518,8 @@ export function Nav() {
         <div
           id={mobileId}
           hidden={!mobileOpen}
-          className="max-h-[calc(100dvh_-_72px)] overflow-y-auto border-t border-hairline bg-canvas xl:hidden"
+          data-mobile-panel
+          className="max-h-[calc(100dvh_-_72px)] overflow-y-auto border-t border-hairline bg-canvas lg:hidden"
         >
           <nav aria-label="Primary mobile" className="mx-auto max-w-[1400px] px-5 py-6 md:px-8">
             <ul className="flex flex-col">

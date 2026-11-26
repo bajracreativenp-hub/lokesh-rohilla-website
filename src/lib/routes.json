@@ -11,6 +11,8 @@
     "/blog",
     "/gallery",
     "/contact",
+    "/privacy",
+    "/terms",
     "/cart",
     "/checkout",
     "/account"
@@ -81,6 +83,7 @@
     { "from": "/contact/corporate-training", "to": "/services/leaders-teams#enquiry" },
     { "from": "/contact/office", "to": "/contact#office-details" },
     { "from": "/contact/social", "to": "/contact#social-media" },
-    { "from": "/contact/newsletter", "to": "/contact#join-newsletter" }
+    { "from": "/contact/newsletter", "to": "/contact#join-newsletter" },
+    { "from": "/login", "to": "/account" }
   ]
 }

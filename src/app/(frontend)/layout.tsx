@@ -464,8 +464,12 @@ export const metadata: Metadata = {
     template: "%s | Lokesh Rohilla",
   },
   description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: SITE_ORIGIN,
+  },
   openGraph: {
     type: "website",
+    url: SITE_ORIGIN,
     siteName: "Lokesh Rohilla",
     title: "Lokesh Rohilla | Business Consultant, Mentor, Transformation Leader",
     description: SITE_DESCRIPTION,

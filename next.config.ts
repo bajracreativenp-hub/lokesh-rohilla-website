@@ -77,6 +77,11 @@ const nextConfig: NextConfig = {
       must not survive into a real personal brand site. `ImageSlot` will render
       its pending state again with no other change.
     */
+    localPatterns: [
+      {
+        pathname: "/**",
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",

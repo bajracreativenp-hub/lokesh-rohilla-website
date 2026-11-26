@@ -1,34 +1,28 @@
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
-
-import { PendingNote } from "@/components/ui/layout";
-import { ImageSlot } from "@/components/ui/portrait-slot";
-import { Reveal, RevealGroup } from "@/components/ui/reveal";
 import { BlogSearch } from "@/components/pages/blog-search";
 import { ContactForm } from "@/components/pages/contact-form";
 import { BusinessHealthChecker } from "@/components/pages/health-checker";
 import { LeadForm } from "@/components/pages/leads/generic-form";
 import { PhotoBand } from "@/components/pages/photo-band";
 import { Timeline } from "@/components/pages/timeline";
+import { PendingNote } from "@/components/ui/layout";
+import { ImageSlot } from "@/components/ui/portrait-slot";
+import { Reveal, RevealGroup } from "@/components/ui/reveal";
 import { formPresets } from "@/lib/forms";
 import type { Block } from "@/lib/page-content";
 
-/**
- * Renders one block from `page-content.ts`.
- *
- * Six kinds plus three interactive ones. Each is laid out deliberately rather
- * than pushed through a generic card component, because a stack of identical
- * cards for six different kinds of content is what makes a site look generated.
- */
 export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
   switch (block.kind) {
     case "prose":
       return (
         <div className="flex flex-col gap-6">
-          <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-            {block.title}
-          </h2>
+          {block.title ? (
+            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+              {block.title}
+            </h2>
+          ) : null}
           <div className="measure flex flex-col gap-4">
             {block.paragraphs.map((paragraph) => (
               <p
@@ -45,42 +39,79 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
     case "cards":
       return (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
-            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-              {block.title}
-            </h2>
-            {block.lede ? (
-              <p className="measure text-base leading-relaxed text-ink-muted">{block.lede}</p>
-            ) : null}
-          </div>
+          {block.title || block.lede ? (
+            <div className="flex flex-col gap-3">
+              {block.title ? (
+                <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+                  {block.title}
+                </h2>
+              ) : null}
+              {block.lede ? (
+                <p className="measure text-base leading-relaxed text-ink-muted">{block.lede}</p>
+              ) : null}
+            </div>
+          ) : null}
           <RevealGroup
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-            stagger={0.06}
-            distance={16}
+            stagger={0.05}
+            distance={12}
           >
-            {block.items.map((item) =>
-              item.href ? (
-                /* A card with a destination is a link in its entirety, so the
-                   whole surface is the hit target rather than just the title. */
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className="group flex h-full flex-col gap-3 rounded-card border border-transparent bg-surface p-6 transition-all duration-300 ease-brand hover:-translate-y-1 hover:border-hairline hover:shadow-lift active:translate-y-0 active:scale-[0.99]"
-                >
-                  <h3 className="text-display-4 leading-tight transition-colors duration-200 ease-brand group-hover:text-accent">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-accent">
-                    Read more
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 transition-transform duration-200 ease-brand group-hover:translate-x-1"
-                      weight="bold"
-                    />
-                  </span>
-                </Link>
-              ) : (
+            {block.items.map((item) => {
+              if (item.href) {
+                const isExternal = item.href.startsWith("http");
+                const ctaLabel = item.ctaLabel || (isExternal ? "Open channel" : "Explore details");
+
+                if (isExternal) {
+                  return (
+                    <a
+                      key={item.title}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex h-full flex-col gap-3 rounded-card border border-transparent bg-surface p-6 transition-all duration-300 ease-brand hover:-translate-y-1 hover:border-hairline hover:shadow-lift active:translate-y-0 active:scale-[0.99]"
+                    >
+                      {item.meta ? <p className="eyebrow">{item.meta}</p> : null}
+                      <h3 className="text-display-4 leading-tight transition-colors duration-200 ease-brand group-hover:text-accent">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
+                      <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-accent">
+                        {ctaLabel}
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0 transition-transform duration-200 ease-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          weight="bold"
+                        />
+                      </span>
+                    </a>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.title}
+                    href={item.href}
+                    prefetch={false}
+                    className="group flex h-full flex-col gap-3 rounded-card border border-transparent bg-surface p-6 transition-all duration-300 ease-brand hover:-translate-y-1 hover:border-hairline hover:shadow-lift active:translate-y-0 active:scale-[0.99]"
+                  >
+                    {item.meta ? <p className="eyebrow">{item.meta}</p> : null}
+                    <h3 className="text-display-4 leading-tight transition-colors duration-200 ease-brand group-hover:text-accent">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-accent">
+                      {ctaLabel}
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 transition-transform duration-200 ease-brand group-hover:translate-x-1"
+                        weight="bold"
+                      />
+                    </span>
+                  </Link>
+                );
+              }
+
+              return (
                 <article
                   key={item.title}
                   className="flex h-full flex-col gap-3 rounded-card border border-transparent bg-surface p-6 transition-all duration-300 ease-brand hover:-translate-y-0.5 hover:border-hairline hover:shadow-card"
@@ -89,8 +120,8 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
                   <h3 className="text-display-4 leading-tight">{item.title}</h3>
                   <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
                 </article>
-              ),
-            )}
+              );
+            })}
           </RevealGroup>
         </div>
       );
@@ -99,17 +130,19 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
       return (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-              {block.title}
-            </h2>
+            {block.title ? (
+              <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+                {block.title}
+              </h2>
+            ) : null}
             {block.lede ? (
               <p className="measure text-base leading-relaxed text-ink-muted">{block.lede}</p>
             ) : null}
           </div>
           <RevealGroup
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-            stagger={0.06}
-            distance={16}
+            stagger={0.05}
+            distance={12}
           >
             {block.items.map((item) => (
               <div
@@ -127,15 +160,11 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
     case "timeline":
       return (
         <div className="flex flex-col gap-6">
-          {/*
-            The heading stays an h2 rather than moving inside the carousel. It
-            names the whole set of phases and belongs to the section, and it also
-            means the carousel itself does not need to carry the label, which
-            would otherwise be announced twice.
-          */}
-          <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-            {block.title}
-          </h2>
+          {block.title ? (
+            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+              {block.title}
+            </h2>
+          ) : null}
           {block.lede ? (
             <p className="measure text-base leading-relaxed text-ink-muted">{block.lede}</p>
           ) : null}
@@ -147,21 +176,19 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
       return (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-              {block.title}
-            </h2>
+            {block.title ? (
+              <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+                {block.title}
+              </h2>
+            ) : null}
             {block.lede ? (
               <p className="measure text-base leading-relaxed text-ink-muted">{block.lede}</p>
             ) : null}
           </div>
-          {/*
-            Not a plain bulleted ul. Items become numbered rows in a two column
-            grid, which reads as an index rather than a spec sheet.
-          */}
           <RevealGroup
             className="grid gap-x-8 gap-y-4 sm:grid-cols-2"
-            stagger={0.05}
-            distance={14}
+            stagger={0.04}
+            distance={12}
           >
             {block.items.map((item, index) => (
               <p
@@ -197,6 +224,7 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
           </div>
           <Link
             href={block.href}
+            prefetch={false}
             className="group inline-flex h-12 shrink-0 items-center gap-2 rounded-pill bg-accent px-6 text-sm font-bold text-accent-ink transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:brightness-110 hover:shadow-card active:translate-y-0 active:scale-[0.98]"
           >
             {block.label}
@@ -217,6 +245,7 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
           </div>
           <Link
             href={block.href}
+            prefetch={false}
             className="group inline-flex h-12 shrink-0 items-center gap-2 rounded-pill bg-accent px-6 text-sm font-bold text-accent-ink transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:brightness-110 hover:shadow-card active:translate-y-0 active:scale-[0.98]"
           >
             {block.label}
@@ -233,9 +262,11 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
       return (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-              {block.title}
-            </h2>
+            {block.title ? (
+              <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+                {block.title}
+              </h2>
+            ) : null}
             {block.lede ? (
               <p className="measure text-base leading-relaxed text-ink-muted">{block.lede}</p>
             ) : null}
@@ -243,35 +274,59 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
           <RevealGroup
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
             stagger={0.05}
-            distance={16}
+            distance={12}
           >
-            {block.items.map((item) => (
-              <figure
-                key={item.label}
-                className="group flex h-full flex-col overflow-hidden rounded-card border border-hairline bg-surface transition-all duration-300 ease-brand hover:-translate-y-1 hover:border-hairline-strong hover:shadow-card"
-              >
-                {/*
-                  ImageSlot rather than a second hand rolled slot. It already
-                  renders the placeholder surface, reserves the exact aspect ratio
-                  and emits the `data-asset-slot` and `data-asset-spec` attributes
-                  that make the rendered page a machine readable asset manifest.
-                  Duplicating that markup here meant two places to forget those
-                  attributes.
-                */}
-                <ImageSlot
-                  label={item.label}
-                  ratio={item.ratio}
-                  spec={item.spec}
-                  /* Demo only. Absent means the pending slot renders. */
-                  src={item.src}
-                  alt={item.alt}
-                />
-                <figcaption className="flex flex-col gap-1 p-5">
-                  <p className="text-sm font-bold text-ink">{item.label}</p>
-                  {item.meta ? <p className="text-xs text-ink-muted">{item.meta}</p> : null}
-                </figcaption>
-              </figure>
-            ))}
+            {block.items.map((item) =>
+              item.href ? (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  prefetch={false}
+                  className="group flex h-full flex-col overflow-hidden rounded-card border border-hairline bg-surface transition-all duration-300 ease-brand hover:-translate-y-1 hover:border-hairline-strong hover:shadow-card"
+                >
+                  <ImageSlot
+                    label={item.label}
+                    ratio={item.ratio}
+                    spec={item.spec}
+                    src={item.src}
+                    alt={item.alt}
+                  />
+                  <div className="flex flex-1 flex-col justify-between gap-3 p-5">
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm font-bold text-ink transition-colors group-hover:text-accent">
+                        {item.label}
+                      </p>
+                      {item.meta ? <p className="text-xs text-ink-muted">{item.meta}</p> : null}
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-accent">
+                      <span>Read essay</span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="size-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        weight="bold"
+                      />
+                    </span>
+                  </div>
+                </Link>
+              ) : (
+                <figure
+                  key={item.label}
+                  className="group flex h-full flex-col overflow-hidden rounded-card border border-hairline bg-surface transition-all duration-300 ease-brand hover:-translate-y-1 hover:border-hairline-strong hover:shadow-card"
+                >
+                  <ImageSlot
+                    label={item.label}
+                    ratio={item.ratio}
+                    spec={item.spec}
+                    src={item.src}
+                    alt={item.alt}
+                  />
+                  <figcaption className="flex flex-col gap-1 p-5">
+                    <p className="text-sm font-bold text-ink">{item.label}</p>
+                    {item.meta ? <p className="text-xs text-ink-muted">{item.meta}</p> : null}
+                  </figcaption>
+                </figure>
+              ),
+            )}
           </RevealGroup>
         </div>
       );
@@ -289,14 +344,11 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
     case "photo":
       return (
         <div className="flex flex-col gap-6">
-          {/*
-            The heading stays an h2 here, matching every other block. The photograph
-            is a `figure` with its own `figcaption`, so it is not double announced:
-            the caption names the engagement and the slot carries the asset label.
-          */}
-          <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
-            {block.title}
-          </h2>
+          {block.title ? (
+            <h2 className="text-display-3 max-w-[20ch] leading-[1.12] text-balance">
+              {block.title}
+            </h2>
+          ) : null}
           <PhotoBand photo={block.photo} title={block.photo.label} />
         </div>
       );
@@ -304,12 +356,6 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
     case "form": {
       const preset = formPresets[block.form];
 
-      /*
-        The contact form is the one fully interactive form on the site: real
-        validation, real error states, a focusable error summary. It is swapped
-        in here rather than duplicating it, so it lives in one component and the
-        registry stays a single source of truth.
-      */
       if (block.form === "contact") {
         return (
           <div className="flex flex-col gap-6">
@@ -319,13 +365,22 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
         );
       }
 
+      const resolvedFormType =
+        block.form === "corporate" || block.form === "masterclass" || block.form === "event"
+          ? "workshop_booking"
+          : block.form === "newsletter"
+            ? "contact_inquiry"
+            : "consultation_request";
+
       return (
         <div className="flex flex-col gap-6">
-          <h2 className="text-display-3 max-w-[24ch] leading-[1.12] text-balance">
-            {block.title}
-          </h2>
+          {block.title ? (
+            <h2 className="text-display-3 max-w-[24ch] leading-[1.12] text-balance">
+              {block.title}
+            </h2>
+          ) : null}
           <div className="rounded-panel bg-surface p-7 md:p-10">
-            <LeadForm fields={block.fields || preset.fields} />
+            <LeadForm fields={block.fields || preset.fields} formType={resolvedFormType} />
           </div>
           <PendingNote>{preset.pending}</PendingNote>
         </div>
@@ -334,7 +389,4 @@ export function BlockView({ block, dark }: { block: Block; dark: boolean }) {
   }
 }
 
-/**
- * Re-exported so pages do not need to import two modules for one component.
- */
 export { Reveal };

@@ -124,7 +124,7 @@ export function VideoModal({ isOpen, onClose, title, videoSrc }: VideoModalProps
                   </div>
                   <p className="text-base font-semibold text-white">{title}</p>
                   <p className="max-w-md text-xs text-neutral-400">
-                    Live keynote and strategy session archive. Add a YouTube, Vimeo, or MP4 video URL in Admin → Appearance &amp; Landing Page to stream directly.
+                    Session recording is being prepared for publication. Contact connect@lokeshrohilla.com to request briefing notes or attend the next live cohort.
                   </p>
                 </div>
               )}

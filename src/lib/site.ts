@@ -17,6 +17,7 @@
  * Repeats elsewhere on the page are demoted to text links, never buttons.
  */
 
+import type { Metadata } from "next";
 import { NAV } from "@/lib/ia";
 
 export type NavItem = {
@@ -105,3 +106,56 @@ export const SITE_ORIGIN =
 
 /** Shared page width. Used by the container primitive and every section. */
 export const pageMaxWidth = "max-w-[1400px]";
+
+/**
+ * Generates consistent per-route SEO metadata with explicit canonical URL,
+ * route-specific Open Graph tags (including og:url), and Twitter card tags.
+ */
+export function buildPageMetadata({
+  title,
+  description,
+  path,
+  noIndex = false,
+  type = "website",
+  image = "/og-image.png",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  noIndex?: boolean;
+  type?: "website" | "article";
+  image?: string;
+}): Metadata {
+  const canonicalUrl = `${SITE_ORIGIN}${path === "/" ? "" : path}`;
+  const fullTitle = `${title} | Lokesh Rohilla`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      type,
+      url: canonicalUrl,
+      siteName: "Lokesh Rohilla",
+      title: fullTitle,
+      description,
+      images: [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: fullTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+      images: [image],
+    },
+    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
+  };
+}

@@ -98,8 +98,8 @@ export function ContentPage({ page }: { page: PageDef }) {
             }`}
           >
             <Container>
-              <Reveal distance={20}>
-                <div className="flex flex-col gap-10">
+              <div className="flex flex-col gap-10">
+                <Reveal distance={12}>
                   <div className="flex max-w-[54rem] flex-col gap-4">
                     <h2 className="text-display-2 max-w-[20ch] leading-display-2 text-balance">
                       {section.title}
@@ -110,18 +110,18 @@ export function ContentPage({ page }: { page: PageDef }) {
                       </p>
                     ) : null}
                   </div>
+                </Reveal>
 
-                  {section.blocks.map((block, blockIndex) => (
-                    <Reveal
-                      key={`${section.id}-${block.kind}-${blockIndex}`}
-                      delay={blockIndex === 0 ? 0 : 0.05}
-                      distance={18}
-                    >
-                      <BlockView block={block} dark={isDark} />
-                    </Reveal>
-                  ))}
-                </div>
-              </Reveal>
+                {section.blocks.map((block, blockIndex) => (
+                  <Reveal
+                    key={`${section.id}-${block.kind}-${blockIndex}`}
+                    delay={blockIndex === 0 ? 0 : 0.04}
+                    distance={12}
+                  >
+                    <BlockView block={block} dark={isDark} />
+                  </Reveal>
+                ))}
+              </div>
             </Container>
           </section>
         );

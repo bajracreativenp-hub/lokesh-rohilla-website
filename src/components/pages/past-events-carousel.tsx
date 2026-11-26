@@ -18,45 +18,46 @@ export type PastEventCard = {
 const DEFAULT_PAST_EVENTS: PastEventCard[] = [
   {
     id: "past-1",
-    category: "BUSINESS MASTERY • NEW DELHI",
-    title: "How leaders help teams thrive and scale without founder bottlenecks",
+    category: "EXECUTIVE DIAGNOSTIC FORUM • NEW DELHI",
+    title: "Diagnosing Structural Bottlenecks Before Scaling Operations",
     excerpt:
-      "The best leaders build teams that are adaptable, emotionally strong, and ready to execute with clear decision rights and accountability.",
+      "Working session with founders and unit heads on clarifying decision rights, removing single-person dependencies, and designing repeatable weekly scorecards.",
     image: `${UNSPLASH}1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=85`,
-    alt: "Keynote speaker addressing a packed business mastery audience",
+    alt: "Conference auditorium set up for an executive diagnostic session",
   },
   {
     id: "past-2",
-    category: "BUSINESS DOCTOR • MUMBAI",
-    title: "Future-proof your company before the next market shift",
+    category: "THE BOOKWISHES CLUB • KATHMANDU",
+    title: "Say the Point First: Public Speaking & Impromptu Articulation Cohort",
     excerpt:
-      "Anticipation is the ultimate power. Diagnose operational leaks, fix broken sales handoffs, and build resilient cash flow systems.",
+      "Multi-week in-person cohort practicing opening hooks, composure under scrutiny, and clear answers to unscripted questions.",
     image: `${UNSPLASH}1515187029135-18ee286d815b?auto=format&fit=crop&w=1000&q=85`,
-    alt: "Interactive workshop session with business founders",
+    alt: "Workshop participants seated around tables during a live speaking session",
   },
   {
     id: "past-3",
-    category: "BOOKWISHES CLUB • BENGALURU",
-    title: "Executive Presence & Impromptu Speaking Intensive",
+    category: "CORPORATE LEADERSHIP WORKSHOP • HOSPITALITY & RETAIL",
+    title: "Cross-Departmental Handoffs & Service Consistency Standards",
     excerpt:
-      "Conquering stage fright, structuring high-stakes communication, and commanding any room with clarity and conviction.",
+      "Aligning property managers and department heads around clear escalation boundaries and zero-ambiguity operational execution.",
     image: `${UNSPLASH}1475721027785-f74eccf877e2?auto=format&fit=crop&w=1000&q=85`,
-    alt: "Stage session on executive communication and leadership",
+    alt: "Speaker presenting operational frameworks on stage",
   },
   {
     id: "past-4",
-    category: "LEADERSHIP SUMMIT • HYDERABAD",
-    title: "Business Resiliency Strategies for Thriving in Uncertain Times",
+    category: "ACADEMIC & EMERGING LEADERS • INSTITUTIONAL SEMINAR",
+    title: "Structured Thinking & Communication Under Pressure",
     excerpt:
-      "Practical frameworks used across 18+ years of enterprise consulting to turn stagnant operations into predictable growth engines.",
-    image: `${UNSPLASH}1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=85`,
-    alt: "Leadership summit panel and strategy session",
+      "Interactive leadership seminar delivered for institutional faculty and emerging leaders on decision discipline and articulation.",
+    image: `${UNSPLASH}1517048676732-d65bc937f952?auto=format&fit=crop&w=1000&q=85`,
+    alt: "Small group collaborating over printed frameworks at a workshop table",
   },
 ];
 
 export function PastEventsCarousel({ items }: { items?: PastEventCard[] }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const cards = items && items.length > 0 ? items : DEFAULT_PAST_EVENTS;
+  const cards =
+    items && items.length > 0 ? [...items, ...DEFAULT_PAST_EVENTS].slice(0, 6) : DEFAULT_PAST_EVENTS;
 
   const scrollByCard = (direction: -1 | 1) => {
     const el = scrollerRef.current;
@@ -66,36 +67,26 @@ export function PastEventsCarousel({ items }: { items?: PastEventCard[] }) {
 
   return (
     <section
+      id="past-events"
       aria-labelledby="past-events-heading"
-      className="bg-[#060911] py-16 text-white md:py-24 lg:py-28"
+      className="scroll-mt-[96px] bg-[#060911] py-16 text-white md:py-20"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
-        {/* Top bar: "Past Events" + "Explore past events >" on left, Prev/Next buttons on right */}
+      <div id="event-photos" className="sr-only" aria-hidden="true" />
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8 lg:px-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <h2
               id="past-events-heading"
               className="text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl"
             >
-              Past Events
+              Past Sessions &amp; Cohorts
             </h2>
             <Link
               href="/gallery"
+              prefetch={false}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
             >
-              <span>Explore past events</span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-3.5"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              <span>View session gallery &rarr;</span>
             </Link>
           </div>
 
@@ -106,18 +97,7 @@ export function PastEventsCarousel({ items }: { items?: PastEventCard[] }) {
               aria-label="Previous past events"
               className="inline-flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-200 hover:bg-white/20 active:scale-95"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-              >
-                <path d="m15 18-6-6 6-6" />
-              </svg>
+              &larr;
             </button>
             <button
               type="button"
@@ -125,23 +105,11 @@ export function PastEventsCarousel({ items }: { items?: PastEventCard[] }) {
               aria-label="Next past events"
               className="inline-flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-200 hover:bg-white/20 active:scale-95"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              &rarr;
             </button>
           </div>
         </div>
 
-        {/* Horizontal cards strip */}
         <div
           ref={scrollerRef}
           className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth md:mt-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

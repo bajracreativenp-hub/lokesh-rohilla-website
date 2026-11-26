@@ -7,7 +7,8 @@
 export const UNSPLASH = "https://images.unsplash.com/photo-";
 
 export const PENDING = {
-  contact: "Direct enquiries: connect@lokeshrohilla.com • Executive Consulting & The Bookwishes Club • Monday to Saturday, 10:00 AM – 6:00 PM",
+  contact:
+    "Direct inquiries: connect@lokeshrohilla.com • Executive Consulting & The Bookwishes Club (Lalitpur, Kathmandu & New Delhi) • Monday to Saturday, 10:00 AM – 6:00 PM",
 } as const;
 
 export const SITE_DESCRIPTION =
@@ -18,7 +19,8 @@ export const SITE_DESCRIPTION =
    ------------------------------------------------------------------------- */
 
 export const hero = {
-  wordmark: "Lokesh",
+  eyebrow: "Lokesh Rohilla • Business Doctor & The Bookwishes Club",
+  wordmark: "Systems that hold. Leaders who command the room.",
   mark: "*",
   lede: SITE_DESCRIPTION,
   primary: { label: "Work With Lokesh", href: "/contact" },
@@ -32,6 +34,7 @@ export const hero = {
     direction:
       "Supplied. Lokesh seated at a desk in his office, centred, bookshelves and plants behind him. Face in the upper third so the wordmark lands across the suit rather than across his face.",
     src: "/hero-artwork.jpg" as string | null,
+    alt: "Lokesh Rohilla, business consultant and founder of Business Doctor and The Bookwishes Club, seated in his office library",
   },
 } as const;
 
@@ -41,11 +44,12 @@ export const hero = {
 
 export const brandStatement = {
   headline: "More Than Experience. A Perspective.",
-  body: "Lokesh's work has been shaped by years spent inside hospitality, business consulting, leadership, operations, transformation and self development. Each one added a different way of seeing how people and organizations actually work, and where they get stuck.",
-  railLabel: "Two initiatives, both created and led by Lokesh Rohilla.",
+  body: "Lokesh's work has been shaped by eighteen years spent inside international hospitality, business consulting, leadership, operations, turnaround architecture, and self-development. Each discipline added a distinct way of seeing how people and organizations actually work, and where they get stuck.",
+  railLabel: "Three practice areas, created and led directly by Lokesh Rohilla.",
   rail: [
     { name: "Business Consultation", href: "/services/business-consultation" },
     { name: "Self-Development Programs", href: "/services/self-development" },
+    { name: "Leaders & Team Development", href: "/services/leaders-teams" },
   ],
 } as const;
 
@@ -120,7 +124,7 @@ export const workedWith = {
   lede: "Trusted across hospitality, aviation, healthcare, retail, logistics, and executive education.",
   cta: { label: "Explore All Experience", href: "/about" },
   pending:
-    "Every organisation listed here reflects a direct operational, consulting, or leadership engagement acrossLokesh Rohilla's eighteen-year career.",
+    "Every organization listed here reflects a direct operational, consulting, or leadership engagement across Lokesh Rohilla's eighteen-year career.",
 } as const;
 
 export const clientLogos = [
@@ -247,27 +251,27 @@ export const impactMetrics = [
   {
     value: "18+",
     unit: "Years",
-    label: "Transformation Experience",
-    sub: "Hospitality, retail, manufacturing, logistics and enterprise consulting.",
+    label: "Operational & Advisory Track Record",
+    sub: "Hospitality, aviation, healthcare, retail, manufacturing, and consulting.",
   },
   {
     value: "4.6",
     unit: "★",
-    label: "Google Review Rating",
-    sub: "Rated 4.6 across 318+ verified reviews for The Bookwishes Club.",
+    label: "Verified Google Rating",
+    sub: "Rated 4.6 across 318+ verified reviews for The Bookwishes Club in Lalitpur.",
     isRating: true,
   },
   {
-    value: "2",
-    unit: "Practices",
-    label: "Core Transformation Arms",
-    sub: "Business Doctor (Turnaround & Systems) and The Bookwishes Club (Self-Development).",
+    value: "9+",
+    unit: "Enterprises",
+    label: "Documented Turnarounds & Launches",
+    sub: "Including Hard Rock Hotel India, SCI Hospital, CityMall, and Siddharth Hospitality.",
   },
   {
-    value: "100%",
-    unit: "Grounded",
-    label: "Diagnostic Before Prescription",
-    sub: "Pinpoint root causes before touching budget, team, or processes.",
+    value: "4-Step",
+    unit: "Method",
+    label: "Diagnosis Before Prescription",
+    sub: "Listen, Understand, Simplify, Transform—before touching budget or headcount.",
   },
 ] as const;
 
@@ -277,7 +281,7 @@ export const impactMetrics = [
 
 export const transformationPillars = {
   eyebrow: "Choose Your Path",
-  headline: "Two paths to lasting |t|ransformation.",
+  headline: "Two paths to lasting transformation.",
   lede: "Whether building resilient systems for your business or mastering your articulation and mindset. Choose the path that matches what you need to transform next.",
   items: [
     {
@@ -319,6 +323,6 @@ export const transformationPillars = {
 
 export const diagnosticSection = {
   eyebrow: "Growth Path Tool",
-  headline: "Find out what is actually |s|lowing you down.",
+  headline: "Find out what is actually slowing you down.",
   lede: "Choose a growth path for your business or yourself. Ten focused questions to pinpoint friction and uncover your highest-leverage priority in 3 minutes.",
 } as const;

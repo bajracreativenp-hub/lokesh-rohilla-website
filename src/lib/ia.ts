@@ -61,7 +61,7 @@ export const NAV: NavEntry[] = [
       {
         label: "Self-Development Programs",
         href: "/services/self-development",
-        hint: "A self development center, founded 2021",
+        hint: "A self-development center, founded 2021",
       },
       {
         label: "Leaders & Team Development",
@@ -110,7 +110,7 @@ export const DESTINATIONS: Destination[] = [
     slug: "self-development",
     label: "Self-Development Programs",
     href: "/services/self-development",
-    summary: "A self development center founded in 2021. Learning that changes how you work.",
+    summary: "A self-development center founded in 2021. Learning that changes how you work.",
     state: "live",
   },
   {
@@ -138,7 +138,7 @@ export const DESTINATIONS: Destination[] = [
     slug: "blog",
     label: "Blog",
     href: "/blog",
-    summary: "Writing and video on business, leadership and self development.",
+    summary: "Writing and field notes on business, leadership and self-development.",
     state: "live",
   },
   {

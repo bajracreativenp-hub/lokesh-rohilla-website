@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 
 import { CheckoutView } from "@/components/commerce/checkout-view";
 import { PageHero, PageSection } from "@/components/pages/shared";
+import { buildPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Checkout",
-  description: "Review your order and delivery details.",
-  robots: { index: false, follow: true },
-};
+  description: "Review your order and confirm delivery details.",
+  path: "/checkout",
+  noIndex: true,
+});
 
 export default function CheckoutPage() {
   return (

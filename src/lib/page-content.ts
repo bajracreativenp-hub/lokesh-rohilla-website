@@ -31,7 +31,7 @@ export type Block =
       kind: "cards";
       title: string;
       lede?: string;
-      items: { title: string; body: string; meta?: string; href?: string }[];
+      items: { title: string; body: string; meta?: string; href?: string; ctaLabel?: string }[];
     }
   | { kind: "steps"; title: string; lede?: string; items: { verb: string; body: string }[] }
   | { kind: "list"; title: string; lede?: string; items: string[] }
@@ -67,6 +67,7 @@ export type Block =
         meta?: string;
         src?: string;
         alt?: string;
+        href?: string;
       }[];
     };
 
@@ -118,11 +119,11 @@ const aboutPage: PageDef = {
           title: "Documented engagements",
           lede: "Key operational and turnaround milestones across sectors.",
           items: [
-            { title: "Hard Rock Hotel", meta: "India", body: "Supported the launch and operational standards of the first Hard Rock Hotel in India." },
-            { title: "City Mall", meta: "Retail", body: "Led pre-opening systems, vendor workflows, and operational readiness." },
-            { title: "Quick Service Restaurants", meta: "F&B", body: "Built repeatable kitchen, service, and multi-outlet expansion playbooks." },
-            { title: "Meat Processing", meta: "Manufacturing", body: "Designed end-to-end production workflows and quality control systems from the ground up." },
-            { title: "International Hospital", meta: "Delhi", body: "Guided patient-flow operations, service standards, and departmental coordination." },
+            { title: "Hard Rock Hotel India", meta: "Hospitality • India", body: "Supported the launch and operational standards of the first Hard Rock Hotel in India." },
+            { title: "CityMall", meta: "Commercial Retail", body: "Led pre-opening systems, vendor workflows, and operational readiness." },
+            { title: "Quick Service Restaurants", meta: "Multi-Outlet F&B", body: "Built repeatable kitchen, service, and multi-outlet expansion playbooks." },
+            { title: "Meat Processing Facility", meta: "Manufacturing", body: "Designed end-to-end production workflows and quality control systems from the ground up." },
+            { title: "SCI International Hospital", meta: "Healthcare • Delhi", body: "Guided patient-flow operations, service standards, and departmental coordination." },
           ],
         },
       ],
@@ -167,7 +168,7 @@ const aboutPage: PageDef = {
             {
               ordinal: "03",
               label: "Major Projects",
-              body: "Hard Rock Hotel in India, City Mall, Quick Service Restaurant outlets, a meat processing factory, and the International Hospital in Delhi.",
+              body: "Hard Rock Hotel India, CityMall, Quick Service Restaurant outlets, a meat processing factory, and SCI International Hospital in Delhi.",
               image: {
                 label: "Major projects",
                 spec: "1200x1200",
@@ -292,7 +293,7 @@ const aboutPage: PageDef = {
         },
         {
           kind: "cta",
-          title: "Media & speaking enquiries",
+          title: "Media & speaking inquiries",
           body: "Journalists, podcast hosts, and conference organizers can reach Lokesh's office through the contact page.",
           label: "Contact Lokesh",
           href: "/contact",
@@ -451,8 +452,8 @@ const businessConsultationPage: PageDef = {
           kind: "cards",
           title: "Selected engagements",
           items: [
-            { title: "Hard Rock Hotel", meta: "Hospitality • India", body: "Supported the launch and service systems for the first Hard Rock Hotel in India, establishing departmental SOPs and pre-opening readiness." },
-            { title: "City Mall", meta: "Commercial Retail", body: "Managed the pre-opening operational architecture, tenant coordination workflows, and facility management standards." },
+            { title: "Hard Rock Hotel India", meta: "Hospitality • India", body: "Supported the launch and service systems for the first Hard Rock Hotel in India, establishing departmental SOPs and pre-opening readiness." },
+            { title: "CityMall", meta: "Commercial Retail", body: "Managed the pre-opening operational architecture, tenant coordination workflows, and facility management standards." },
             { title: "Quick Service Restaurants", meta: "Multi-Outlet F&B", body: "Launched multiple QSR outlets with standardized kitchen prep, inventory controls, and staff onboarding playbooks." },
             { title: "Meat Processing Facility", meta: "Manufacturing", body: "Set up an end-to-end meat processing factory, structuring floor workflows, hygiene compliance, and dispatch logistics." },
             { title: "SCI International Hospital", meta: "Healthcare • Delhi", body: "Supported the operational setup, patient-journey handoffs, and administrative accountability across departments." },
@@ -473,7 +474,7 @@ const businessConsultationPage: PageDef = {
             "Siddharth Hospitality — Hospitality & Hotel Operations",
             "Hyatt Hotels — International Hospitality",
             "Qatar Airways — Aviation Service Excellence",
-            "Hard Rock Cafe / Hotel — Hospitality Launch",
+            "Hard Rock Hotel India — Hospitality Launch",
             "SCI International Hospital — Healthcare Operations",
             "CityMall — Commercial Retail Pre-Opening",
             "Hamsa — Apparel & Brand Operations",
@@ -485,9 +486,9 @@ const businessConsultationPage: PageDef = {
     },
     {
       id: "video-testimonials",
-      label: "Video Testimonials",
+      label: "Session Highlights",
       title: "Inside our consulting sessions.",
-      lede: "Field recordings, workshop rooms, and executive alignment debriefs.",
+      lede: "Working formats across executive diagnostics, operations mapping, and leadership alignment.",
       blocks: [
         {
           kind: "frames",
@@ -556,11 +557,33 @@ const businessConsultationPage: PageDef = {
           ],
         },
         {
+          kind: "cards",
+          title: "Common engagement questions",
+          items: [
+            {
+              title: "What company size is this built for?",
+              body: "Most clients are founder-led or mid-market organizations (15 to 500+ staff) where growth has outpaced internal structure and routine operational trade-offs still escalate to the founder.",
+            },
+            {
+              title: "Where do engagements take place?",
+              body: "On-site across Kathmandu Valley (Nepal) and major Indian metros including Delhi NCR, alongside structured remote advisory for distributed executive teams.",
+            },
+            {
+              title: "How are fees structured?",
+              body: "Every engagement starts with a fixed-fee diagnostic audit so root causes are clear first. Implementation sprints and advisory retainers are scoped transparently upfront.",
+            },
+            {
+              title: "How soon can we begin?",
+              body: "Initial diagnostic calls are scheduled within one week, with reply confirmation from Lokesh's office within two business days.",
+            },
+          ],
+        },
+        {
           kind: "cta",
           title: "Make contact",
-          body: "The general contact form reaches Lokesh directly. Corporate enquiries have their own route on the Leaders and Team Development page.",
+          body: "The general contact form reaches Lokesh directly within two business days. Corporate team workshop inquiries also have a dedicated quote route on Leaders & Team Development.",
           label: "Work With Lokesh",
-          href: "/contact",
+          href: "/contact#book-a-consultation",
         },
       ],
     },
@@ -574,9 +597,9 @@ const businessConsultationPage: PageDef = {
 const selfDevelopmentPage: PageDef = {
   href: "/services/self-development",
   eyebrow: "Services",
-  title: "A self development center, founded 2021.",
-  summary: "A self development center founded in 2021. Learning that changes how you work.",
-  lede: "The Bookwishes Club was founded in 2021 as a self development center. Not a motivation program: nobody leaves a session feeling inspired and then behaves exactly as before on Monday.",
+  title: "A self-development center, founded 2021.",
+  summary: "A self-development center founded in 2021. Learning that changes how you work.",
+  lede: "The Bookwishes Club was founded in 2021 in Lalitpur, Kathmandu as a dedicated self-development center. Not a motivation program: nobody leaves a session feeling inspired and then behaves exactly as before on Monday.",
   sections: [
     {
       id: "overview",
@@ -598,7 +621,7 @@ const selfDevelopmentPage: PageDef = {
           title: "How a session runs",
           items: [
             { verb: "Diagnose", body: "Work out what you default to under pressure, before deciding what to change." },
-            { verb: "Practise", body: "The skill is rehearsed in the room, not just described." },
+            { verb: "Practice", body: "The skill is rehearsed in the room, not just described." },
             { verb: "Apply", body: "One thing to use in the following week. One, not five." },
             { verb: "Review", body: "What actually changed, including when the honest answer is nothing." },
           ],
@@ -615,17 +638,17 @@ const selfDevelopmentPage: PageDef = {
           kind: "cards",
           title: "The areas",
           items: [
-            { title: "Public Speaking", body: "Saying the point first, handling the nerves, and preparing for the question you hoped nobody would ask.", href: "/services/self-development#public-speaking" },
-            { title: "Personality Development", body: "Awareness of your own patterns before anyone tries to adjust them. Clarity, not reinvention.", href: "/services/self-development#personality-development" },
-            { title: "Law of Attraction", body: "The honest half of it, which is sustained attention, framed without the promises.", href: "/services/self-development#law-of-attraction" },
-            { title: "Community", body: "The room after the session, which is where a training day either holds or does not.", href: "/services/self-development#community" },
+            { title: "Public Speaking", body: "Saying the point first, handling the nerves, and preparing for the question you hoped nobody would ask.", href: "/services/self-development#public-speaking", ctaLabel: "See Public Speaking" },
+            { title: "Personality Development", body: "Awareness of your own patterns before anyone tries to adjust them. Clarity, not reinvention.", href: "/services/self-development#personality-development", ctaLabel: "See Personality Development" },
+            { title: "Law of Attraction", body: "The honest half of it, which is sustained attention, framed without the promises.", href: "/services/self-development#law-of-attraction", ctaLabel: "Read framing" },
+            { title: "Community", body: "The room after the session, which is where a training day either holds or does not.", href: "/services/self-development#community", ctaLabel: "See Community" },
           ],
         },
         {
           kind: "photo",
           title: "A session, with the room actually working",
           photo: {
-            label: "Self development workshop in session",
+            label: "Self-development workshop in session",
             spec: "16:9, 1920x1080",
             ratio: "16 / 9",
             layout: "wide",
@@ -667,10 +690,10 @@ const selfDevelopmentPage: PageDef = {
           kind: "cards",
           title: "What it covers",
           items: [
-            { title: "Awareness", body: "How you behave under pressure, and what that behaviour is protecting." },
+            { title: "Awareness", body: "How you behave under pressure, and what that behavior is protecting." },
             { title: "Confidence", body: "Built from specific evidence rather than from positive thinking." },
             { title: "Communication", body: "Saying the difficult thing without either avoiding it or over-explaining." },
-            { title: "Decisions", body: "The pattern underneath the choices you keep second guessing." },
+            { title: "Decisions", body: "The pattern underneath the choices you keep second-guessing." },
           ],
         },
       ],
@@ -733,7 +756,7 @@ const selfDevelopmentPage: PageDef = {
             {
               title: "Bivan Tulachan",
               meta: "Club Member",
-              body: "“Joining Bookwishes Club has been very rewarding. It improved my speaking ability and made me more confident. The classes are fun and encouraging, and the instructors are very helpful and friendly.”",
+              body: "“Joining Book Wishes Club has been very rewarding. It improved my speaking ability and made me more confident. The classes are fun and encouraging, and the instructors are very helpful and friendly.”",
             },
             {
               title: "Chandani Shah",
@@ -759,15 +782,15 @@ const selfDevelopmentPage: PageDef = {
           kind: "cards",
           title: "From the blog",
           items: [
-            { title: "Personal Development", body: "Awareness and capability that survives a difficult week.", href: "/blog#categories" },
-            { title: "Mindset & Motivation", body: "The assumptions underneath a decision.", href: "/blog#categories" },
-            { title: "Public Speaking", body: "Saying the thing clearly.", href: "/blog#categories" },
+            { title: "Personal Development", body: "Awareness and capability that survives a difficult week.", href: "/blog/attention-is-the-honest-half-of-mindset", ctaLabel: "Read essay" },
+            { title: "Mindset & Motivation", body: "Why motivation fades by Tuesday—and how calibration replaces hype.", href: "/blog/why-motivation-fades-by-tuesday", ctaLabel: "Read essay" },
+            { title: "Public Speaking", body: "Saying the point first under high-stakes pressure.", href: "/blog/say-the-point-first-structured-speaking-under-pressure", ctaLabel: "Read essay" },
           ],
         },
         {
           kind: "cta",
           title: "Everything published",
-          body: "The full index of writing and video, searchable by category.",
+          body: "The full index of essays and diagnostic field notes, searchable by category.",
           label: "Visit the Blog",
           href: "/blog",
         },
@@ -777,25 +800,35 @@ const selfDevelopmentPage: PageDef = {
       id: "join",
       label: "Join",
       title: "Join the programs.",
-      lede: "Structured cohorts and ongoing practice memberships at The Bookwishes Club.",
+      lede: "Structured cohorts and ongoing practice memberships at The Bookwishes Club in Mahalaxmisthan, Lalitpur & Live Online.",
       tone: "dark",
       blocks: [
         {
           kind: "cards",
           title: "Joining gives you",
           items: [
-            { title: "Live Practice Sessions", body: "Public speaking, impromptu articulation, and personality development in small, high-feedback rooms." },
+            { title: "Live Practice Sessions", body: "Public speaking, impromptu articulation, and personality development in small rooms capped at 18–20 seats." },
             { title: "Community Access", body: "Weekly reading circles, peer accountability, and practice between formal sessions." },
-            { title: "Recorded Material", body: "Access to recorded masterclasses, frameworks, and speaking drills." },
+            { title: "Structured Drills", body: "Practical speaking frameworks, Q&A simulations, and take-home weekly calibration exercises." },
             { title: "Direct Feedback", body: "Honest, specific calibration on vocal pacing, posture, and clarity of thought." },
+          ],
+        },
+        {
+          kind: "cards",
+          title: "Before you join — common questions",
+          items: [
+            { title: "What if I have severe stage fright?", body: "Most members join specifically because speaking in groups makes them freeze. You start with 60-second low-stakes turns in a supportive 18-person room—never thrown onto a big stage unprepared." },
+            { title: "Is this for beginners or managers?", body: "Both. Foundation cohorts build core speaking confidence from scratch; the Executive Presence Lab serves founders, managers, and senior professionals." },
+            { title: "What if I miss a session?", body: "Make-up practice slots are available in parallel weekday evening or weekend batches so you never fall behind." },
+            { title: "Where are in-person classes held?", body: "At The Bookwishes Club center in Mahalaxmisthan, Lalitpur (Kathmandu Valley), with hybrid live-online cohorts for members outside Kathmandu." },
           ],
         },
         {
           kind: "cta",
           title: "Apply for the next cohort",
-          body: "Reach out to reserve your seat or schedule a brief orientation visit at The Bookwishes Club.",
-          label: "Join the newsletter",
-          href: "/contact#join-newsletter",
+          body: "Reserve a seat in the upcoming batch or schedule a brief orientation visit at The Bookwishes Club.",
+          label: "Apply for Next Cohort",
+          href: "/events#event-registration",
         },
       ],
     },
@@ -811,18 +844,24 @@ const selfDevelopmentPage: PageDef = {
           items: [
             {
               title: "Foundation Public Speaking Cohort",
-              meta: "6 Weeks • In-Person",
+              meta: "6 Weeks • Tue/Thu Evenings or Sun Mornings • Lalitpur",
               body: "Structured stage practice covering opening hooks, impromptu thinking, vocal projection, and handling Q&A under pressure.",
+              href: "/events#event-registration",
+              ctaLabel: "Reserve a seat",
             },
             {
               title: "Executive Presence & Articulation Lab",
-              meta: "4 Weeks • Hybrid",
+              meta: "4 Weeks • Sat Mornings • Lalitpur & Live Online",
               body: "Designed for managers, founders, and professionals leading high-stakes meetings, boardroom pitches, and client presentations.",
+              href: "/events#event-registration",
+              ctaLabel: "Reserve a seat",
             },
             {
               title: "Bookwishes Reading & Mindset Circle",
-              meta: "Ongoing Weekly • Community",
+              meta: "Ongoing Weekly • In-Person Community",
               body: "Deep reading habit formation, mental models discussion, and applied personal discipline with fellow members.",
+              href: "/contact#book-a-consultation",
+              ctaLabel: "Ask about membership",
             },
           ],
         },
@@ -863,16 +902,16 @@ const leadersTeamsPage: PageDef = {
       id: "leadership-programs",
       label: "Leadership Programs",
       title: "Leadership programs.",
-      lede: "One to one mentoring and group cohorts, for leaders carrying something specific.",
+      lede: "One-on-one mentoring and group cohorts, for leaders carrying something specific.",
       blocks: [
         {
           kind: "cards",
           title: "Formats",
           items: [
-            { title: "Leadership Mentoring", body: "Ongoing and one to one, for a defined problem rather than general ambition." },
+            { title: "Leadership Mentoring", body: "Ongoing and one-on-one, for a defined problem rather than general ambition." },
             { title: "Cohort Programs", body: "A group of leaders working the same themes at their own pace." },
-            { title: "Intensive Sessions", body: "Short, high density, on one question." },
-            { title: "Advisory Retainers", body: "Ongoing access for leadership teams who need a sounding board." },
+            { title: "Intensive Sessions", body: "Short, high-density working sessions on one critical question." },
+            { title: "Advisory Retainers", body: "Ongoing access for leadership teams who need a grounded sounding board." },
           ],
         },
         {
@@ -924,7 +963,7 @@ const leadersTeamsPage: PageDef = {
             { title: "Cutting the load", body: "Fewer meetings that exist because nobody decided not to have them." },
             { title: "Decision records", body: "What was decided, by whom, and what would reverse it." },
             { title: "Timing", body: "Information reaching the right person while it is still useful." },
-            { title: "Upward", body: "Bad news travelling faster than good news is a structural problem, not a personality one." },
+            { title: "Upward", body: "Bad news traveling faster than good news is a structural problem, not a personality one." },
           ],
         },
       ],
@@ -981,10 +1020,10 @@ const leadersTeamsPage: PageDef = {
           kind: "cards",
           title: "Formats",
           items: [
-            { title: "Half day", body: "One team, one defined problem." },
-            { title: "Full day", body: "A leadership group working the same themes in parallel." },
-            { title: "Multi session", body: "A series, where the later sessions depend on what the earlier ones produced." },
-            { title: "On site or remote", body: "Delivered either way, with the same material either way." },
+            { title: "Half-day", body: "One management team, one defined operational or communication bottleneck." },
+            { title: "Full-day", body: "A leadership group working decision rights, scorecards, and handoffs in parallel." },
+            { title: "Multi-session", body: "A 4-to-8-week series where later sessions review real execution from earlier ones." },
+            { title: "On-site or remote", body: "Delivered at your premises across Nepal & India or live online with identical rigor." },
           ],
         },
       ],
@@ -1015,7 +1054,7 @@ const leadersTeamsPage: PageDef = {
               body: "Facilitated communication and leadership workshops for faculty and emerging student leaders.",
             },
             {
-              title: "Executive 1-on-1 Mentoring",
+              title: "Executive One-on-One Mentoring",
               meta: "Founders & Directors",
               body: "Ongoing private advisory for business owners transitioning from hands-on operator to strategic chief executive.",
             },
@@ -1054,9 +1093,9 @@ const leadersTeamsPage: PageDef = {
     },
     {
       id: "enquiry",
-      label: "Enquiry / Get a Quote",
-      title: "Corporate enquiry.",
-      lede: "For organizations looking to bring a program in.",
+      label: "Inquiry / Get a Quote",
+      title: "Corporate inquiry.",
+      lede: "For organizations looking to bring a leadership or team alignment program inside.",
       tone: "dark",
       blocks: [
         {
@@ -1064,10 +1103,19 @@ const leadersTeamsPage: PageDef = {
           title: "What to include",
           paragraphs: [
             "How many people, what the specific problem is, and roughly when. That is enough to have a useful first conversation. A full brief is not required at this stage.",
-            "If the honest answer is that this is not the right program for you, you will get that answer instead of a proposal.",
+            "If the honest answer is that this is not the right program for you, you will get that answer within two business days instead of a generic proposal.",
           ],
         },
-        { kind: "form", title: "Enquiry form", form: "corporate" },
+        {
+          kind: "cards",
+          title: "Workshop planning details",
+          items: [
+            { title: "Recommended group size", body: "8 to 35 managers or department heads per working room so every participant works on live company scenarios." },
+            { title: "Typical lead time", body: "Scoped within two business days of inquiry; most on-site corporate workshops are scheduled 2–4 weeks out." },
+            { title: "Customization", body: "Every workshop begins with pre-session interviews so examples reflect your actual workflows, not textbook case studies." },
+          ],
+        },
+        { kind: "form", title: "Corporate inquiry form", form: "corporate" },
       ],
     },
   ],
@@ -1100,7 +1148,7 @@ const shopPage: PageDef = {
     {
       id: "all-products",
       label: "All Products",
-      title: "The full catalogue.",
+      title: "The full catalog.",
       lede: "Field-tested tools designed to be used inside your business or personal practice.",
       blocks: [
         {
@@ -1204,23 +1252,23 @@ const shopPage: PageDef = {
     {
       id: "add-to-cart",
       label: "Add to Cart",
-      title: "Your basket.",
-      lede: "Add to cart, change quantities, and your basket is saved on this device.",
+      title: "Your cart.",
+      lede: "Add to cart, change quantities, and your cart is saved on this device.",
       tone: "dark",
       blocks: [
         {
           kind: "cards",
           title: "How ordering works",
           items: [
-            { title: "Instant Basket Sync", body: "Add items, adjust quantities for team orders, and review your subtotal anytime." },
+            { title: "Instant Cart Sync", body: "Add items, adjust quantities for team orders, and review your subtotal anytime." },
             { title: "No Account Required", body: "Check out directly as a guest or use your member email to link purchases." },
-            { title: "Concierge Fulfilment", body: "Digital links are emailed immediately; print workbooks are dispatched via tracked courier." },
+            { title: "Concierge Fulfillment", body: "Digital links are emailed immediately; print workbooks are dispatched via tracked courier." },
           ],
         },
         {
           kind: "cta",
           title: "Open the cart",
-          body: "Review what is in your basket, change quantities, and see the running total.",
+          body: "Review what is in your cart, change quantities, and see the running total.",
           label: "View cart",
           href: "/cart",
         },
@@ -1353,7 +1401,7 @@ const blogPage: PageDef = {
   href: "/blog",
   eyebrow: "Blog",
   title: "Writing on the work.",
-  summary: "Writing and video on business, leadership and self development.",
+  summary: "Writing and field notes on business, leadership and self-development.",
   lede: "Essays, diagnostic frameworks, and field notes on business systems, leadership, and public speaking.",
   sections: [
     {
@@ -1365,11 +1413,11 @@ const blogPage: PageDef = {
         {
           kind: "frames",
           title: "Editor's picks",
-          lede: "Three foundational essays to start with.",
+          lede: "Three foundational essays to start with—click any frame to read the full piece.",
           items: [
-            { label: "Diagnosis Before Prescription: Why Turnarounds Stall", meta: "Business Growth • 6 min read", spec: "1600x900", ratio: "16 / 9", src: `${UNSPLASH}1501618669935-18b6ecb13d6d?auto=format&fit=crop&w=1600&q=80`, alt: "A desk with a laptop, notebook and morning light" },
-            { label: "Say the Point First: Impromptu Speaking Under Pressure", meta: "Public Speaking • 5 min read", spec: "1600x900", ratio: "16 / 9", src: `${UNSPLASH}1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80`, alt: "An audience seated in a lecture room" },
-            { label: "Cutting the Meeting Load with Clear Decision Rights", meta: "Leadership • 7 min read", spec: "1600x900", ratio: "16 / 9", src: `${UNSPLASH}1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=80`, alt: "A quiet modern office with desks and daylight" },
+            { label: "Diagnosis Before Prescription: Why Turnarounds Stall", meta: "Business Growth • 6 min read", spec: "1600x900", ratio: "16 / 9", src: `${UNSPLASH}1501618669935-18b6ecb13d6d?auto=format&fit=crop&w=1600&q=80`, alt: "A desk with a laptop, notebook and morning light", href: "/blog/diagnosis-before-prescription-why-turnarounds-stall" },
+            { label: "Say the Point First: Structured Speaking Under Pressure", meta: "Public Speaking • 5 min read", spec: "1600x900", ratio: "16 / 9", src: `${UNSPLASH}1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80`, alt: "An audience seated in a lecture room", href: "/blog/say-the-point-first-structured-speaking-under-pressure" },
+            { label: "Decision Rights vs. Consensus Meetings", meta: "Leadership • 7 min read", spec: "1600x900", ratio: "16 / 9", src: `${UNSPLASH}1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=80`, alt: "A quiet modern office with desks and daylight", href: "/blog/decision-rights-vs-consensus-meetings" },
           ],
         },
       ],
@@ -1383,20 +1431,40 @@ const blogPage: PageDef = {
     },
     {
       id: "video-blog",
-      label: "Video Blog",
-      title: "Video essays & talks.",
-      lede: "Short recorded breakdowns on operational clarity and executive communication.",
+      label: "Talks & Briefings",
+      title: "Live briefings & occasional field notes.",
+      lede: "Core diagnostic and speaking sessions delivered live—plus new essays sent directly when published.",
       tone: "dark",
       blocks: [
         {
-          kind: "frames",
-          title: "Featured recordings",
-          lede: "Recorded from live masterclasses and studio sessions.",
+          kind: "cards",
+          title: "Signature live briefing formats",
+          lede: "Delivered in live masterclasses, corporate offsites, and Bookwishes Club cohorts.",
           items: [
-            { label: "How to Audit Your Company's Bottlenecks in 30 Minutes", meta: "Business Doctor Briefing", spec: "1920x1080", ratio: "16 / 9", src: `${UNSPLASH}1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=80`, alt: "A modern workspace interior with warm daylight" },
-            { label: "The 3-Part Structure for High-Stakes Answers", meta: "The Bookwishes Club Session", spec: "1920x1080", ratio: "16 / 9", src: `${UNSPLASH}1505373877841-8d25f7d46678?auto=format&fit=crop&w=1600&q=80`, alt: "A speaker presenting to a room from the front" },
+            {
+              title: "How to Audit Your Company's Bottlenecks in 30 Minutes",
+              meta: "Business Doctor Briefing",
+              body: "Walks founders through separating symptoms from structural root causes across decision rights, SOPs, and sales-to-delivery handoffs.",
+              href: "/blog/diagnosis-before-prescription-why-turnarounds-stall",
+              ctaLabel: "Read the written framework",
+            },
+            {
+              title: "The 3-Part Structure for High-Stakes Answers",
+              meta: "The Bookwishes Club Session",
+              body: "How to answer unexpected boardroom, investor, or stage questions clearly without rambling or memorizing scripts.",
+              href: "/blog/say-the-point-first-structured-speaking-under-pressure",
+              ctaLabel: "Read the speaking guide",
+            },
+            {
+              title: "Attend a Live Session or Watch Clips",
+              meta: "Events & YouTube Channel",
+              body: "Join an upcoming live masterclass or watch speaking clips from The Bookwishes Club community on YouTube.",
+              href: "https://www.youtube.com/@TheBookwishesClub",
+              ctaLabel: "Visit YouTube channel",
+            },
           ],
         },
+        { kind: "form", title: "Get new essays by email", form: "newsletter" },
       ],
     },
   ],
@@ -1409,28 +1477,35 @@ const blogPage: PageDef = {
 const galleryPage: PageDef = {
   href: "/gallery",
   eyebrow: "Gallery",
-  title: "Photographs and footage.",
-  summary: "Photography and video from the work, the sessions and the stage.",
-  lede: "Moments from consulting engagements, leadership workshops, and public speaking cohorts.",
+  title: "Photographs and session moments.",
+  summary: "Photography from executive advisory, workshop rooms, and speaking cohorts.",
+  lede: "Portraits of Lokesh Rohilla alongside working environments across consulting engagements, leadership workshops, and public speaking cohorts.",
   sections: [
     {
       id: "event-photos",
-      label: "Photos & Event Photos",
-      title: "Photos from the work.",
-      lede: "Sessions, stages and the rooms in between.",
+      label: "Portraits & Sessions",
+      title: "Portraits and working formats.",
+      lede: "Executive portraits and representative session settings across Business Doctor and The Bookwishes Club.",
       blocks: [
         {
           kind: "frames",
-          title: "Moments from the field",
-          lede: "Consulting rooms, workshop circles, and keynote stages.",
+          title: "Across the practice",
+          lede: "Executive office portraits and representative cohort and workshop environments.",
           items: [
-            { label: "Public Speaking Cohort Session", meta: "The Bookwishes Club", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80`, alt: "A trainer speaking to a seated group in a workshop" },
-            { label: "Corporate Operations Workshop", meta: "Leadership Alignment", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1664382953481-141e97ad9825?auto=format&fit=crop&w=1600&q=80`, alt: "Attendees at tables working through a session" },
-            { label: "Executive Diagnostic Roundtable", meta: "Business Doctor", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1573164574572-cb89e39749b4?auto=format&fit=crop&w=1600&q=80`, alt: "A small group in conversation around a table" },
-            { label: "Workflow & Systems Mapping Sprint", meta: "Client Premises", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&q=80`, alt: "A team collaborating around a whiteboard" },
-            { label: "Keynote Stage Setup", meta: "Annual Leadership Conference", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1582192730841-2a682d7375f9?auto=format&fit=crop&w=1600&q=80`, alt: "An empty stage set for a talk before the audience arrives" },
-            { label: "Hospitality Pre-Opening Architecture", meta: "Enterprise Project", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1574848296471-28f79a036f79?auto=format&fit=crop&w=1600&q=80`, alt: "A building exterior in daylight" },
+            { label: "Lokesh Rohilla — Executive Office & Library", meta: "Portrait • Business Doctor", spec: "1600x1200", ratio: "4 / 3", src: "/hero-artwork.jpg", alt: "Lokesh Rohilla seated at his desk in a book-lined office" },
+            { label: "Lokesh Rohilla — Advisory & Keynote Portrait", meta: "Portrait • Founder & Mentor", spec: "1600x1200", ratio: "4 / 3", src: "/lokesh-hunger.png", alt: "Portrait of Lokesh Rohilla" },
+            { label: "Small-Group Speaking Cohort Format", meta: "The Bookwishes Club • Representative Room", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1524178232363-1fb2b075b655?auto=format&fit=crop&w=1600&q=80`, alt: "A facilitator speaking with a seated workshop group" },
+            { label: "Executive Diagnostic Roundtable Format", meta: "Business Doctor • Representative Setting", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1573164574572-cb89e39749b4?auto=format&fit=crop&w=1600&q=80`, alt: "A small leadership group in conversation around a meeting table" },
+            { label: "Workflow & Systems Mapping Sprint", meta: "Client Premises • Representative Setting", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1517048676732-d65bc937f952?auto=format&fit=crop&w=1600&q=80`, alt: "A team mapping workflows on a whiteboard" },
+            { label: "Conference & Institutional Keynote Stage", meta: "Leadership Forums • Representative Stage", spec: "1600x1200", ratio: "4 / 3", src: `${UNSPLASH}1582192730841-2a682d7375f9?auto=format&fit=crop&w=1600&q=80`, alt: "A conference stage prepared for a leadership talk" },
           ],
+        },
+        {
+          kind: "cta",
+          title: "Community photos & verified reviews",
+          body: "View real classroom photos, cohort moments, and 318+ member reviews on The Bookwishes Club's Google listing and Instagram.",
+          label: "View on Google Maps",
+          href: "https://share.google/MNnpINkRvgzdZAJTH",
         },
       ],
     },
@@ -1499,9 +1574,18 @@ const contactPage: PageDef = {
       id: "contact-form",
       label: "Contact Form",
       title: "Send a message.",
-      lede: "The general route. Corporate enquiries are faster through the dedicated form.",
+      lede: "Direct inquiry route—every message is reviewed and answered within two business days.",
       tone: "dark",
-      blocks: [{ kind: "form", title: "Contact form", form: "contact" }],
+      blocks: [
+        { kind: "form", title: "Contact form", form: "contact" },
+        {
+          kind: "cta",
+          title: "Need a corporate workshop quote?",
+          body: "Bringing Lokesh in for a management team workshop or leadership cohort? Use the dedicated corporate scoping form.",
+          label: "Open Corporate Inquiry Form",
+          href: "/services/leaders-teams#enquiry",
+        },
+      ],
     },
     {
       id: "book-a-consultation",
@@ -1513,13 +1597,13 @@ const contactPage: PageDef = {
           kind: "prose",
           title: "What to expect",
           paragraphs: [
-            "You describe the situation as it is, not as it has been described to you. In return you get a reply that engages with it, including, quite often, the answer that this is not the right place to start.",
+            "You describe the situation as it is, not as it has been described to you. In return you get a reply within two business days that engages with it directly—including, when appropriate, the honest answer that this is not the right place to start.",
             "Bring the real problem. That is the whole preparation required.",
           ],
         },
         {
           kind: "form",
-          title: "Request a time",
+          title: "Request a consultation time",
           form: "consultation",
         },
       ],
@@ -1528,7 +1612,7 @@ const contactPage: PageDef = {
       id: "office-details",
       label: "Office Details",
       title: "Office & session locations.",
-      lede: "Consulting headquarters and The Bookwishes Club training center.",
+      lede: "Executive consulting across Kathmandu & New Delhi, and The Bookwishes Club center in Lalitpur.",
       blocks: [
         {
           kind: "cards",
@@ -1536,18 +1620,22 @@ const contactPage: PageDef = {
           items: [
             {
               title: "Executive Consulting Office (Business Doctor)",
-              meta: "By Appointment • Mon – Fri, 10:00 AM – 6:00 PM",
-              body: "Available for in-person founder diagnostics, boardroom strategy sessions, and on-site enterprise engagements across Nepal and India.",
+              meta: "By Appointment • Mon – Sat, 10:00 AM – 6:00 PM",
+              body: "In-person founder diagnostics, boardroom strategy sessions, and on-site enterprise engagements across Kathmandu Valley (Nepal), Delhi NCR (India), and live online.",
             },
             {
               title: "The Bookwishes Club Center",
-              meta: "Public Speaking & Self-Development • Tue – Sun",
-              body: "Dedicated training rooms for weekly speaking cohorts, weekend intensives, and community reading sessions.",
+              meta: "Mahalaxmisthan, Lalitpur (Kathmandu) • Tue – Sun, 9:00 AM – 7:00 PM",
+              body: "Dedicated training rooms in Mahalaxmisthan, Lalitpur for weekly public speaking cohorts, weekend intensives, and community reading sessions.",
+              href: "https://share.google/MNnpINkRvgzdZAJTH",
+              ctaLabel: "Open in Google Maps",
             },
             {
               title: "Direct Executive Desk",
-              meta: "Email & Concierge",
-              body: "Reach our office directly at connect@lokeshrohilla.com for speaking invitations, consulting scopes, or cohort scheduling.",
+              meta: "connect@lokeshrohilla.com • 2-Day Response SLA",
+              body: "Email connect@lokeshrohilla.com directly for keynote invitations, consulting scopes, corporate workshops, or cohort scheduling.",
+              href: "mailto:connect@lokeshrohilla.com",
+              ctaLabel: "Email connect@lokeshrohilla.com",
             },
           ],
         },
@@ -1557,29 +1645,32 @@ const contactPage: PageDef = {
       id: "social-media",
       label: "Social Media Links",
       title: "Connect online.",
-      lede: "Follow essays, session clips, and verified member reviews.",
+      lede: "Verified community channels, session clips, and member reviews.",
       blocks: [
         {
           kind: "cards",
-          title: "Official channels",
+          title: "Verified channels",
           items: [
             {
               title: "Google Reviews — The Bookwishes Club",
-              meta: "4.6★ across 318+ Reviews",
-              body: "Read verified experiences from public speaking and self-development members on Google.",
+              meta: "4.6★ across 318+ Verified Reviews",
+              body: "Read firsthand experiences from public speaking and self-development members on Google.",
               href: "https://share.google/MNnpINkRvgzdZAJTH",
+              ctaLabel: "Read 318+ Google reviews",
             },
             {
-              title: "LinkedIn — Lokesh Rohilla",
-              meta: "Executive Essays & Case Notes",
-              body: "Long-form notes on operational turnarounds, leadership accountability, and organizational design.",
-              href: "https://www.linkedin.com",
+              title: "Instagram — @thebookwishesclub",
+              meta: "Cohort Moments & Speaking Prompts",
+              body: "Follow weekly classroom highlights, cohort batch announcements, and speaking drills from Lalitpur.",
+              href: "https://www.instagram.com/thebookwishesclub/",
+              ctaLabel: "Follow @thebookwishesclub",
             },
             {
-              title: "Instagram & YouTube — The Bookwishes Club",
-              meta: "Live Session Clips & Speaking Drills",
-              body: "Watch cohort speeches, impromptu articulation breakdowns, and behind-the-scenes workshop moments.",
-              href: "https://www.instagram.com",
+              title: "YouTube — @TheBookwishesClub",
+              meta: "Recorded Talks & Member Speeches",
+              body: "Watch public speaking breakdowns, live cohort speeches, and communication frameworks.",
+              href: "https://www.youtube.com/@TheBookwishesClub",
+              ctaLabel: "Watch on YouTube",
             },
           ],
         },
@@ -1593,11 +1684,11 @@ const contactPage: PageDef = {
       blocks: [
         {
           kind: "cards",
-          title: "What you would get, and not get",
+          title: "What you will and will not get",
           items: [
-            { title: "You would get", body: "New writing, when there is some. Masterclass and workshop dates, before they are public." },
-            { title: "You would not get", body: "More than one email per piece of writing. Offers for services you did not ask about." },
-            { title: "Your address", body: "Would not be shared with anyone, and would not be sold. That is the whole policy." },
+            { title: "What arrives", body: "New essays when published, plus masterclass and cohort dates before public release." },
+            { title: "What never arrives", body: "Automated drip sequences, daily noise, or pitches for services you did not ask about." },
+            { title: "Your email address", body: "Never shared with third parties and never sold. Unsubscribe in one click anytime." },
           ],
         },
         { kind: "form", title: "Subscribe", form: "newsletter" },

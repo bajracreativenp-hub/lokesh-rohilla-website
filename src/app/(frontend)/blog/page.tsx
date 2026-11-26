@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 
 import { ContentPage } from "@/components/pages/content-page";
-import { pageByHref, type PageDef } from "@/lib/page-content";
-import { getLivePosts, extractTextFromLexical } from "@/lib/cms";
 import type { Article } from "@/components/pages/blog-search";
+import { extractTextFromLexical, getLivePosts, isUsableMediaUrl } from "@/lib/cms";
 import { UNSPLASH } from "@/lib/content";
+import { pageByHref, type PageDef } from "@/lib/page-content";
+import { buildPageMetadata } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = {
-  title: "Blog",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Blog — Essays on Systems, Leadership & Speaking",
   description:
-    "Writing and video on business, leadership and self development.",
-};
+    "Diagnostic essays, operational frameworks, and field notes on business systems, leadership, and public speaking by Lokesh Rohilla.",
+  path: "/blog",
+});
 
 export default async function Page() {
   const basePage = pageByHref("/blog");
@@ -68,8 +70,9 @@ export default async function Page() {
 
   const dynamicArticles: Article[] = livePosts.map((p) => {
     const bodyText = extractTextFromLexical(p.content);
-    const hasImage =
-      p.featuredImage && typeof p.featuredImage === "object" && p.featuredImage.url;
+    const rawUrl =
+      p.featuredImage && typeof p.featuredImage === "object" ? p.featuredImage.url : undefined;
+    const validImg = isUsableMediaUrl(rawUrl) ? rawUrl : undefined;
 
     return {
       slug: p.slug,
@@ -81,23 +84,24 @@ export default async function Page() {
         bodyText.slice(0, 180) ||
         "Field notes and diagnostic essays by Lokesh Rohilla.",
       body: bodyText || p.excerpt || "",
-      image: hasImage ? p.featuredImage!.url : undefined,
+      image: validImg,
+      alt: (validImg ? p.featuredImage?.alt : undefined) || p.title,
       readTime: `${p.readingTime || 5} min read`,
     };
   });
 
-  const dynamicFrames = livePosts.slice(0, 6).map((p) => {
-    const hasImage =
-      p.featuredImage && typeof p.featuredImage === "object" && p.featuredImage.url;
+  const dynamicFrames = livePosts.slice(0, 3).map((p) => {
+    const rawUrl =
+      p.featuredImage && typeof p.featuredImage === "object" ? p.featuredImage.url : undefined;
+    const validImg = isUsableMediaUrl(rawUrl) ? rawUrl : undefined;
     return {
       label: p.title,
       meta: `${formatCategoryLabel(p.category)} • ${p.readingTime || 5} min read`,
       spec: "1600x900",
       ratio: "16 / 9",
-      src: hasImage
-        ? p.featuredImage!.url
-        : `${UNSPLASH}1501618669935-18b6ecb13d6d?auto=format&fit=crop&w=1600&q=80`,
-      alt: (hasImage ? p.featuredImage?.alt : undefined) || p.title,
+      src: validImg || `${UNSPLASH}1501618669935-18b6ecb13d6d?auto=format&fit=crop&w=1600&q=80`,
+      alt: (validImg ? p.featuredImage?.alt : undefined) || p.title,
+      href: `/blog/${p.slug}`,
     };
   });
 
@@ -109,7 +113,7 @@ export default async function Page() {
           if (block.kind === "frames") {
             return {
               ...block,
-              items: [...dynamicFrames, ...block.items],
+              items: [...dynamicFrames, ...block.items].slice(0, 3),
             };
           }
           return block;

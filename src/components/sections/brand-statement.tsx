@@ -37,23 +37,22 @@ export function BrandStatement() {
               <p className="text-sm font-semibold text-ink-muted">
                 {brandStatement.railLabel}
               </p>
-              <ul className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
                 {brandStatement.rail.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="group inline-flex h-11 items-center gap-2 rounded-pill border border-hairline-strong px-5 text-sm font-bold text-ink transition-colors duration-200 ease-brand hover:border-accent hover:text-accent"
-                    >
-                      {item.name}
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="size-4 transition-transform duration-200 ease-brand group-hover:translate-x-1"
-                        weight="bold"
-                      />
-                    </Link>
-                  </li>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="group inline-flex h-11 items-center gap-2 rounded-pill border border-hairline-strong px-5 text-sm font-bold text-ink transition-colors duration-200 ease-brand hover:border-accent hover:text-accent"
+                  >
+                    {item.name}
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 transition-transform duration-200 ease-brand group-hover:translate-x-1"
+                      weight="bold"
+                    />
+                  </Link>
                 ))}
-              </ul>
+              </div>
             </div>
           </div>
         </Reveal>

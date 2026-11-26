@@ -7,20 +7,31 @@ type TimeLeft = {
   hours: string;
   minutes: string;
   seconds: string;
+  expired: boolean;
 };
 
 function calcTimeLeft(targetIso: string): TimeLeft {
-  const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((diff / (1000 * 60)) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
+  const rawDiff = new Date(targetIso).getTime() - Date.now();
+  if (!Number.isFinite(rawDiff) || rawDiff <= 0) {
+    return {
+      days: "00",
+      hours: "00",
+      minutes: "00",
+      seconds: "00",
+      expired: true,
+    };
+  }
+  const days = Math.floor(rawDiff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((rawDiff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((rawDiff / (1000 * 60)) % 60);
+  const seconds = Math.floor((rawDiff / 1000) % 60);
 
   return {
     days: String(days).padStart(2, "0"),
     hours: String(hours).padStart(2, "0"),
     minutes: String(minutes).padStart(2, "0"),
     seconds: String(seconds).padStart(2, "0"),
+    expired: false,
   };
 }
 
@@ -33,6 +44,19 @@ export function EventCountdown({ targetDate }: { targetDate: string }) {
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
   }, [targetDate]);
+
+  if (time?.expired) {
+    return (
+      <div className="flex flex-col items-start justify-center gap-1.5 rounded-2xl border border-white/15 bg-black/90 px-6 py-5 text-left shadow-2xl backdrop-blur-md">
+        <span className="text-[10px] font-semibold tracking-[0.2em] text-white/70 uppercase">
+          Registration Status
+        </span>
+        <span className="text-base font-bold text-white md:text-lg">
+          Priority Waitlist Open for Next Cohort
+        </span>
+      </div>
+    );
+  }
 
   const units = [
     { label: "Days", value: time?.days ?? "--" },
@@ -63,10 +87,7 @@ export function EventCountdown({ targetDate }: { targetDate: string }) {
               </span>
             </div>
             {i < units.length - 1 ? (
-              <span
-                aria-hidden="true"
-                className="-mt-4 text-lg font-bold text-white/35"
-              >
+              <span aria-hidden="true" className="-mt-4 text-lg font-bold text-white/35">
                 :
               </span>
             ) : null}

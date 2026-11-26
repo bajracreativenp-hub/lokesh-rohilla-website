@@ -14,19 +14,19 @@ import { impactMetrics } from "@/lib/content";
 
 const SLIDES = [
   {
-    copy: "Join over 10,000+ people and organizations around the world who are achieving the extraordinary with Lokesh's tools. Their stories paint the picture of what's possible for you, too. Lasting benefits for leaders, teams, and attendees include:",
-    stat1: { value: "300%", label: "increase in operational execution & cognitive clarity" },
-    stat2: { value: "139%", label: "increase in team alignment & leadership execution" },
+    copy: "From international aviation and five-star hospitality to hospitals, retail malls, and manufacturing floors—every Business Doctor engagement begins with a root-cause audit before recommending a single change.",
+    stat1: { value: "18+", label: "years across hospitality, retail, healthcare, manufacturing & advisory" },
+    stat2: { value: "9+", label: "named enterprise pre-openings, turnarounds, and operational setups" },
   },
   {
-    copy: "Transforming internal friction into momentum. Across hospitality, retail, manufacturing, and executive teams, our structured frameworks eliminate dependency and build self-sustaining leadership.",
-    stat1: { value: "85%", label: "reduction in meeting load and founder bottleneck" },
-    stat2: { value: "4.6★", label: "Google rating across 318+ verified member reviews" },
+    copy: "Founded in 2021 in Lalitpur, Kathmandu, The Bookwishes Club trains professionals, founders, and students to replace stage anxiety with structured, calm articulation that holds under real pressure.",
+    stat1: { value: "4.6★", label: "verified Google rating across 318+ member reviews" },
+    stat2: { value: "18–20", label: "maximum cohort size so every participant practices on their feet" },
   },
   {
-    copy: "Grounded in eighteen years of real turnarounds and thousands of stage hours. No motivational theory or borrowed playbooks—only actionable systems calibrated to your exact operational reality.",
-    stat1: { value: "100%", label: "diagnostic rigor before prescribing any structural changes" },
-    stat2: { value: "18+", label: "years creating breakthroughs for businesses and individuals" },
+    copy: "Most transformations stall because solutions get funded before anyone agrees on the problem. Reversing that sequence eliminates wasted budget and builds systems your team owns after the engagement ends.",
+    stat1: { value: "4 Steps", label: "Listen, Understand, Simplify, Transform—always in that order" },
+    stat2: { value: "2–3 Wks", label: "focused diagnostic audit before scoping any 90-day implementation" },
   },
 ];
 
@@ -42,6 +42,7 @@ export function HungerSection({
   const [slideIndex, setSlideIndex] = useState(0);
   const [videoOpen, setVideoOpen] = useState(false);
   const reduce = useReducedMotion();
+  const hasVideo = Boolean(videoUrl?.trim());
 
   const prevSlide = () => {
     setSlideIndex((i) => (i === 0 ? SLIDES.length - 1 : i - 1));
@@ -54,21 +55,19 @@ export function HungerSection({
   const activeSlide = SLIDES[slideIndex];
 
   return (
-    <section aria-label="Personal and business hunger" className="hairline-y bg-canvas">
+    <section aria-label="Operational diagnosis and personal calibration" className="hairline-y bg-canvas">
       <Container className="section-y">
         <Reveal>
           {/* Main Top Headline */}
           <h2 className="text-display-2 max-w-[22ch] leading-display-2 text-balance text-ink mb-10 sm:mb-14">
-            Do you have a hunger to increase the quality of your life?
+            Operational clarity for businesses. Calm conviction for the people leading them.
           </h2>
 
-          {/* Interconnected Bento Section: Two-row responsive layout with seamless organic neck */}
+          {/* Interconnected Bento Section */}
           <div className="relative">
             {/* Row 1: Photo on Left (2/3), Text on Right (1/3) */}
             <div className="flex flex-col md:flex-row">
-              {/* Photo Card container */}
               <div className="relative flex w-full items-end overflow-visible md:w-2/3">
-                {/* Interlocking organic bridge at intersection */}
                 <div
                   aria-hidden="true"
                   className="absolute right-0 bottom-0 hidden h-20 w-20 translate-x-1/2 translate-y-1/2 md:block pointer-events-none z-0 bg-[#1e5ae6]"
@@ -77,11 +76,10 @@ export function HungerSection({
                   <div className="absolute h-20 w-20 -translate-x-1/2 translate-y-1/2 rounded-full bg-canvas" />
                 </div>
 
-                {/* Photo Card */}
                 <div className="group relative z-10 flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl md:aspect-video bg-[#1e5ae6] shadow-none border-0">
                   <Image
                     src={portraitSrc || "/lokesh-hunger.png"}
-                    alt="Lokesh Rohilla"
+                    alt="Lokesh Rohilla, founder of Business Doctor and The Bookwishes Club"
                     fill
                     sizes="(min-width: 768px) 66vw, 100vw"
                     className="object-cover object-left-top sm:object-center transition-transform duration-700 ease-brand group-hover:scale-[1.02]"
@@ -93,16 +91,16 @@ export function HungerSection({
               {/* Top-Right: Text container */}
               <div className="relative z-10 w-full py-6 md:w-1/3 md:p-8 lg:p-12 flex flex-col justify-center gap-6">
                 <p className="text-base sm:text-lg leading-relaxed text-ink-muted">
-                  We believe progress equals happiness. And no matter where you&apos;re looking to excel,
-                  we&apos;re here to help you forge your pathway to power. Meet the man who&apos;s spent 18+
-                  years creating breakthroughs and transforming lives.
+                  Organizations rarely stall from a lack of effort. They stall because a solution was chosen
+                  before the real bottleneck was understood. Eighteen years inside Hyatt International, Qatar Airways,
+                  and cross-sector turnarounds shaped a simpler rule: diagnosis before prescription.
                 </p>
                 <div>
                   <Link
                     href="/about"
                     className="group inline-flex h-11 items-center gap-2 rounded-pill border border-hairline-strong bg-surface px-6 text-sm font-bold text-ink transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-ink hover:bg-surface-sunk hover:shadow-xs active:translate-y-0 active:scale-[0.98]"
                   >
-                    <span>Meet Lokesh Rohilla</span>
+                    <span>Read Lokesh&apos;s Story</span>
                     <ArrowRight
                       aria-hidden="true"
                       weight="bold"
@@ -123,25 +121,37 @@ export function HungerSection({
               <div className="col-span-2 rounded-l-full bg-canvas" />
             </div>
 
-            {/* Row 2: Impact Metrics on Left (2/3), Video on Right (1/3) */}
+            {/* Row 2: Impact Metrics on Left (2/3), Media Frame on Right (1/3) */}
             <div className="flex flex-col items-stretch md:flex-row">
-              {/* Video container on desktop is on the right (1/3) */}
               <div className="flex h-auto w-full md:w-1/3 relative z-10">
                 <div
-                  onClick={() => setVideoOpen(true)}
-                  className="group relative flex aspect-video w-full translate-x-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-neutral-900 shadow-none border-0 px-6 py-10"
+                  role={hasVideo ? "button" : undefined}
+                  tabIndex={hasVideo ? 0 : undefined}
+                  onClick={hasVideo ? () => setVideoOpen(true) : undefined}
+                  onKeyDown={
+                    hasVideo
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setVideoOpen(true);
+                          }
+                        }
+                      : undefined
+                  }
+                  className={`group relative flex aspect-video w-full translate-x-0 items-center justify-center overflow-hidden rounded-2xl bg-neutral-900 shadow-none border-0 px-6 py-10 ${
+                    hasVideo ? "cursor-pointer" : ""
+                  }`}
                 >
                   <Image
                     src={
                       videoThumbSrc ||
                       "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&q=80"
                     }
-                    alt="Keynote speech and live session with Lokesh"
+                    alt="Conference auditorium prepared for an executive leadership forum"
                     fill
                     sizes="(min-width: 768px) 34vw, 100vw"
                     className="object-cover transition-transform duration-500 ease-brand group-hover:scale-105 opacity-80"
                   />
-                  {/* Blue gradient flowing seamlessly from top-left into video */}
                   <div
                     className="absolute inset-0 hidden md:block pointer-events-none"
                     style={{
@@ -155,11 +165,16 @@ export function HungerSection({
                     }}
                   />
 
-                  {/* Play button pill */}
-                  <div className="relative z-10 inline-flex items-center gap-2 rounded-pill bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-md border border-white/20 shadow-lift transition-all duration-200 ease-brand group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:bg-white/20">
-                    <Play weight="fill" className="size-4 text-white" />
-                    <span>Watch video</span>
-                  </div>
+                  {hasVideo ? (
+                    <div className="relative z-10 inline-flex items-center gap-2 rounded-pill bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-md border border-white/20 shadow-lift transition-all duration-200 ease-brand group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:bg-white/20">
+                      <Play weight="fill" className="size-4 text-white" />
+                      <span>Watch video</span>
+                    </div>
+                  ) : (
+                    <div className="relative z-10 inline-flex items-center gap-2 rounded-pill bg-black/55 px-4 py-2 text-xs font-semibold tracking-wide text-white/95 backdrop-blur-md border border-white/15">
+                      <span>Keynotes, Offsites & Live Cohorts</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -210,22 +225,20 @@ export function HungerSection({
             </div>
           </div>
 
-          {/* Bottom Results & Carousel Block ("Rohilla equals results") */}
+          {/* Bottom Evidence & Method Carousel */}
           <div className="mt-16 sm:mt-24 pt-12 sm:pt-16 border-t border-hairline">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-              {/* Left Column: Heading and Carousel Controls */}
               <div className="lg:col-span-5 flex flex-col justify-between gap-6">
                 <h3 className="text-display-2 leading-display-2 text-ink tracking-tight font-extrabold text-balance">
-                  Rohilla <br />
-                  equals results
+                  Diagnosis <br />
+                  before action
                 </h3>
 
-                {/* Navigation Buttons */}
                 <div className="flex items-center gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={prevSlide}
-                    aria-label="Previous result slide"
+                    aria-label="Previous evidence slide"
                     className="group inline-flex size-10 items-center justify-center rounded-full border border-hairline-strong bg-canvas text-ink transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-ink hover:bg-surface hover:shadow-2xs active:translate-y-0 active:scale-95"
                   >
                     <CaretLeft weight="bold" className="size-4 transition-transform duration-200 ease-brand group-hover:-translate-x-0.5" />
@@ -233,7 +246,7 @@ export function HungerSection({
                   <button
                     type="button"
                     onClick={nextSlide}
-                    aria-label="Next result slide"
+                    aria-label="Next evidence slide"
                     className="group inline-flex size-10 items-center justify-center rounded-full border border-hairline-strong bg-canvas text-ink transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-ink hover:bg-surface hover:shadow-2xs active:translate-y-0 active:scale-95"
                   >
                     <CaretRight weight="bold" className="size-4 transition-transform duration-200 ease-brand group-hover:translate-x-0.5" />
@@ -244,7 +257,7 @@ export function HungerSection({
                         key={i}
                         type="button"
                         onClick={() => setSlideIndex(i)}
-                        aria-label={`Result slide ${i + 1} of ${SLIDES.length}`}
+                        aria-label={`Evidence slide ${i + 1} of ${SLIDES.length}`}
                         aria-current={i === slideIndex ? "true" : undefined}
                         className={`h-2 rounded-pill transition-all duration-300 ease-brand ${
                           i === slideIndex
@@ -257,7 +270,6 @@ export function HungerSection({
                 </div>
               </div>
 
-              {/* Right Column: Carousel Content */}
               <div className="lg:col-span-7 flex flex-col gap-6">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -276,7 +288,6 @@ export function HungerSection({
                       {activeSlide.copy}
                     </p>
 
-                    {/* Stats Grid */}
                     <div className="grid grid-cols-2 gap-6 sm:gap-10 pt-2">
                       <div className="flex flex-col gap-1.5">
                         <span className="text-display-2 font-extrabold text-ink tracking-tight">
@@ -303,7 +314,7 @@ export function HungerSection({
                     href="/services/business-consultation"
                     className="group inline-flex h-11 items-center gap-2 rounded-pill border border-hairline-strong bg-surface px-6 text-sm font-bold text-ink transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-ink hover:bg-surface-sunk hover:shadow-xs active:translate-y-0 active:scale-[0.98]"
                   >
-                    <span>Learn more</span>
+                    <span>Explore Business Consultation</span>
                     <ArrowRight
                       aria-hidden="true"
                       weight="bold"
@@ -317,13 +328,14 @@ export function HungerSection({
         </Reveal>
       </Container>
 
-      {/* Video Modal */}
-      <VideoModal
-        isOpen={videoOpen}
-        onClose={() => setVideoOpen(false)}
-        title="Lokesh Rohilla Live Keynote & Executive Masterclass"
-        videoSrc={videoUrl}
-      />
+      {hasVideo ? (
+        <VideoModal
+          isOpen={videoOpen}
+          onClose={() => setVideoOpen(false)}
+          title="Lokesh Rohilla — Keynote & Executive Session"
+          videoSrc={videoUrl}
+        />
+      ) : null}
     </section>
   );
 }

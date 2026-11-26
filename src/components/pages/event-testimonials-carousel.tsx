@@ -1,175 +1,133 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
+import { useRef } from "react";
+import { Star } from "@phosphor-icons/react/dist/ssr";
 
-import { VideoModal } from "@/components/ui/video-modal";
-import { UNSPLASH } from "@/lib/content";
-
-type VideoTestimonial = {
+type VerifiedFeedback = {
   id: string;
-  name: string;
-  role: string;
-  image: string;
-  alt: string;
+  author: string;
+  context: string;
+  quote: string;
+  source: string;
 };
 
-const TESTIMONIAL_VIDEOS: VideoTestimonial[] = [
+const VERIFIED_ATTENDEE_FEEDBACK: VerifiedFeedback[] = [
   {
-    id: "testimonial-1",
-    name: "Priya Sharma — Founder & CEO",
-    role: "Scaled retail operations 3x after Business Mastery",
-    image: `${UNSPLASH}1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=85`,
-    alt: "Business founder sharing her transformation story",
+    id: "verified-1",
+    author: "Anit Shakya",
+    context: "Public Speaking Cohort • The Bookwishes Club",
+    quote:
+      "Attending the public speaking classes at The Bookwishes Club has been a transformative experience! The sessions are well-structured, engaging, and full of practical exercises that really helped boost my confidence.",
+    source: "Verified Google Review (5★)",
   },
   {
-    id: "testimonial-2",
-    name: "Ananya Verma — Managing Director",
-    role: "Restructured sales handoffs and doubled closing rate",
-    image: `${UNSPLASH}1580489944761-15a19d654956?auto=format&fit=crop&w=900&q=85`,
-    alt: "Executive speaking about sales mastery",
+    id: "verified-2",
+    author: "Bivan Tulachan",
+    context: "Live Speaking & Articulation Cohort",
+    quote:
+      "Joining Book Wishes Club has been very rewarding. It improved my speaking ability and made me more confident. The classes are fun and encouraging, and the instructors are very helpful and friendly.",
+    source: "Verified Google Review (5★)",
   },
   {
-    id: "testimonial-3",
-    name: "Marcus Vance — Co-Founder",
-    role: "Built self-running operational systems in 90 days",
-    image: `${UNSPLASH}1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85`,
-    alt: "Entrepreneur describing business turnaround",
+    id: "verified-3",
+    author: "Chandani Shah",
+    context: "Self-Development & Stage Practice",
+    quote:
+      "I am truly grateful for the incredible classes. Joining these sessions was one of the best decisions I have made and now, I am proud to say I have gained real confidence.",
+    source: "Verified Google Review (5★)",
   },
   {
-    id: "testimonial-4",
-    name: "Rohan & Meera Kapoor — Partners",
-    role: "Aligned leadership vision and expanded to 4 new cities",
-    image: `${UNSPLASH}1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=85`,
-    alt: "Co-founders sharing their event experience",
-  },
-  {
-    id: "testimonial-5",
-    name: "Vikram Malhotra — Enterprise Leader",
-    role: "Eliminated founder bottlenecks and improved cash flow",
-    image: `${UNSPLASH}1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85`,
-    alt: "Enterprise leader speaking on leadership growth",
+    id: "verified-4",
+    author: "Nirakar God",
+    context: "Mindset & Executive Presence",
+    quote:
+      "After joining I have a clear vision about what it takes to be a successful person who is able to handle any situation. I genuinely suggest people to be a member of Bookwishes Club.",
+    source: "Verified Google Review (5★)",
   },
 ];
 
 export function EventTestimonialsCarousel() {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const [activeVideo, setActiveVideo] = useState<VideoTestimonial | null>(null);
 
   const scrollByCard = (direction: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    el.scrollBy({ left: direction * 370, behavior: "smooth" });
+    el.scrollBy({ left: direction * 380, behavior: "smooth" });
   };
 
   return (
     <section
       aria-labelledby="event-testimonials-heading"
-      className="bg-canvas py-16 text-ink md:py-24 lg:py-28"
+      className="bg-canvas py-16 text-ink md:py-20"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
-        {/* Header row: Title left, Prev/Next buttons right */}
-        <div className="flex items-end justify-between gap-6">
-          <h2
-            id="event-testimonials-heading"
-            className="text-4xl font-bold tracking-[-0.035em] text-ink sm:text-5xl md:text-[3.5rem] leading-[1.05]"
-          >
-            See what others
-            <br />
-            are saying
-          </h2>
+      <div className="mx-auto max-w-[1400px] px-5 md:px-8 lg:px-12">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-3">
+            <p className="eyebrow">Verified Participant Feedback</p>
+            <h2
+              id="event-testimonials-heading"
+              className="text-display-2 max-w-[18ch] leading-display-2 text-balance"
+            >
+              What participants say after the room.
+            </h2>
+          </div>
 
           <div className="flex items-center gap-2.5 pb-1">
             <button
               type="button"
               onClick={() => scrollByCard(-1)}
-              aria-label="Previous testimonials"
-              className="inline-flex size-10 items-center justify-center rounded-full bg-surface text-ink transition-colors duration-200 hover:bg-sunk active:scale-95"
+              aria-label="Previous participant reviews"
+              className="inline-flex size-10 items-center justify-center rounded-full border border-hairline-strong bg-surface text-ink transition-colors duration-200 hover:border-accent hover:text-accent active:scale-95"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-              >
-                <path d="m15 18-6-6 6-6" />
-              </svg>
+              &larr;
             </button>
             <button
               type="button"
               onClick={() => scrollByCard(1)}
-              aria-label="Next testimonials"
-              className="inline-flex size-10 items-center justify-center rounded-full bg-surface text-ink transition-colors duration-200 hover:bg-sunk active:scale-95"
+              aria-label="Next participant reviews"
+              className="inline-flex size-10 items-center justify-center rounded-full border border-hairline-strong bg-surface text-ink transition-colors duration-200 hover:border-accent hover:text-accent active:scale-95"
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4"
-              >
-                <path d="m9 18 6-6-6-6" />
-              </svg>
+              &rarr;
             </button>
           </div>
         </div>
 
-        {/* Horizontal cards strip */}
         <div
           ref={scrollerRef}
-          className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth md:mt-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {TESTIMONIAL_VIDEOS.map((item) => (
-            <button
+          {VERIFIED_ATTENDEE_FEEDBACK.map((item) => (
+            <article
               key={item.id}
-              type="button"
-              onClick={() => setActiveVideo(item)}
-              aria-label={`Watch testimonial from ${item.name}`}
-              className="group relative aspect-[3/4] w-[270px] shrink-0 snap-start overflow-hidden rounded-[18px] bg-surface text-left sm:w-[310px] md:w-[345px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex w-[300px] shrink-0 snap-start flex-col justify-between gap-6 rounded-panel border border-hairline bg-surface p-6 sm:w-[360px]"
             >
-              <Image
-                src={item.image}
-                alt={item.alt}
-                fill
-                sizes="(min-width: 1024px) 345px, (min-width: 640px) 310px, 270px"
-                className="object-cover object-center transition-transform duration-500 ease-brand group-hover:scale-[1.03]"
-              />
-
-              {/* Hover tint */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20"
-              />
-
-              {/* Top-left Watch badge on hover */}
-              <div className="pointer-events-none absolute top-5 left-5 inline-flex items-center gap-2 rounded-full bg-white/25 px-4 py-2 text-xs font-semibold text-white opacity-0 backdrop-blur-md transition-all duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="size-3.5"
-                >
-                  <path d="M6 4l15 8-15 8V4z" />
-                </svg>
-                <span>Watch</span>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 text-amber-500" aria-label="5 out of 5 stars">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} weight="fill" className="size-3.5" />
+                    ))}
+                  </div>
+                  <span className="text-xs font-semibold text-ink-muted">{item.source}</span>
+                </div>
+                <p className="text-sm leading-relaxed text-ink">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
               </div>
-            </button>
+
+              <div className="flex items-center gap-3 border-t border-hairline pt-4">
+                <div className="grid size-9 shrink-0 place-items-center rounded-pill bg-sunk text-xs font-bold text-accent">
+                  {item.author.charAt(0)}
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-ink">{item.author}</p>
+                  <p className="text-xs text-ink-muted">{item.context}</p>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </div>
-
-      <VideoModal
-        isOpen={Boolean(activeVideo)}
-        onClose={() => setActiveVideo(null)}
-        title={activeVideo ? `${activeVideo.name} — ${activeVideo.role}` : ""}
-      />
     </section>
   );
 }

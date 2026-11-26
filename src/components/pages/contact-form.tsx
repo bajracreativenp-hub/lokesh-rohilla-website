@@ -236,11 +236,14 @@ export function ContactForm() {
         <div className="flex flex-col gap-2">
           <label htmlFor={fieldId("name")} className="text-sm font-bold text-ink">
             {contactPage.form.name.label}
+            <span aria-hidden="true" className="ml-1 text-accent">*</span>
           </label>
           <input
             id={fieldId("name")}
             name="name"
             type="text"
+            required
+            aria-required="true"
             autoComplete={contactPage.form.name.autoComplete}
             value={values.name}
             onChange={(e) => set("name", e.target.value)}
@@ -258,11 +261,14 @@ export function ContactForm() {
         <div className="flex flex-col gap-2">
           <label htmlFor={fieldId("email")} className="text-sm font-bold text-ink">
             {contactPage.form.email.label}
+            <span aria-hidden="true" className="ml-1 text-accent">*</span>
           </label>
           <input
             id={fieldId("email")}
             name="email"
             type="email"
+            required
+            aria-required="true"
             autoComplete={contactPage.form.email.autoComplete}
             value={values.email}
             onChange={(e) => set("email", e.target.value)}
@@ -288,7 +294,7 @@ export function ContactForm() {
         </p>
         <input
           id={fieldId("organisation")}
-          name="organisation"
+          name="organization"
           type="text"
           autoComplete={contactPage.form.organisation.autoComplete}
           value={values.organisation}
@@ -302,6 +308,7 @@ export function ContactForm() {
       <div className="flex flex-col gap-2">
         <label htmlFor={fieldId("message")} className="text-sm font-bold text-ink">
           {contactPage.form.message.label}
+          <span aria-hidden="true" className="ml-1 text-accent">*</span>
         </label>
         <p id={fieldId("message-help")} className="text-sm text-ink-muted">
           {contactPage.form.message.help}
@@ -310,6 +317,8 @@ export function ContactForm() {
           id={fieldId("message")}
           name="message"
           rows={6}
+          required
+          aria-required="true"
           value={values.message}
           onChange={(e) => set("message", e.target.value)}
           aria-invalid={errors.message ? true : undefined}
