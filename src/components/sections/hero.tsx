@@ -64,7 +64,7 @@ export function Hero({
               id="hero-wordmark"
               className={
                 isMultiWord
-                  ? "max-w-[16ch] text-[clamp(2.05rem,1.2rem+3.1vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-canvas text-balance"
+                  ? "max-w-[16ch] text-[clamp(2.05rem,1.2rem+3.1vw,3.75rem)] font-medium leading-[1.06] tracking-[-0.015em] text-canvas text-balance"
                   : "text-display-hero font-bold leading-none tracking-[-0.035em] text-canvas"
               }
             >

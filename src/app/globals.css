@@ -248,12 +248,12 @@ Fluid rather than stepped, so there is no breakpoint at which the rhythm
   --shadow-card: var(--shadow-card);
   --shadow-lift: var(--shadow-lift);
 
-  /* Typefaces. Instrument Sans replaces Plus Jakarta Sans; Instrument Serif
-     exists for the single letters dropped inside headings. See layout.tsx for why
-     a second family was added and what it costs. */
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  /* Typefaces: Plus Jakarta Sans for body and UI, Newsreader (editorial serif) for
+     h1/h2. Admin can swap either in Site Settings; layout.tsx repoints these. */
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   /*
     --font-figure is NOT --font-mono.
 
@@ -394,6 +394,13 @@ h3 {
 
 h3 {
   font-weight: 500;
+}
+
+/* Editorial serif on the two largest heading levels; serifs need less negative tracking. */
+h1,
+h2 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.012em;
 }
 
 p {

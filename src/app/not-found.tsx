@@ -1,4 +1,4 @@
-import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 
 import { CartProvider } from "@/components/commerce/cart-context";
 import { Footer } from "@/components/site/footer";
@@ -8,18 +8,16 @@ import { Container } from "@/components/ui/layout";
 
 import "./globals.css";
 
-const sans = Instrument_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-instrument-sans",
+  variable: "--font-plus-jakarta",
   display: "swap",
 });
 
-const serif = Instrument_Serif({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -31,7 +29,7 @@ const figure = JetBrains_Mono({
 });
 
 export default function RootNotFound() {
-  const fontClasses = [sans.variable, serif.variable, figure.variable].join(" ");
+  const fontClasses = [plusJakarta.variable, newsreader.variable, figure.variable].join(" ");
 
   return (
     <html lang="en" suppressHydrationWarning className={fontClasses}>

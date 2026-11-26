@@ -277,7 +277,13 @@ export type LiveSiteSettings = {
     | "space-grotesk"
     | "outfit"
     | "custom";
-  serifFontFamily?: "instrument-serif" | "playfair" | "fraunces" | "custom";
+  serifFontFamily?:
+    | "newsreader"
+    | "instrument-serif"
+    | "playfair"
+    | "fraunces"
+    | "sans"
+    | "custom";
   customFontName?: string | null;
   customFontUrl?: string | null;
   customHeadingFontName?: string | null;

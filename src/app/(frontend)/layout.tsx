@@ -1,15 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import {
-  DM_Sans,
-  Fraunces,
-  Instrument_Sans,
-  Instrument_Serif,
-  Inter,
   JetBrains_Mono,
-  Outfit,
-  Playfair_Display,
+  Newsreader,
   Plus_Jakarta_Sans,
-  Space_Grotesk,
 } from "next/font/google";
 
 import { CartProvider } from "@/components/commerce/cart-context";
@@ -21,18 +14,16 @@ import { SITE_ORIGIN } from "@/lib/site";
 
 import "../globals.css";
 
-const sans = Instrument_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-instrument-sans",
+  variable: "--font-plus-jakarta",
   display: "swap",
 });
 
-const serif = Instrument_Serif({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -40,57 +31,6 @@ const figure = JetBrains_Mono({
   subsets: ["latin"],
   weight: "700",
   variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -104,19 +44,42 @@ const THEME_PALETTES: Record<string, { light: string; dark: string }> = {
   indigo: { light: "#4338ca", dark: "#a5b4fc" },
 };
 
-const SANS_FONT_VARS: Record<string, string> = {
-  "instrument-sans": "--font-instrument-sans",
-  inter: "--font-inter",
-  "plus-jakarta": "--font-plus-jakarta",
-  "dm-sans": "--font-dm-sans",
-  "space-grotesk": "--font-space-grotesk",
-  outfit: "--font-outfit",
+const ALT_SANS_FAMILIES: Record<string, { family: string; url: string }> = {
+  "instrument-sans": {
+    family: "Instrument Sans",
+    url: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap",
+  },
+  inter: {
+    family: "Inter",
+    url: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  },
+  "dm-sans": {
+    family: "DM Sans",
+    url: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap",
+  },
+  "space-grotesk": {
+    family: "Space Grotesk",
+    url: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap",
+  },
+  outfit: {
+    family: "Outfit",
+    url: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap",
+  },
 };
 
-const SERIF_FONT_VARS: Record<string, string> = {
-  "instrument-serif": "--font-instrument-serif",
-  playfair: "--font-playfair",
-  fraunces: "--font-fraunces",
+const ALT_HEADING_FAMILIES: Record<string, { family: string; url: string }> = {
+  "instrument-serif": {
+    family: "Instrument Serif",
+    url: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap",
+  },
+  playfair: {
+    family: "Playfair Display",
+    url: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap",
+  },
+  fraunces: {
+    family: "Fraunces",
+    url: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap",
+  },
 };
 
 function cleanColor(val?: string | null): string | undefined {
@@ -160,26 +123,31 @@ function buildDynamicThemeCss(settings: LiveSiteSettings): string {
   const accentLight = masterHex || preset.light;
   const accentDark = masterHex || preset.dark;
 
-  const activeSansVar =
-    SANS_FONT_VARS[settings.fontFamily || "instrument-sans"] ?? "--font-instrument-sans";
-  const activeSerifVar =
-    SERIF_FONT_VARS[settings.serifFontFamily || "instrument-serif"] ?? "--font-instrument-serif";
+  const altSans = settings.fontFamily ? ALT_SANS_FAMILIES[settings.fontFamily] : undefined;
+  const altHeading = settings.serifFontFamily
+    ? ALT_HEADING_FAMILIES[settings.serifFontFamily]
+    : undefined;
 
-  const customSans = cleanFontName(settings.customFontName);
-  const customHeading = cleanFontName(settings.customHeadingFontName);
+  const customSans = cleanFontName(settings.customFontName) || altSans?.family;
+  const customHeading = cleanFontName(settings.customHeadingFontName) || altHeading?.family;
 
   const sansStack = customSans
-    ? `"${customSans}", var(${activeSansVar}), ui-sans-serif, system-ui, sans-serif`
-    : `var(${activeSansVar}), ui-sans-serif, system-ui, sans-serif`;
+    ? `"${customSans}", var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif`
+    : `var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif`;
 
-  const serifStack = customHeading
-    ? `"${customHeading}", var(${activeSerifVar}), ui-serif, Georgia, serif`
-    : `var(${activeSerifVar}), ui-serif, Georgia, serif`;
+  const headingStack =
+    settings.serifFontFamily === "sans"
+      ? sansStack
+      : customHeading
+      ? `"${customHeading}", var(--font-newsreader), ui-serif, Georgia, serif`
+      : `var(--font-newsreader), ui-serif, Georgia, serif`;
 
   const rootVars: string[] = [
     `--accent:${accentLight}`,
-    `--font-instrument-sans:${sansStack}`,
-    `--font-instrument-serif:${serifStack}`,
+    `--font-sans:${sansStack}`,
+    `--font-display:${sansStack}`,
+    `--font-heading:${headingStack}`,
+    `--font-serif:${headingStack}`,
     `--brand-primary:${accentLight}`,
   ];
 
@@ -271,11 +239,8 @@ function buildDynamicThemeCss(settings: LiveSiteSettings): string {
     `:root{${rootVars.join(";")}}`,
     `.band-dark,.on-ink{--accent:${accentDark};}`,
     `body{font-family:${sansStack};}`,
+    `h1,h2{font-family:${headingStack};}`,
   ];
-
-  if (customHeading) {
-    rules.push(`h1,h2,h3,h4,.font-display{font-family:"${customHeading}",${sansStack};}`);
-  }
 
   // Background overrides
   if (bgCard) rules.push(`.rounded-card,.rounded-panel{background-color:${bgCard};}`);
@@ -507,21 +472,18 @@ export default async function RootLayout({
   const settings = await getSiteSettings();
 
   const fontClasses = [
-    sans.variable,
-    serif.variable,
-    figure.variable,
-    inter.variable,
     plusJakarta.variable,
-    dmSans.variable,
-    spaceGrotesk.variable,
-    outfit.variable,
-    playfair.variable,
-    fraunces.variable,
+    newsreader.variable,
+    figure.variable,
   ].join(" ");
 
   const dynamicThemeCss = buildDynamicThemeCss(settings);
-  const customFontUrl = settings.customFontUrl?.trim();
-  const customHeadingFontUrl = settings.customHeadingFontUrl?.trim();
+  const altSansUrl = settings.fontFamily ? ALT_SANS_FAMILIES[settings.fontFamily]?.url : undefined;
+  const altHeadingUrl = settings.serifFontFamily
+    ? ALT_HEADING_FAMILIES[settings.serifFontFamily]?.url
+    : undefined;
+  const customFontUrl = settings.customFontUrl?.trim() || altSansUrl;
+  const customHeadingFontUrl = settings.customHeadingFontUrl?.trim() || altHeadingUrl;
 
   return (
     <html
