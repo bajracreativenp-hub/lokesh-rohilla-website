@@ -20,9 +20,9 @@ export const SITE_DESCRIPTION =
 
 export const hero = {
   eyebrow: "Lokesh Rohilla • Business Doctor & The Bookwishes Club",
-  headlineLines: ["Practical Systems", "To Lead, Speak &"] as const,
+  headlineLines: ["Systems", "To Lead, Speak &"] as const,
   headlineAccent: "Transform",
-  wordmark: "Practical Systems To Lead, Speak & Transform",
+  wordmark: "Systems To Lead, Speak & Transform",
   mark: "*",
   lede: "Sign up to receive Lokesh Rohilla's free operational diagnostic checklist and executive field notes.",
   optInLabel: "Keep me up to date on class events and new releases.",

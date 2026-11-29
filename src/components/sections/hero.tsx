@@ -109,8 +109,8 @@ export function Hero({
           <div className="mx-auto flex w-full max-w-[460px] flex-col">
             <h1
               id="hero-wordmark"
-              style={{ fontFamily: "var(--font-sans)" }}
-              className="text-center text-[clamp(2.25rem,1.45rem+2.5vw,3.5rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink"
+              style={{ fontFamily: "var(--font-sans)", fontWeight: 800 }}
+              className="text-center text-[clamp(2.35rem,1.5rem+2.55vw,3.6rem)] leading-[1.08] tracking-[-0.03em] text-ink"
             >
               {useDefaultHeadline ? (
                 <>
