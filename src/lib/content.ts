@@ -28,9 +28,6 @@ export const hero = {
   optInLabel: "Keep me up to date on class events and new releases.",
   subnote:
     "Includes free masterclass invites and cohort openings across Business Doctor and The Bookwishes Club.",
-  defaultYoutubeId: "3KtyNshZh5I",
-  defaultYoutubeTitle: "The Book Talk #1: 7 Habits & Systems of Highly Effective Leaders",
-  defaultYoutubeChannel: "Lokesh Rohilla • The Bookwishes Club",
   primary: { label: "Sign Up", href: "/contact" },
   secondary: {
     label: "Discover Lokesh",
@@ -38,11 +35,11 @@ export const hero = {
     ariaLabel: "Discover Lokesh, read Lokesh's story",
   },
   artwork: {
-    spec: "Hero video card, landscape 16:9, 1920x1080",
+    spec: "Hero video placeholder, landscape 16:9, 1920x1080",
     direction:
-      "Featured YouTube session with Lokesh Rohilla on the right column beside the newsletter signup form.",
-    src: "/lokesh-cutout.webp" as string | null,
-    alt: "Lokesh Rohilla — featured video session on habits, leadership, and operational systems",
+      "16:9 video placeholder on the right column beside the newsletter signup form.",
+    src: null as string | null,
+    alt: "Featured video placeholder",
   },
 } as const;
 
