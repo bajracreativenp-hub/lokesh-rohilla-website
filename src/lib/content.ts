@@ -20,19 +20,24 @@ export const SITE_DESCRIPTION =
 
 export const hero = {
   eyebrow: "Lokesh Rohilla • Business Doctor & The Bookwishes Club",
-  wordmark: "Systems that hold. Leaders who command the room.",
+  headlineLines: ["Practical Systems", "To Lead, Speak &"] as const,
+  headlineAccent: "Transform",
+  wordmark: "Practical Systems To Lead, Speak & Transform",
   mark: "*",
-  lede: SITE_DESCRIPTION,
-  primary: { label: "Work With Lokesh", href: "/contact" },
+  lede: "Sign up to receive Lokesh Rohilla's free operational diagnostic checklist and executive field notes.",
+  optInLabel: "Keep me up to date on class events and new releases.",
+  subnote:
+    "Includes free masterclass invites and cohort openings across Business Doctor and The Bookwishes Club.",
+  primary: { label: "Sign Up", href: "/contact" },
   secondary: {
     label: "Discover Lokesh",
     href: "/about",
     ariaLabel: "Discover Lokesh, read Lokesh's story",
   },
   artwork: {
-    spec: "Hero artwork, landscape 16:9, 2048x1152",
+    spec: "Hero media card, landscape 16:9, 1920x1080",
     direction:
-      "Supplied. Lokesh seated at a desk in his office, centred, bookshelves and plants behind him. Face in the upper third so the wordmark lands across the suit rather than across his face.",
+      "Lokesh seated at a desk in his office library, framed cleanly in a 16:9 rounded showcase card beside the signup column.",
     src: "/hero-artwork.jpg" as string | null,
     alt: "Lokesh Rohilla, business consultant and founder of Business Doctor and The Bookwishes Club, seated in his office library",
   },

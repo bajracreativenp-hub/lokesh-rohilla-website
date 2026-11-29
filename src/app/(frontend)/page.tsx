@@ -87,6 +87,7 @@ export default async function HomePage() {
         artworkSrc={heroArtworkSrc}
         wordmark={settings.heroWordmark || undefined}
         lede={settings.heroLede || undefined}
+        videoUrl={settings.hungerVideoUrl || undefined}
       />
       <WorkedWith />
       <HungerSection

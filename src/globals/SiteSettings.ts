@@ -450,15 +450,15 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'heroWordmark',
                   type: 'text',
-                  label: 'Hero Wordmark Title',
-                  defaultValue: 'Lokesh',
+                  label: 'Hero Headline (Last word highlighted in Royal Blue)',
+                  defaultValue: 'Practical Systems To Lead, Speak & Transform',
                 },
                 {
                   name: 'heroLede',
                   type: 'textarea',
-                  label: 'Hero Supporting Paragraph',
+                  label: 'Hero Supporting Subtitle',
                   defaultValue:
-                    '18+ years turning operational chaos into self-running business systems through Business Doctor, and helping individuals conquer the stage through The Bookwishes Club.',
+                    "Sign up to receive Lokesh Rohilla's free operational diagnostic checklist and executive field notes.",
                 },
               ],
             },
