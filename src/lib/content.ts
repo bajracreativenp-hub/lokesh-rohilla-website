@@ -20,14 +20,17 @@ export const SITE_DESCRIPTION =
 
 export const hero = {
   eyebrow: "Lokesh Rohilla • Business Doctor & The Bookwishes Club",
-  headlineLines: ["Systems", "To Lead, Speak &"] as const,
-  headlineAccent: "Transform",
-  wordmark: "Systems To Lead, Speak & Transform",
+  headlineLines: ["Systems", "To Lead & Speak"] as const,
+  headlineAccent: "With Clarity",
+  wordmark: "Systems To Lead & Speak With Clarity",
   mark: "*",
   lede: "Sign up to receive Lokesh Rohilla's free operational diagnostic checklist and executive field notes.",
   optInLabel: "Keep me up to date on class events and new releases.",
   subnote:
     "Includes free masterclass invites and cohort openings across Business Doctor and The Bookwishes Club.",
+  defaultYoutubeId: "3KtyNshZh5I",
+  defaultYoutubeTitle: "The Book Talk #1: 7 Habits & Systems of Highly Effective Leaders",
+  defaultYoutubeChannel: "Lokesh Rohilla • The Bookwishes Club",
   primary: { label: "Sign Up", href: "/contact" },
   secondary: {
     label: "Discover Lokesh",
@@ -35,11 +38,11 @@ export const hero = {
     ariaLabel: "Discover Lokesh, read Lokesh's story",
   },
   artwork: {
-    spec: "Hero media card, landscape 16:9, 1920x1080",
+    spec: "Hero video card, landscape 16:9, 1920x1080",
     direction:
-      "Lokesh seated at a desk in his office library, framed cleanly in a 16:9 rounded showcase card beside the signup column.",
-    src: "/hero-artwork.jpg" as string | null,
-    alt: "Lokesh Rohilla, business consultant and founder of Business Doctor and The Bookwishes Club, seated in his office library",
+      "Featured YouTube session with Lokesh Rohilla on the right column beside the newsletter signup form.",
+    src: "/lokesh-cutout.webp" as string | null,
+    alt: "Lokesh Rohilla — featured video session on habits, leadership, and operational systems",
   },
 } as const;
 
