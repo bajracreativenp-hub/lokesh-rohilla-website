@@ -19,27 +19,23 @@ export const SITE_DESCRIPTION =
    ------------------------------------------------------------------------- */
 
 export const hero = {
-  eyebrow: "Lokesh Rohilla • Business Doctor & The Bookwishes Club",
-  headlineLines: ["Systems", "To Lead & Speak"] as const,
-  headlineAccent: "With Clarity",
-  wordmark: "Systems To Lead & Speak With Clarity",
+  eyebrow: "LIVE IN KATHMANDU • POUSH 1–3 • MARRIOTT",
+  wordmark: "The Business Blueprint: Build a Company That Scales Without Breaking You",
   mark: "*",
-  lede: "Sign up to receive Lokesh Rohilla's free operational diagnostic checklist and executive field notes.",
-  optInLabel: "Keep me up to date on class events and new releases.",
-  subnote:
-    "Includes free masterclass invites and cohort openings across Business Doctor and The Bookwishes Club.",
-  primary: { label: "Sign Up", href: "/contact" },
+  lede: "Three days of live frameworks, financial clarity, and operational systems designed for 100 business owners ready to move from daily firefighting to predictable growth.",
+  primary: { label: "Register Now", href: "/events#event-registration" },
   secondary: {
-    label: "Discover Lokesh",
-    href: "/about",
-    ariaLabel: "Discover Lokesh, read Lokesh's story",
+    label: "View 3-Day Agenda",
+    href: "/events",
+    ariaLabel: "View the 3-day Business Blueprint event agenda",
   },
+  footnote: "Strictly limited to 100 seats • Includes full workbook & consulting sessions",
   artwork: {
     spec: "Hero video placeholder, landscape 16:9, 1920x1080",
     direction:
-      "16:9 video placeholder on the right column beside the newsletter signup form.",
+      "Featured event trailer / video placeholder aligned beside the Business Blueprint hero copy.",
     src: null as string | null,
-    alt: "Featured video placeholder",
+    alt: "The Business Blueprint — featured video placeholder",
   },
 } as const;
 

@@ -1,11 +1,10 @@
 /**
- * PROBES THE SPLIT LEAD-CAPTURE HERO
+ * PROBES THE BUSINESS BLUEPRINT HERO
  * ===========================================================================
- * Verifies the two-column split hero layout across desktop and mobile:
- * - Left column: dark-ink bold sans H1 with accented final line, email input,
- *   and "Sign Up" button visible above the fold on desktop viewports
- * - Right column: 16:9 rounded media card ([data-asset-slot="Hero artwork"])
- * - Legal links (/terms and /privacy) present
+ * Verifies the dark two-column Business Blueprint hero layout across viewports:
+ * - Left column: event badge, H1 with italic gold "Scales", "Register Now" and
+ *   "View 3-Day Agenda" CTAs visible above the fold on desktop
+ * - Right column: video box aligned flush with the top of the left column
  * - Zero horizontal overflow across all viewports
  */
 import puppeteer from "puppeteer-core";
@@ -40,37 +39,31 @@ for (const vp of VIEWPORTS) {
 
   report[label] = await page.evaluate(() => {
     const section = document.querySelector("main section");
+    const leftCol = section?.querySelector("#hero-left-col") ?? null;
     const h1 = section?.querySelector("h1") ?? null;
-    const emailInput = section?.querySelector('input[type="email"]') ?? null;
-    const submitBtn = section?.querySelector('button[type="submit"]') ?? null;
-    const optInCheckbox = section?.querySelector('input[type="checkbox"]') ?? null;
+    const registerCta = [...(section?.querySelectorAll("a") ?? [])].find((a) =>
+      (a.textContent ?? "").includes("Register Now"),
+    );
+    const agendaCta = [...(section?.querySelectorAll("a") ?? [])].find((a) =>
+      (a.textContent ?? "").includes("View 3-Day Agenda"),
+    );
     const slot = section?.querySelector('[data-asset-slot="Hero artwork"]') ?? null;
-    const termsLink = section?.querySelector('a[href="/terms"]') ?? null;
-    const privacyLink = section?.querySelector('a[href="/privacy"]') ?? null;
 
-    const h1Rect = h1?.getBoundingClientRect() ?? null;
+    const leftRect = leftCol?.getBoundingClientRect() ?? null;
     const slotRect = slot?.getBoundingClientRect() ?? null;
-    const ratio =
-      slotRect && slotRect.height > 0
-        ? Math.round((slotRect.width / slotRect.height) * 100) / 100
-        : null;
     const topDelta =
-      h1Rect && slotRect ? Math.abs(Math.round(slotRect.top - h1Rect.top)) : null;
+      leftRect && slotRect ? Math.abs(Math.round(slotRect.top - leftRect.top)) : null;
 
     return {
       h1Present: Boolean(h1),
-      emailInputPresent: Boolean(emailInput),
-      submitPresent: Boolean(submitBtn),
-      submitText: submitBtn?.textContent?.trim() ?? null,
-      submitAboveFold: submitBtn
-        ? submitBtn.getBoundingClientRect().bottom <= window.innerHeight
+      registerPresent: Boolean(registerCta),
+      agendaPresent: Boolean(agendaCta),
+      ctaAboveFold: registerCta
+        ? registerCta.getBoundingClientRect().bottom <= window.innerHeight
         : false,
-      optInPresent: Boolean(optInCheckbox),
       mediaCardPresent: Boolean(slot),
-      mediaCardRatio: ratio,
-      topAlignedWithH1: topDelta !== null ? topDelta <= 8 : false,
+      topAligned: topDelta !== null ? topDelta <= 8 : false,
       topDeltaPx: topDelta,
-      legalLinksPresent: Boolean(termsLink && privacyLink),
       overflowX:
         document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     };
@@ -85,20 +78,16 @@ await browser.close();
 for (const [label, r] of Object.entries(report)) {
   const isDesktop = Number(label.split("x")[0]) >= 1024;
   if (!r.h1Present) failures.push(`${label}: missing hero h1`);
-  if (!r.emailInputPresent) failures.push(`${label}: missing email input`);
-  if (!r.submitPresent) failures.push(`${label}: missing Sign Up submit button`);
-  if (isDesktop && !r.submitAboveFold) {
-    failures.push(`${label}: Sign Up button pushed below desktop fold`);
-  }
-  if (!r.optInPresent) failures.push(`${label}: missing updates opt-in checkbox`);
+  if (!r.registerPresent) failures.push(`${label}: missing Register Now CTA`);
+  if (!r.agendaPresent) failures.push(`${label}: missing View 3-Day Agenda CTA`);
+  if (!r.ctaAboveFold) failures.push(`${label}: Register Now CTA pushed below fold`);
   if (!r.mediaCardPresent) {
     failures.push(`${label}: missing video card`);
-  } else if (isDesktop && !r.topAlignedWithH1) {
+  } else if (isDesktop && !r.topAligned) {
     failures.push(
-      `${label}: video card top differs from h1 top by ${r.topDeltaPx}px (expected <= 8px)`,
+      `${label}: video card top differs from left column top by ${r.topDeltaPx}px`,
     );
   }
-  if (!r.legalLinksPresent) failures.push(`${label}: missing /terms or /privacy link`);
   if (r.overflowX) failures.push(`${label}: horizontal overflow detected`);
 }
 
@@ -110,5 +99,5 @@ if (failures.length) {
 }
 
 console.log(
-  "\nHERO OK: split layout renders h1 with royal-blue accent, email signup form, opt-in checkbox, legal links, and 16:9 media card cleanly at all viewports.",
+  "\nHERO OK: Business Blueprint hero renders pill, italic gold Scales H1, dual CTAs above fold, and flush video card at all viewports.",
 );

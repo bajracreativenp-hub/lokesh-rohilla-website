@@ -1,27 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { CheckCircle, Play } from "@phosphor-icons/react/dist/ssr";
+import { useState } from "react";
+import { ArrowRight, Play } from "@phosphor-icons/react/dist/ssr";
 
 import { Container } from "@/components/ui/layout";
 import { hero } from "@/lib/content";
 
-const LEGACY_DEFAULT_LEDE =
-  "18+ years turning operational chaos into self-running business systems through Business Doctor, and helping individuals conquer the stage through The Bookwishes Club.";
+const IGNORED_CMS_HEADLINES = new Set([
+  "lokesh",
+  "practical systems to lead, speak & transform",
+  "systems to lead & speak with clarity",
+]);
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function splitCustomHeadline(text: string): { top: string; accent: string } {
-  const words = text.trim().split(/\s+/);
-  if (words.length <= 1) {
-    return { top: "", accent: words[0] || hero.headlineAccent };
-  }
-  return {
-    top: words.slice(0, -1).join(" "),
-    accent: words[words.length - 1],
-  };
-}
+const IGNORED_CMS_LEDES = new Set([
+  "18+ years turning operational chaos into self-running business systems through Business Doctor, and helping individuals conquer the stage through The Bookwishes Club.",
+  "Sign up to receive Lokesh Rohilla's free operational diagnostic checklist and executive field notes.",
+]);
 
 function resolveVideoEmbed(rawUrl?: string): {
   embedUrl: string;
@@ -85,211 +80,122 @@ export function Hero({
   lede?: string;
   videoUrl?: string;
 } = {}) {
-  const [email, setEmail] = useState("");
-  const [keepUpdated, setKeepUpdated] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [playing, setPlaying] = useState(false);
 
   const resolvedVideo = resolveVideoEmbed(videoUrl);
 
   const trimmedWordmark = wordmark?.trim();
-  const useDefaultHeadline =
-    !trimmedWordmark || trimmedWordmark.toLowerCase() === "lokesh";
-  const customParts = !useDefaultHeadline
-    ? splitCustomHeadline(trimmedWordmark)
-    : null;
+  const useBlueprintHeadline =
+    !trimmedWordmark || IGNORED_CMS_HEADLINES.has(trimmedWordmark.toLowerCase());
 
   const trimmedLede = lede?.trim();
   const finalLede =
-    !trimmedLede || trimmedLede === LEGACY_DEFAULT_LEDE ? hero.lede : trimmedLede;
-
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const cleanEmail = email.trim();
-
-    if (!cleanEmail || !EMAIL_RE.test(cleanEmail)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    setError(null);
-    setSubmitting(true);
-
-    try {
-      const fallbackName = cleanEmail.split("@")[0] || "Newsletter Subscriber";
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "contact_inquiry",
-          track: "general",
-          name: fallbackName,
-          email: cleanEmail,
-          message: `[Hero Updates Signup] Opted in to class events & new releases: ${
-            keepUpdated ? "Yes" : "No"
-          }`,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Request failed");
-      }
-
-      setSubmitted(true);
-      setEmail("");
-    } catch {
-      setError("Could not complete signup right now. Please try again in a moment.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
+    !trimmedLede || IGNORED_CMS_LEDES.has(trimmedLede) ? hero.lede : trimmedLede;
 
   return (
     <section
       aria-labelledby="hero-wordmark"
-      className="border-b border-hairline bg-[#F6F7FB]"
+      className="relative isolate overflow-hidden border-b border-white/10 bg-[#080A0F] text-white"
     >
-      <Container className="flex min-h-[calc(100svh_-_var(--header-h))] items-center py-8 sm:py-12 lg:py-14">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[360px_1fr] lg:items-stretch lg:gap-11 xl:grid-cols-[385px_1fr] xl:gap-14">
-          {/* Left Column: Lead-Capture Column */}
-          <div className="mx-auto flex w-full max-w-[400px] flex-col lg:mx-0">
-            <h1
-              id="hero-wordmark"
-              style={{ fontFamily: "var(--font-sans)", fontWeight: 800 }}
-              className="text-center text-[clamp(2.1rem,1.4rem+1.85vw,2.85rem)] leading-[1.08] tracking-[-0.03em] text-ink"
-            >
-              {useDefaultHeadline ? (
-                <>
-                  <span className="block">{hero.headlineLines[0]}</span>
-                  <span className="block">{hero.headlineLines[1]}</span>
-                  <span className="mt-0.5 block text-[#3B55E6]">
-                    {hero.headlineAccent}
-                  </span>
-                </>
-              ) : (
-                <>
-                  {customParts?.top ? (
-                    <span className="block text-balance">{customParts.top}</span>
-                  ) : null}
-                  <span className="mt-0.5 block text-[#3B55E6]">
-                    {customParts?.accent}
-                  </span>
-                </>
-              )}
-            </h1>
+      {/* Subtle warm gold ambient glow + architectural blueprint wireframe */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 16% 18%, rgba(213, 180, 110, 0.09) 0%, transparent 44%), radial-gradient(circle at 82% 50%, rgba(59, 95, 204, 0.08) 0%, transparent 48%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-[0.07] lg:w-3/5"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.5) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+        }}
+      />
 
-            <p className="mx-auto mt-3.5 max-w-[34ch] text-center text-[0.925rem] leading-relaxed text-[#2D3648]">
-              {finalLede}
-            </p>
-
-            {submitted ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="mt-6 flex flex-col gap-2 rounded-xl border border-emerald-200 bg-white p-5 shadow-2xs"
-              >
-                <div className="flex items-center gap-2 text-emerald-700">
-                  <CheckCircle weight="fill" className="size-5 shrink-0" />
-                  <p className="text-sm font-bold">You&apos;re on the list.</p>
-                </div>
-                <p className="text-sm leading-relaxed text-ink-muted">
-                  Thank you for signing up—watch your inbox for diagnostic tools,
-                  new field notes, and upcoming session dates.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="mt-6 flex flex-col">
-                <label
-                  htmlFor="hero-email"
-                  className="mb-1.5 text-[0.825rem] font-bold text-ink"
-                >
-                  Email Address
-                </label>
-
-                <input
-                  id="hero-email"
-                  name="email"
-                  type="email"
-                  required
-                  aria-required="true"
-                  aria-invalid={error ? "true" : undefined}
-                  aria-describedby={error ? "hero-email-error" : undefined}
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  className="h-11 w-full rounded-[8px] border border-[#CBD5E1] bg-white px-3.5 text-base text-ink shadow-2xs transition-colors focus:border-[#3B55E6] focus:outline-none focus:ring-2 focus:ring-[#3B55E6]/20 sm:h-12"
+      <Container className="relative z-10 flex min-h-[calc(100svh_-_var(--header-h))] items-center py-10 sm:py-14 lg:py-16">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch lg:gap-12 xl:gap-16">
+          {/* Left Column: Business Blueprint Mockup */}
+          <div id="hero-left-col" className="flex flex-col justify-between">
+            <div className="flex flex-col items-start">
+              {/* Gold Live Event Pill */}
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#D5B46E]/30 bg-[#D5B46E]/[0.08] px-4 py-1.5 text-[11px] font-semibold tracking-[0.08em] text-[#E6D5B8] uppercase shadow-[0_0_24px_rgba(213,180,110,0.12)] sm:text-xs">
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full bg-[#D5B46E]"
                 />
+                <span>{hero.eyebrow}</span>
+              </div>
 
-                {error ? (
-                  <p
-                    id="hero-email-error"
-                    role="alert"
-                    className="mt-1.5 text-xs font-semibold text-red-600"
-                  >
-                    {error}
-                  </p>
-                ) : null}
+              {/* Headline */}
+              <h1
+                id="hero-wordmark"
+                style={{ fontFamily: "var(--font-sans)", fontWeight: 700 }}
+                className="mt-6 text-[clamp(2.05rem,1.35rem+2.3vw,3.35rem)] leading-[1.1] tracking-[-0.025em] text-white"
+              >
+                {useBlueprintHeadline ? (
+                  <>
+                    <span className="block">The Business Blueprint:</span>
+                    <span className="block">Build a Company That</span>
+                    <span className="block">
+                      <em
+                        style={{ fontFamily: "var(--font-serif)", fontWeight: 400 }}
+                        className="pr-1 text-[#D5B46E] italic"
+                      >
+                        Scales
+                      </em>{" "}
+                      Without Breaking You
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-balance">{trimmedWordmark}</span>
+                )}
+              </h1>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="mt-3 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#3B55E6] px-6 text-sm font-bold text-white shadow-xs transition-all duration-200 ease-brand hover:bg-[#2F47CC] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 sm:h-12"
+              {/* Supporting Lede */}
+              <p className="mt-5 max-w-[50ch] text-[0.95rem] leading-[1.62] text-[#94A3B8] sm:text-[1.05rem]">
+                {finalLede}
+              </p>
+
+              {/* Primary Gold CTA + Outlined Agenda CTA */}
+              <div className="mt-8 flex w-full flex-col gap-3.5 sm:w-auto sm:flex-row sm:items-center">
+                <Link
+                  href={hero.primary.href}
+                  className="group inline-flex h-12 items-center justify-center gap-2 rounded-[10px] bg-[#D5B46E] px-6 text-[0.95rem] font-semibold text-[#0B0D12] shadow-[0_10px_28px_-8px_rgba(213,180,110,0.4)] transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:bg-[#E1C382] active:translate-y-0"
                 >
-                  {submitting ? "Signing Up..." : hero.primary.label}
-                </button>
-
-                <div className="mt-3.5 flex items-start gap-2.5">
-                  <input
-                    id="hero-updates-optin"
-                    type="checkbox"
-                    checked={keepUpdated}
-                    onChange={(e) => setKeepUpdated(e.target.checked)}
-                    className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-[#94A3B8] accent-[#3B55E6]"
+                  <span>{hero.primary.label}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    weight="bold"
+                    className="size-4 transition-transform duration-200 ease-brand group-hover:translate-x-0.5"
                   />
-                  <label
-                    htmlFor="hero-updates-optin"
-                    className="cursor-pointer select-none text-[0.84rem] leading-snug text-[#1E293B]"
-                  >
-                    {hero.optInLabel}
-                  </label>
-                </div>
+                </Link>
 
-                <p className="mt-3.5 text-[0.84rem] leading-relaxed text-[#1E293B]">
-                  {hero.subnote}
-                </p>
+                <Link
+                  href={hero.secondary.href}
+                  aria-label={hero.secondary.ariaLabel}
+                  className="inline-flex h-12 items-center justify-center rounded-[10px] border border-white/15 bg-white/[0.03] px-6 text-[0.95rem] font-medium text-white/90 transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-white/30 hover:bg-white/[0.08] active:translate-y-0"
+                >
+                  {hero.secondary.label}
+                </Link>
+              </div>
+            </div>
 
-                <p className="mt-3 text-[0.72rem] leading-relaxed text-[#8C96AB]">
-                  By sharing your email, you agree to our{" "}
-                  <Link
-                    href="/terms"
-                    className="underline underline-offset-2 transition-colors hover:text-ink"
-                  >
-                    Terms of Service
-                  </Link>{" "}
-                  and{" "}
-                  <Link
-                    href="/privacy"
-                    className="underline underline-offset-2 transition-colors hover:text-ink"
-                  >
-                    Privacy Policy
-                  </Link>
-                  .
-                </p>
-              </form>
-            )}
+            {/* Scarcity & Inclusion Footnote */}
+            <p className="mt-6 text-xs leading-relaxed text-[#64748B] sm:text-[0.8rem]">
+              {hero.footnote}
+            </p>
           </div>
 
-          {/* Right Column: Video Placeholder aligned flush from top of H1 to bottom of form on desktop */}
+          {/* Right Column: Flush-Aligned Video Placeholder Box */}
           <div className="flex w-full">
             <div
               data-asset-slot="Hero artwork"
               data-asset-spec={hero.artwork.spec}
-              className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#050608] shadow-[0_24px_56px_-14px_rgba(11,23,48,0.22)] lg:aspect-auto lg:h-full lg:min-h-[460px]"
+              className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/12 bg-[#04060A] shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)] lg:aspect-auto lg:h-full lg:min-h-[400px]"
             >
               {resolvedVideo && playing ? (
                 resolvedVideo.isDirectVideo ? (
@@ -303,7 +209,7 @@ export function Hero({
                 ) : (
                   <iframe
                     src={resolvedVideo.embedUrl}
-                    title="Featured Video"
+                    title="The Business Blueprint Trailer"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
@@ -315,23 +221,31 @@ export function Hero({
                   type="button"
                   onClick={() => setPlaying(true)}
                   aria-label="Play featured video"
-                  className="group absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center bg-[#050608]"
+                  className="group absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center bg-[#04060A]"
                 >
-                  <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-transform duration-200 ease-brand group-hover:scale-110 group-hover:bg-white/20">
+                  <span className="grid size-16 place-items-center rounded-full border border-[#D5B46E]/35 bg-[#D5B46E]/15 text-[#E6D5B8] backdrop-blur-sm transition-transform duration-200 ease-brand group-hover:scale-110 group-hover:bg-[#D5B46E]/25">
                     <Play weight="fill" className="ml-0.5 size-6" />
                   </span>
                 </button>
               ) : (
                 <div
                   aria-label="Video placeholder"
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#050608]"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#04060A]"
                 >
-                  <span className="grid size-14 place-items-center rounded-full border border-white/12 bg-white/[0.06] text-white/45">
+                  <span className="grid size-14 place-items-center rounded-full border border-white/12 bg-white/[0.05] text-white/45">
                     <Play weight="fill" className="ml-0.5 size-5" />
                   </span>
                   <span className="text-xs font-semibold tracking-wider text-white/35 uppercase">
                     Video Coming Soon
                   </span>
+
+                  {/* Subtle Frosted Authority Chip in Bottom-Left matching mockup */}
+                  <div className="pointer-events-none absolute bottom-4 left-4 rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2.5 backdrop-blur-md">
+                    <p className="text-base font-bold leading-none text-white">18+ Years</p>
+                    <p className="mt-1 text-[11px] text-white/60">
+                      Industry &amp; Turnaround Experience
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
