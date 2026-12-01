@@ -117,7 +117,7 @@ export function Hero({
       />
 
       <Container className="relative z-10 flex min-h-[calc(100svh_-_var(--header-h))] items-center py-10 sm:py-14 lg:py-16">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-stretch lg:gap-12 xl:gap-16">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.14fr_0.86fr] lg:items-stretch lg:gap-12 xl:gap-14">
           {/* Left Column: Business Blueprint Mockup */}
           <div id="hero-left-col" className="flex flex-col justify-between">
             <div className="flex flex-col items-start">
@@ -134,7 +134,7 @@ export function Hero({
               <h1
                 id="hero-wordmark"
                 style={{ fontFamily: "var(--font-sans)", fontWeight: 700 }}
-                className="mt-6 text-[clamp(2.05rem,1.35rem+2.3vw,3.35rem)] leading-[1.1] tracking-[-0.025em] text-white"
+                className="mt-6 text-[clamp(1.9rem,1.2rem+1.85vw,2.75rem)] leading-[1.12] tracking-[-0.025em] text-white"
               >
                 {useBlueprintHeadline ? (
                   <>
