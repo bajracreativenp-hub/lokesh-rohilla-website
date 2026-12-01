@@ -4,6 +4,7 @@ import { DiagnosticSection } from "@/components/sections/diagnostic-section";
 import { FinalCta } from "@/components/sections/final-cta";
 import { Hero } from "@/components/sections/hero";
 import { HungerSection } from "@/components/sections/hunger-section";
+import { TestimonialReels } from "@/components/sections/testimonial-reels";
 import { Testimonials } from "@/components/sections/testimonials";
 import { TransformPaths } from "@/components/sections/transform-paths";
 import { WorkedWith } from "@/components/sections/worked-with";
@@ -89,6 +90,7 @@ export default async function HomePage() {
         lede={settings.heroLede || undefined}
         videoUrl={settings.hungerVideoUrl || undefined}
       />
+      <TestimonialReels videoOverrides={videoOverrides} />
       <WorkedWith />
       <HungerSection
         portraitSrc={hungerPortraitSrc}
