@@ -6,7 +6,6 @@ import {
 } from "next/font/google";
 
 import { CartProvider } from "@/components/commerce/cart-context";
-import { AmbientAudio } from "@/components/site/ambient-audio";
 import { Footer } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
 import { getSiteSettings, type LiveSiteSettings } from "@/lib/cms";
@@ -518,7 +517,6 @@ export default async function RootLayout({
             {children}
           </main>
           <Footer />
-          <AmbientAudio />
         </CartProvider>
       </body>
     </html>
