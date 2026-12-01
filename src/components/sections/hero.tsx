@@ -95,29 +95,10 @@ export function Hero({
   return (
     <section
       aria-labelledby="hero-wordmark"
-      className="relative isolate overflow-hidden border-b border-hairline bg-[#F6F7FB] text-ink"
+      className="border-b border-hairline bg-[#F6F7FB] text-ink"
     >
-      {/* Subtle royal-blue ambient wash + light architectural blueprint grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 14% 18%, rgba(59, 85, 230, 0.07) 0%, transparent 44%), radial-gradient(circle at 84% 52%, rgba(59, 95, 204, 0.06) 0%, transparent 48%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-[0.35] lg:w-3/5"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(11,23,48,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,23,48,0.06) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
-      />
-
-      <Container className="relative z-10 flex min-h-[calc(100svh_-_var(--header-h))] items-center py-10 sm:py-14 lg:py-16">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.14fr_0.86fr] lg:items-stretch lg:gap-12 xl:gap-14">
+      <Container className="flex min-h-[calc(100svh_-_var(--header-h))] items-center py-10 sm:py-14 lg:py-16">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[440px_1fr] lg:items-stretch lg:gap-11 xl:grid-cols-[485px_1fr] xl:gap-14">
           {/* Left Column: Business Blueprint UI in White & Royal Blue */}
           <div id="hero-left-col" className="flex flex-col justify-between">
             <div className="flex flex-col items-start">
@@ -134,7 +115,7 @@ export function Hero({
               <h1
                 id="hero-wordmark"
                 style={{ fontFamily: "var(--font-sans)", fontWeight: 700 }}
-                className="mt-6 text-[clamp(1.9rem,1.2rem+1.85vw,2.75rem)] leading-[1.12] tracking-[-0.025em] text-ink"
+                className="mt-6 text-[clamp(1.85rem,1.15rem+1.65vw,2.5rem)] leading-[1.12] tracking-[-0.025em] text-ink"
               >
                 {useBlueprintHeadline ? (
                   <>
@@ -190,12 +171,12 @@ export function Hero({
             </p>
           </div>
 
-          {/* Right Column: Flush-Aligned Video Placeholder Box */}
+          {/* Right Column: Clean Wide Video Placeholder Card */}
           <div className="flex w-full">
             <div
               data-asset-slot="Hero artwork"
               data-asset-spec={hero.artwork.spec}
-              className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#050608] shadow-[0_24px_56px_-14px_rgba(11,23,48,0.22)] lg:aspect-auto lg:h-full lg:min-h-[400px]"
+              className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#050608] shadow-[0_24px_56px_-14px_rgba(11,23,48,0.22)] lg:aspect-auto lg:h-full lg:min-h-[420px]"
             >
               {resolvedVideo && playing ? (
                 resolvedVideo.isDirectVideo ? (
@@ -209,7 +190,7 @@ export function Hero({
                 ) : (
                   <iframe
                     src={resolvedVideo.embedUrl}
-                    title="The Business Blueprint Trailer"
+                    title="Featured Video"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
@@ -223,7 +204,7 @@ export function Hero({
                   aria-label="Play featured video"
                   className="group absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center bg-[#050608]"
                 >
-                  <span className="grid size-16 place-items-center rounded-full border border-white/25 bg-[#3B55E6] text-white shadow-lift transition-transform duration-200 ease-brand group-hover:scale-110">
+                  <span className="grid size-16 place-items-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition-transform duration-200 ease-brand group-hover:scale-110 group-hover:bg-white/20">
                     <Play weight="fill" className="ml-0.5 size-6" />
                   </span>
                 </button>
@@ -238,14 +219,6 @@ export function Hero({
                   <span className="text-xs font-semibold tracking-wider text-white/35 uppercase">
                     Video Coming Soon
                   </span>
-
-                  {/* Frosted Authority Chip in Bottom-Left */}
-                  <div className="pointer-events-none absolute bottom-4 left-4 rounded-xl border border-white/12 bg-white/[0.06] px-4 py-2.5 backdrop-blur-md">
-                    <p className="text-base font-bold leading-none text-white">18+ Years</p>
-                    <p className="mt-1 text-[11px] text-white/65">
-                      Industry &amp; Turnaround Experience
-                    </p>
-                  </div>
                 </div>
               )}
             </div>
