@@ -152,7 +152,7 @@ export function Hero({
       className="border-b border-hairline bg-[#F6F7FB]"
     >
       <Container className="flex min-h-[calc(100svh_-_var(--header-h))] items-center py-8 sm:py-12 lg:py-14">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[360px_1fr] lg:gap-11 xl:grid-cols-[385px_1fr] xl:gap-14">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[360px_1fr] lg:items-stretch lg:gap-11 xl:grid-cols-[385px_1fr] xl:gap-14">
           {/* Left Column: Lead-Capture Column */}
           <div className="mx-auto flex w-full max-w-[400px] flex-col lg:mx-0">
             <h1
@@ -284,12 +284,12 @@ export function Hero({
             )}
           </div>
 
-          {/* Right Column: 16:9 Video Placeholder (plays inline once a video URL is set in CMS) */}
-          <div className="w-full">
+          {/* Right Column: Video Placeholder aligned flush from top of H1 to bottom of form on desktop */}
+          <div className="flex w-full">
             <div
               data-asset-slot="Hero artwork"
               data-asset-spec={hero.artwork.spec}
-              className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#050608] shadow-[0_24px_56px_-14px_rgba(11,23,48,0.22)]"
+              className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#050608] shadow-[0_24px_56px_-14px_rgba(11,23,48,0.22)] lg:aspect-auto lg:h-full lg:min-h-[460px]"
             >
               {resolvedVideo && playing ? (
                 resolvedVideo.isDirectVideo ? (

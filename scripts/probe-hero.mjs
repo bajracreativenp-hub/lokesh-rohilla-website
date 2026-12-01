@@ -48,11 +48,14 @@ for (const vp of VIEWPORTS) {
     const termsLink = section?.querySelector('a[href="/terms"]') ?? null;
     const privacyLink = section?.querySelector('a[href="/privacy"]') ?? null;
 
+    const h1Rect = h1?.getBoundingClientRect() ?? null;
     const slotRect = slot?.getBoundingClientRect() ?? null;
     const ratio =
       slotRect && slotRect.height > 0
         ? Math.round((slotRect.width / slotRect.height) * 100) / 100
         : null;
+    const topDelta =
+      h1Rect && slotRect ? Math.abs(Math.round(slotRect.top - h1Rect.top)) : null;
 
     return {
       h1Present: Boolean(h1),
@@ -65,6 +68,8 @@ for (const vp of VIEWPORTS) {
       optInPresent: Boolean(optInCheckbox),
       mediaCardPresent: Boolean(slot),
       mediaCardRatio: ratio,
+      topAlignedWithH1: topDelta !== null ? topDelta <= 8 : false,
+      topDeltaPx: topDelta,
       legalLinksPresent: Boolean(termsLink && privacyLink),
       overflowX:
         document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -87,9 +92,11 @@ for (const [label, r] of Object.entries(report)) {
   }
   if (!r.optInPresent) failures.push(`${label}: missing updates opt-in checkbox`);
   if (!r.mediaCardPresent) {
-    failures.push(`${label}: missing 16:9 media card`);
-  } else if (r.mediaCardRatio !== null && Math.abs(r.mediaCardRatio - 16 / 9) > 0.05) {
-    failures.push(`${label}: media card ratio is ${r.mediaCardRatio}, expected ~1.78 (16:9)`);
+    failures.push(`${label}: missing video card`);
+  } else if (isDesktop && !r.topAlignedWithH1) {
+    failures.push(
+      `${label}: video card top differs from h1 top by ${r.topDeltaPx}px (expected <= 8px)`,
+    );
   }
   if (!r.legalLinksPresent) failures.push(`${label}: missing /terms or /privacy link`);
   if (r.overflowX) failures.push(`${label}: horizontal overflow detected`);
