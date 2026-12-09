@@ -895,14 +895,19 @@ p {
     animation: logo-marquee var(--marquee-duration, 26s) linear infinite;
   }
 
-  /*
-    Hover and keyboard focus both pause. `focus-within` rather than `focus` so
-    that tabbing into the row stops it rather than letting it slide out from
-    under the thing being read.
-  */
   .marquee:hover .marquee-track,
   .marquee:focus-within .marquee-track {
     animation-play-state: paused;
+  }
+
+  .landing-clone .marquee {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
   }
 
   /*
@@ -920,6 +925,27 @@ p {
     asserts the focusable count is zero, so the moment that changes it is recorded
     rather than assumed.
   */
+}
+
+/* Unlayered scoped rules for the cloned landing page so Open Sans 800 overrides
+   both global unlayered heading rules and dynamic CMS <style> font injection. */
+.landing-clone {
+  --kc-bg: #ffffff;
+  --kc-fg: #000000;
+  --kc-ink-soft: #273042;
+  --kc-muted: #556178;
+  --kc-primary: #0056d2;
+  --kc-primary-hover: #0047b3;
+  --kc-border: #dce3ee;
+  font-family: var(--font-open-sans), "Open Sans", var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--kc-bg);
+  color: var(--kc-fg);
+}
+
+.landing-clone :is(h1, h2, h3, h4) {
+  font-family: var(--font-open-sans), "Open Sans", var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -953,7 +979,8 @@ p {
     static row there is nothing entering or leaving, so the mask just dims the
     first and last logo for no reason.
   */
-  .marquee {
+  .marquee,
+  .landing-clone .marquee {
     mask-image: none;
   }
 

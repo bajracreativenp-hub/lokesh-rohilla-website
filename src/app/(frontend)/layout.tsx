@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import {
   JetBrains_Mono,
   Newsreader,
+  Open_Sans,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 
@@ -31,6 +32,13 @@ const figure = JetBrains_Mono({
   subsets: ["latin"],
   weight: "700",
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const openSans = Open_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-open-sans",
   display: "swap",
 });
 
@@ -475,6 +483,7 @@ export default async function RootLayout({
     plusJakarta.variable,
     newsreader.variable,
     figure.variable,
+    openSans.variable,
   ].join(" ");
 
   const dynamicThemeCss = buildDynamicThemeCss(settings);

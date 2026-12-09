@@ -23,7 +23,7 @@ import puppeteer from "puppeteer-core";
 import { CHROME, probeOut } from "./browser.mjs";
 import { mkdir } from "node:fs/promises";
 
-const URL = "http://localhost:3001";
+const URL = process.env.PROBE_URL ?? "http://localhost:3001";
 const OUT = probeOut("lr-marquee");
 
 await mkdir(OUT, { recursive: true });
@@ -38,13 +38,13 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 });
 await page.goto(URL, { waitUntil: "networkidle0" });
 await page.evaluate(() => {
-  const h = [...document.querySelectorAll("main h2")].find((x) =>
-    /Organizations he has worked with/i.test(x.textContent || ""),
-  );
-  window.scrollTo({
-    top: h.getBoundingClientRect().top + window.scrollY - 80,
-    behavior: "instant",
-  });
+  const h = document.querySelector(".marquee")?.closest("section");
+  if (h) {
+    window.scrollTo({
+      top: h.getBoundingClientRect().top + window.scrollY - 80,
+      behavior: "instant",
+    });
+  }
 });
 await page.evaluate(() => new Promise((r) => setTimeout(r, 900)));
 

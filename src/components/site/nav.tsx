@@ -455,7 +455,7 @@ export function Nav() {
                     </p>
 
                     <Link
-                      href="/?track=business#diagnostic"
+                      href="/services/business-consultation#health-checker"
                       onClick={() => setDiagnosticOpen(false)}
                       className="group/track flex flex-col gap-1 rounded-card p-3 transition-all duration-200 ease-brand hover:bg-surface active:bg-surface-sunk active:scale-[0.99]"
                     >
@@ -475,7 +475,7 @@ export function Nav() {
                     <div className="my-1 border-t border-hairline" />
 
                     <Link
-                      href="/?track=self#diagnostic"
+                      href="/services/business-consultation?track=self#health-checker"
                       onClick={() => setDiagnosticOpen(false)}
                       className="group/track flex flex-col gap-1 rounded-card p-3 transition-all duration-200 ease-brand hover:bg-surface active:bg-surface-sunk active:scale-[0.99]"
                     >
@@ -561,7 +561,7 @@ export function Nav() {
                 </p>
                 <div className="grid gap-2">
                   <Link
-                    href="/?track=business#diagnostic"
+                    href="/services/business-consultation#health-checker"
                     onClick={() => setMobileOpen(false)}
                     className="group flex items-center justify-between rounded-card bg-surface p-3.5 border border-hairline transition-all duration-200 hover:border-accent active:bg-surface-sunk"
                   >
@@ -572,7 +572,7 @@ export function Nav() {
                     <ArrowRight weight="bold" className="size-4 text-accent transition-transform duration-200 group-hover:translate-x-1" />
                   </Link>
                   <Link
-                    href="/?track=self#diagnostic"
+                    href="/services/business-consultation?track=self#health-checker"
                     onClick={() => setMobileOpen(false)}
                     className="group flex items-center justify-between rounded-card bg-surface p-3.5 border border-hairline transition-all duration-200 hover:border-accent active:bg-surface-sunk"
                   >
