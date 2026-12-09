@@ -60,7 +60,7 @@ for (const vp of VIEWPORTS) {
     const marquee = document.querySelector(".marquee");
     const proofCards = document.querySelectorAll('#proof-grid-headline ~ div article');
     const consultBtns = [...document.querySelectorAll("main button")].filter((b) =>
-      (b.textContent ?? "").includes("Apply For A Private Consultation"),
+      (b.textContent ?? "").includes("Work With Lokesh"),
     );
     const meetSection = document.querySelector("#meet-lokesh-headline")?.closest("section");
 
@@ -103,7 +103,7 @@ for (const vp of VIEWPORTS) {
   if (vp.w === 1280 || vp.w === 390) {
     await page.evaluate(() => {
       const btn = [...document.querySelectorAll("main button")].find((b) =>
-        (b.textContent ?? "").includes("Apply For A Private Consultation"),
+        (b.textContent ?? "").includes("Work With Lokesh"),
       );
       btn?.click();
     });

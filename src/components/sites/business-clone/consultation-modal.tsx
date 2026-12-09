@@ -6,20 +6,19 @@ import { ArrowRight, CheckCircle, X } from "@phosphor-icons/react/dist/ssr";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const TEAM_SIZES = [
-  "0 to 10",
-  "11 to 20",
-  "21 to 50",
-  "51 to 100",
-  "100+",
+const FOCUS_AREAS = [
+  "Business Consultation — Strategy, Operations & Systems (Business Doctor)",
+  "Leaders & Team Development — Decision Rights & Alignment",
+  "Self-Development & Public Speaking (The Bookwishes Club)",
+  "Keynote, Workshop or Event Inquiry",
 ] as const;
 
-const REVENUE_BANDS = [
-  "Under ₹1 Cr / Early Stage",
-  "₹1 Cr to ₹5 Cr",
-  "₹5 Cr to ₹20 Cr",
-  "₹20 Cr to ₹50 Cr",
-  "₹50 Cr+",
+const TEAM_SIZES = [
+  "Individual / Solo",
+  "2 to 15 members",
+  "16 to 50 members",
+  "51 to 200 members",
+  "200+ members",
 ] as const;
 
 export function ConsultationModal({
@@ -33,8 +32,8 @@ export function ConsultationModal({
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [summary, setSummary] = useState("");
+  const [focusArea, setFocusArea] = useState("");
   const [teamSize, setTeamSize] = useState("");
-  const [revenue, setRevenue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -76,16 +75,16 @@ export function ConsultationModal({
       setError("Please enter a valid phone or WhatsApp number.");
       return;
     }
-    if (!summary.trim()) {
-      setError("Please briefly describe the business you run.");
+    if (!focusArea) {
+      setError("Please select the area you want to work on.");
       return;
     }
     if (!teamSize) {
-      setError("Please select your team size.");
+      setError("Please select your organization or cohort size.");
       return;
     }
-    if (!revenue) {
-      setError("Please select your approximate yearly revenue stage.");
+    if (!summary.trim()) {
+      setError("Please briefly describe the situation or bottleneck.");
       return;
     }
 
@@ -98,11 +97,11 @@ export function ConsultationModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type: "consultation_request",
-          track: "founder_breakthrough",
+          track: "lokesh_direct_inquiry",
           name: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
-          message: `${summary.trim()}\n\n[Team Size]: ${teamSize}\n[Annual Revenue]: ${revenue}`,
+          message: `${summary.trim()}\n\n[Focus Area]: ${focusArea}\n[Organization Size]: ${teamSize}`,
         }),
       });
 
@@ -113,8 +112,8 @@ export function ConsultationModal({
       setEmail("");
       setPhone("");
       setSummary("");
+      setFocusArea("");
       setTeamSize("");
-      setRevenue("");
     } catch {
       setError("Could not submit right now. Please try again or email connect@lokeshrohilla.com.");
     } finally {
@@ -183,10 +182,10 @@ export function ConsultationModal({
                 id="consult-modal-title"
                 className="text-2xl font-extrabold tracking-tight text-black"
               >
-                Apply For A Private Consultation
+                Work With Lokesh
               </h2>
               <p className="mt-1 text-sm font-medium text-[#556178]">
-                Your details
+                Bring the problem as it actually is — Business Doctor &amp; The Bookwishes Club
               </p>
             </div>
 
@@ -245,22 +244,29 @@ export function ConsultationModal({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="mc-summary" className="text-sm font-semibold text-black">
-                  Briefly describe the business you run? <span className="text-[#0056d2]">*</span>
+                <label htmlFor="mc-focus" className="text-sm font-semibold text-black">
+                  Which track fits best?{" "}
+                  <span className="text-[#0056d2]">*</span>
                 </label>
-                <textarea
-                  id="mc-summary"
+                <select
+                  id="mc-focus"
                   required
-                  rows={3}
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  className="w-full rounded-md border border-[#d1d9e6] bg-white p-3 text-sm text-black focus:border-[#0056d2] focus:outline-none focus:ring-2 focus:ring-[#0056d2]/20"
-                />
+                  value={focusArea}
+                  onChange={(e) => setFocusArea(e.target.value)}
+                  className="h-10 w-full rounded-md border border-[#d1d9e6] bg-white px-3 text-sm text-black focus:border-[#0056d2] focus:outline-none focus:ring-2 focus:ring-[#0056d2]/20"
+                >
+                  <option value="">Select practice or program</option>
+                  {FOCUS_AREAS.map((area) => (
+                    <option key={area} value={area}>
+                      {area}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="mc-team" className="text-sm font-semibold text-black">
-                  How many members are there in your team?{" "}
+                  Organization or team size?{" "}
                   <span className="text-[#0056d2]">*</span>
                 </label>
                 <select
@@ -270,7 +276,7 @@ export function ConsultationModal({
                   onChange={(e) => setTeamSize(e.target.value)}
                   className="h-10 w-full rounded-md border border-[#d1d9e6] bg-white px-3 text-sm text-black focus:border-[#0056d2] focus:outline-none focus:ring-2 focus:ring-[#0056d2]/20"
                 >
-                  <option value="">Select team size</option>
+                  <option value="">Select size</option>
                   {TEAM_SIZES.map((s) => (
                     <option key={s} value={s}>
                       {s}
@@ -280,24 +286,18 @@ export function ConsultationModal({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="mc-revenue" className="text-sm font-semibold text-black">
-                  What is your yearly revenue / turnover?{" "}
-                  <span className="text-[#0056d2]">*</span>
+                <label htmlFor="mc-summary" className="text-sm font-semibold text-black">
+                  Bring the problem as it actually is <span className="text-[#0056d2]">*</span>
                 </label>
-                <select
-                  id="mc-revenue"
+                <textarea
+                  id="mc-summary"
                   required
-                  value={revenue}
-                  onChange={(e) => setRevenue(e.target.value)}
-                  className="h-10 w-full rounded-md border border-[#d1d9e6] bg-white px-3 text-sm text-black focus:border-[#0056d2] focus:outline-none focus:ring-2 focus:ring-[#0056d2]/20"
-                >
-                  <option value="">Select yearly revenue</option>
-                  {REVENUE_BANDS.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
+                  rows={3}
+                  placeholder="Briefly describe your operational bottleneck, team challenge, or speaking goal..."
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                  className="w-full rounded-md border border-[#d1d9e6] bg-white p-3 text-sm text-black placeholder:text-[#8c96ab] focus:border-[#0056d2] focus:outline-none focus:ring-2 focus:ring-[#0056d2]/20"
+                />
               </div>
 
               <button
@@ -305,12 +305,12 @@ export function ConsultationModal({
                 disabled={submitting}
                 className="mt-1 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#0056d2] px-6 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#0047b3] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span>{submitting ? "Submitting..." : "Continue to Booking"}</span>
+                <span>{submitting ? "Sending..." : "Send Inquiry"}</span>
                 <ArrowRight weight="bold" className="size-4" />
               </button>
 
               <p className="text-center text-xs text-[#556178]">
-                Your information will remain private.
+                Reaches Lokesh Rohilla&apos;s office directly • Reply within two business days.
               </p>
             </form>
           </>

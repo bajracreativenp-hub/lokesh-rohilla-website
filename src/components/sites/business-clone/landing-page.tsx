@@ -141,8 +141,8 @@ export function ClonedLandingPage({
               ,{" "}
               <strong className="font-extrabold text-[var(--kc-primary)]">
                 Qatar Airways
-              </strong>{" "}
-              and{" "}
+              </strong>
+              ,{" "}
               <strong className="font-extrabold text-[var(--kc-primary)]">
                 Hard Rock Hotel India
               </strong>{" "}
@@ -150,7 +150,7 @@ export function ClonedLandingPage({
               <strong className="font-extrabold text-[var(--kc-primary)]">
                 SCI Hospital
               </strong>
-              {CLONE_HERO.authoritySuffix.replace(" — ", "—")}
+              {CLONE_HERO.authoritySuffix}
             </p>
 
             <div className="mt-3.5 flex flex-wrap items-center justify-center gap-5 sm:gap-8">
@@ -201,22 +201,22 @@ export function ClonedLandingPage({
                 <div className="flex h-full w-full flex-col justify-between bg-[#0B1730] p-6 text-left text-white sm:p-10">
                   <div>
                     <p className="text-xs font-bold tracking-widest text-[#93A9F5] uppercase">
-                      THE BUSINESS DOCTOR BRIEFING
+                      BUSINESS DOCTOR &amp; THE BOOKWISHES CLUB
                     </p>
                     <h2 className="mt-2 text-xl font-extrabold text-white sm:text-3xl">
-                      Diagnosis Before Prescription: How Teams Take Ownership
+                      Listen. Understand. Simplify. Transform.
                     </h2>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
                       <div className="rounded-lg border border-white/15 bg-white/5 p-3.5">
-                        <p className="text-xs font-bold text-[#93A9F5]">01. LISTEN &amp; UNDERSTAND</p>
+                        <p className="text-xs font-bold text-[#93A9F5]">01. DIAGNOSIS BEFORE PRESCRIPTION</p>
                         <p className="mt-1 text-xs leading-relaxed text-white/85 sm:text-sm">
-                          Isolate root decision bottlenecks and broken handoffs before changing headcount or software.
+                          Organizations rarely fail from lack of effort—they stall when solutions get chosen before root causes are clear.
                         </p>
                       </div>
                       <div className="rounded-lg border border-white/15 bg-white/5 p-3.5">
-                        <p className="text-xs font-bold text-[#93A9F5]">02. SIMPLIFY &amp; TRANSFORM</p>
+                        <p className="text-xs font-bold text-[#93A9F5]">02. OPERATIONS THAT NEED NO HEROICS</p>
                         <p className="mt-1 text-xs leading-relaxed text-white/85 sm:text-sm">
-                          Install role scorecards, clear SOPs, and weekly review cadences your team owns without you.
+                          Repeatable systems, defined decision rights, and articulate leaders across Kathmandu Valley and Delhi NCR.
                         </p>
                       </div>
                     </div>
@@ -269,16 +269,16 @@ export function ClonedLandingPage({
                   {/* Bold Thumbnail Copy pinned left of center Play button */}
                   <div className="pointer-events-none relative z-10 flex h-full w-[40%] flex-col items-start justify-center bg-[#0a2236] pl-3.5 pr-1.5 sm:w-[41%] sm:pl-9 sm:pr-3">
                     <span className="font-serif text-xs font-medium text-white/95 italic sm:text-2xl">
-                      Why Strong
+                      Listen. Understand.
                     </span>
                     <span className="mt-0.5 text-lg leading-[0.95] font-extrabold tracking-tight text-[#FACC15] uppercase sm:text-4xl">
-                      TEAMS
+                      SIMPLIFY
                     </span>
-                    <span className="mt-1.5 inline-block bg-white px-2 py-0.5 text-[10px] leading-tight font-extrabold text-[#071928] uppercase sm:px-2.5 sm:text-base">
-                      DEPEND ON THE FOUNDER
+                    <span className="mt-1.5 inline-block bg-white px-2 py-0.5 text-[9.5px] leading-tight font-extrabold text-[#071928] uppercase sm:px-2.5 sm:text-base">
+                      DIAGNOSIS BEFORE PRESCRIPTION
                     </span>
                     <span className="mt-1 inline-block bg-white px-2 py-0.5 text-[9px] leading-tight font-extrabold text-[#0056d2] uppercase sm:px-2.5 sm:text-xs">
-                      &amp; HOW SYSTEMS FIX IT
+                      BUSINESS DOCTOR • LOKESH ROHILLA
                     </span>
                   </div>
 
@@ -560,7 +560,7 @@ export function ClonedLandingPage({
 
             <div className="mt-6 flex flex-wrap gap-4 text-sm font-bold text-[var(--kc-primary)]">
               <Link href="/about" className="hover:underline">
-                Read full biography &rarr;
+                Read Lokesh&apos;s full story &rarr;
               </Link>
               <Link href="/services/business-consultation#health-checker" className="hover:underline">
                 Run Business Health Check &rarr;
@@ -584,6 +584,9 @@ export function ClonedLandingPage({
           >
             {CLONE_FINAL_CTA.headline}
           </h2>
+          <p className="mt-4 max-w-xl text-sm font-medium leading-relaxed text-[var(--kc-muted)] sm:text-base">
+            {CLONE_FINAL_CTA.subtext}
+          </p>
 
           <div className="mt-7 w-full max-w-xl">
             <PrimaryConsultButton
