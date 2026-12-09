@@ -7,6 +7,8 @@
  * - Right column: video box aligned flush with the top of the left column
  * - Zero horizontal overflow across all viewports
  */
+import { mkdir } from "node:fs/promises";
+
 import puppeteer from "puppeteer-core";
 
 import { CHROME, probeOut } from "./browser.mjs";
@@ -23,6 +25,16 @@ const VIEWPORTS = [
 
 const failures = [];
 const report = {};
+
+/*
+  Screenshot directory, created here like every other probe creates its own.
+
+  `browser.mjs` only creates the shared root. Writing straight into a
+  per-probe subdirectory that does not exist yet fails with ENOENT on a fresh
+  machine, which is what this probe used to do.
+*/
+const OUT = probeOut("lr-hero");
+await mkdir(OUT, { recursive: true });
 
 const browser = await puppeteer.launch({
   executablePath: CHROME,
@@ -69,7 +81,7 @@ for (const vp of VIEWPORTS) {
     };
   });
 
-  await page.screenshot({ path: `${probeOut("lr-hero")}/art-${vp.w}.png` });
+  await page.screenshot({ path: `${OUT}/art-${vp.w}.png` });
   await page.close();
 }
 
