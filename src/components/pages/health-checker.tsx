@@ -1144,10 +1144,22 @@ export function BusinessHealthChecker({
               Back
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#5d6679] opacity-40 select-none">
+            /*
+              A disabled BUTTON, not a dimmed span. The visual is identical —
+              same classes, opacity-40 — but the state is now programmatic:
+              assistive tech announces a disabled control rather than bare
+              text, and axe exempts inactive components from the contrast
+              rule. As a span, the blended #bec2c9 on white measured 1.78:1
+              and failed the route audit on this page.
+            */
+            <button
+              type="button"
+              disabled
+              className="inline-flex items-center gap-1.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#5d6679] opacity-40 select-none"
+            >
               <ArrowLeft aria-hidden="true" className="size-3.5" weight="bold" />
               Back
-            </span>
+            </button>
           )}
 
           <div className="flex items-center gap-4">
