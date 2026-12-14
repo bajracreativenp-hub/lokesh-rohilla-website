@@ -188,7 +188,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-register",
     question: "How do I register or inquire about group seats?",
     answer:
-      "Click Register Now or email connect@lokeshrohilla.com directly. Our team will confirm seat availability and share the full 3-day schedule and registration details.",
+      "Click Book Now or email connect@lokeshrohilla.com directly. Our team will confirm seat availability and share the full 3-day schedule and booking details.",
   },
 ];
 
@@ -197,7 +197,7 @@ export const CHAT_QUICK_ANSWERS: Record<string, string> = {
     "Sessions run 9:00 AM – 5:30 PM NST on Magh 15, 16 & 17 covering Diagnosis, Systems Architecture, and Leadership Alignment.",
   "Venue & Dates": "Kathmandu Marriott Hotel, Naxal, Kathmandu on Magh 15, 16 & 17.",
   "Group Seats":
-    "Teams of 3+ leaders can reserve adjacent seating. Email connect@lokeshrohilla.com or click Register Now.",
+    "Teams of 3+ leaders can reserve adjacent seating. Email connect@lokeshrohilla.com or click Book Now.",
 };
 
 export function resolveYouTubeEmbed(rawUrl?: string): {

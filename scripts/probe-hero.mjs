@@ -60,6 +60,10 @@ for (const vp of VIEWPORTS) {
     const founderSection = document.querySelector("#about");
     const faqBtns = document.querySelectorAll('#faq button[aria-expanded]');
     const h1Style = h1 ? getComputedStyle(h1) : null;
+    const reelTrack = document.querySelector("#reel-player-stage");
+    const reelTrackScrollable = reelTrack
+      ? reelTrack.scrollWidth > reelTrack.clientWidth + 4
+      : false;
 
     return {
       sectionCount: sections.length,
@@ -71,6 +75,7 @@ for (const vp of VIEWPORTS) {
       countdownPresent: Boolean(countdown),
       reelTabCount: reelTabs.length,
       reelItemCount: reelItems.length,
+      reelTrackScrollable,
       storyCardCount: storyCards.length,
       registerButtonCount: registerBtns.length,
       founderSectionPresent: Boolean(founderSection),
@@ -106,8 +111,16 @@ for (const vp of VIEWPORTS) {
       fullPage: true,
     });
 
-    // Test interactive controls on 1280 & 390: tab filtering, accordion, chatbot, modal
+    // Test interactive controls on 1280 & 390: swipe reels, tab filtering, chatbot, modal
     if (vp.w === 1280) {
+      await page.evaluate(() => {
+        document.querySelector('button[aria-label="Swipe reels right"]')?.click();
+      });
+      await new Promise((r) => setTimeout(r, 450));
+      report[label].reelsScrolledRight = await page.evaluate(
+        () => (document.querySelector("#reel-player-stage")?.scrollLeft ?? 0) > 0,
+      );
+
       await page.click("#tab-systems");
       await new Promise((r) => setTimeout(r, 100));
       report[label].systemsTabFilteredCount = await page.evaluate(
@@ -154,6 +167,10 @@ for (const [label, r] of Object.entries(report)) {
   if (!r.countdownPresent) failures.push(`${label}: missing live countdown`);
   if (r.reelTabCount !== 3) failures.push(`${label}: expected 3 reel tabs, found ${r.reelTabCount}`);
   if (r.reelItemCount !== 4) failures.push(`${label}: expected 4 reel queue items, found ${r.reelItemCount}`);
+  if (!r.reelTrackScrollable) failures.push(`${label}: reels track is not horizontally scrollable`);
+  if ("reelsScrolledRight" in r && !r.reelsScrolledRight) {
+    failures.push(`${label}: clicking Swipe reels right did not scroll the reels track`);
+  }
   if (r.storyCardCount !== 4) failures.push(`${label}: expected 4 video story cards, found ${r.storyCardCount}`);
   if (r.registerButtonCount < 2) failures.push(`${label}: expected >=2 register CTA buttons, found ${r.registerButtonCount}`);
   if (!r.founderSectionPresent) failures.push(`${label}: missing #about founder section`);

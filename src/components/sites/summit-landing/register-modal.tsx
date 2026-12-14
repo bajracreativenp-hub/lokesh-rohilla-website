@@ -67,32 +67,37 @@ export function SummitRegisterModal({
     const submittedPass = seatPass;
 
     try {
-      const res = await fetch("/api/leads", {
+      const res = await fetch("/api/summit-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type: "workshop_booking",
-          track: "enterprise_turnaround",
           name: submittedName,
           email: submittedEmail,
           phone: phone.trim(),
           company: company.trim() || undefined,
-          message: `3-Day Business Summit Registration (Magh 15, 16 & 17 • Kathmandu Marriott Hotel)\n[Seat Option]: ${submittedPass}\n[Company & Role]: ${company.trim() || "Not provided"}\n[Note]: 10k deposit + 45-minute demo session`,
+          seatPass: submittedPass,
         }),
       });
 
-      if (!res.ok) throw new Error("Failed");
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error || "Failed");
+      }
 
       setSubmittedMsg(
-        `Thank you, ${submittedName}! Your ${submittedPass} request has been logged. We will send your Kathmandu Marriott Hotel confirmation to ${submittedEmail}.`,
+        `Thank you, ${submittedName}! Your ${submittedPass} booking has been logged. We will send your Kathmandu Marriott Hotel confirmation to ${submittedEmail}.`,
       );
       setName("");
       setPhone("");
       setEmail("");
       setCompany("");
       setSeatPass("Executive");
-    } catch {
-      setError("Could not submit right now. Please email connect@lokeshrohilla.com.");
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message !== "Failed"
+          ? err.message
+          : "Could not submit right now. Please email connect@lokeshrohilla.com.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -146,7 +151,7 @@ export function SummitRegisterModal({
             </span>
             <div className="flex flex-col gap-1">
               <h3 className="font-headline text-2xl font-semibold text-[#1A1C1C]">
-                Registration Request Received
+                Booking Request Received
               </h3>
               <p className="text-[15px] leading-relaxed text-[#434654]">{submittedMsg}</p>
             </div>
@@ -282,7 +287,7 @@ export function SummitRegisterModal({
                 disabled={submitting}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span>{submitting ? "Submitting..." : "Confirm Registration"}</span>
+                <span>{submitting ? "Booking..." : "Confirm Booking"}</span>
                 <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
               </button>
             </div>

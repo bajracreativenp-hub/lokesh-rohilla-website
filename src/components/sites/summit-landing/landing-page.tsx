@@ -62,6 +62,12 @@ export function SummitLandingPage({
   const [quizOpen, setQuizOpen] = useState(false);
 
   useEffect(() => {
+    const onOpenBooking = () => setModalOpen(true);
+    window.addEventListener("summit:open-booking", onOpenBooking);
+    return () => window.removeEventListener("summit:open-booking", onOpenBooking);
+  }, []);
+
+  useEffect(() => {
     if (!quizOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -93,29 +99,60 @@ export function SummitLandingPage({
   const heroEmbed = resolveYouTubeEmbed(heroVideoUrl);
   const [heroPlaying, setHeroPlaying] = useState(false);
 
-  // Interactive Reel Tabs & Active Vertical Player
+  // Interactive Reel Tabs & Left-to-Right Swipeable Carousel
   const [activeTab, setActiveTab] = useState<ReelCategory>("all");
-  const [selectedReelId, setSelectedReelId] = useState(REEL_ITEMS[0].id);
-  const [reelPlaying, setReelPlaying] = useState(false);
+  const [playingReelId, setPlayingReelId] = useState<string | null>(null);
+  const reelsTrackRef = useRef<HTMLDivElement>(null);
+  const reelDragRef = useRef<{ dragging: boolean; startX: number; scrollLeft: number }>({
+    dragging: false,
+    startX: 0,
+    scrollLeft: 0,
+  });
 
   const visibleReels =
     activeTab === "all"
       ? REEL_ITEMS
       : REEL_ITEMS.filter((item) => item.category === activeTab);
 
-  const activeReel =
-    visibleReels.find((item) => item.id === selectedReelId) ?? visibleReels[0];
-
   function handleSelectTab(tab: ReelCategory) {
     setActiveTab(tab);
-    const filtered =
-      tab === "all"
-        ? REEL_ITEMS
-        : REEL_ITEMS.filter((item) => item.category === tab);
-    if (filtered.length && !filtered.some((item) => item.id === selectedReelId)) {
-      setSelectedReelId(filtered[0].id);
-      setReelPlaying(false);
+    setPlayingReelId(null);
+    reelsTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  }
+
+  function scrollReels(direction: number) {
+    const track = reelsTrackRef.current;
+    if (!track) return;
+    const firstCard = track.querySelector("article");
+    const step = firstCard ? firstCard.offsetWidth + 20 : 320;
+    track.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
+
+  function onReelsMouseDown(e: React.MouseEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("button")) return;
+    const track = reelsTrackRef.current;
+    if (!track) return;
+    reelDragRef.current = {
+      dragging: true,
+      startX: e.pageX - track.offsetLeft,
+      scrollLeft: track.scrollLeft,
+    };
+  }
+
+  function onReelsMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (!reelDragRef.current.dragging) return;
+    const track = reelsTrackRef.current;
+    if (!track) return;
+    const x = e.pageX - track.offsetLeft;
+    const walk = x - reelDragRef.current.startX;
+    if (Math.abs(walk) > 6) {
+      e.preventDefault();
+      track.scrollLeft = reelDragRef.current.scrollLeft - walk;
     }
+  }
+
+  function onReelsMouseEnd() {
+    reelDragRef.current.dragging = false;
   }
 
   // Video Stories carousel & active card playback
@@ -232,7 +269,7 @@ export function SummitLandingPage({
                 onClick={() => setModalOpen(true)}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-8 py-4 text-sm font-semibold text-white shadow-md transition-colors duration-150 hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] focus-visible:ring-offset-2"
               >
-                <span>Register Now</span>
+                <span>Book Now</span>
                 <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
               </button>
               <p className="text-[13px] leading-5 text-[#434654]">
@@ -420,7 +457,7 @@ export function SummitLandingPage({
       </section>
 
       {/* ===================================================================
-          BAND 3: INTERACTIVE REEL TABS SHOWCASE
+          BAND 3: SWIPEABLE DIAGNOSTIC REELS CAROUSEL
          =================================================================== */}
       <section
         id="reels"
@@ -441,9 +478,29 @@ export function SummitLandingPage({
                 Diagnostic Reels
               </h2>
             </div>
-            <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654]">
-              Short, unscripted breakdowns from operational turnarounds, pre-opening systems, and executive leadership engagements.
-            </p>
+            <div className="flex flex-col gap-4 md:items-end">
+              <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654] md:text-right">
+                Short, unscripted breakdowns from operational turnarounds, pre-opening systems, and executive leadership engagements.
+              </p>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollReels(-1)}
+                  aria-label="Swipe reels left"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors duration-150 hover:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD]"
+                >
+                  <CaretLeft weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollReels(1)}
+                  aria-label="Swipe reels right"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors duration-150 hover:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD]"
+                >
+                  <CaretRight weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Pill Category Tabs */}
@@ -477,133 +534,81 @@ export function SummitLandingPage({
               })}
             </div>
 
-            {/* Tabbed Split Reel Player Stage */}
+            {/* Horizontal Left-to-Right Swipeable 9:16 Reels Track */}
             <div
+              ref={reelsTrackRef}
               id="reel-player-stage"
               role="tabpanel"
               aria-labelledby={`tab-${activeTab}`}
               tabIndex={0}
-              className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
+              onMouseDown={onReelsMouseDown}
+              onMouseMove={onReelsMouseMove}
+              onMouseUp={onReelsMouseEnd}
+              onMouseLeave={onReelsMouseEnd}
+              className="flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-3 scroll-smooth select-none cursor-grab active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             >
-              {/* Left: Featured 9:16 Vertical Reel Player */}
-              <div className="flex justify-center lg:col-span-5 lg:justify-start">
-                <div className="relative w-full max-w-sm overflow-hidden rounded border border-[#D0D7E2] bg-[#0B0F17]">
-                  <div className="relative flex aspect-[9/16] w-full flex-col justify-between">
-                    <Image
-                      src={activeReel.imageSrc}
-                      alt={`Diagnostic Reel: ${activeReel.title}`}
-                      fill
-                      loading="eager"
-                      sizes="(min-width: 1024px) 384px, 100vw"
-                      className="object-cover"
-                    />
+              {visibleReels.map((reel) => {
+                const isPlaying = playingReelId === reel.id;
+                return (
+                  <article
+                    key={reel.id}
+                    data-reel-item=""
+                    className="w-[78%] max-w-[290px] shrink-0 snap-start sm:w-[280px] sm:max-w-none md:w-[300px]"
+                  >
+                    <div className="relative overflow-hidden rounded-lg border border-[#D0D7E2] bg-[#0B0F17] shadow-sm">
+                      <div className="relative flex aspect-[9/16] w-full flex-col justify-between">
+                        <Image
+                          src={reel.imageSrc}
+                          alt={`Diagnostic Reel: ${reel.title}`}
+                          fill
+                          loading="eager"
+                          draggable={false}
+                          sizes="(min-width: 768px) 300px, 78vw"
+                          className="object-cover"
+                        />
 
-                    {/* Top Metadata Pills */}
-                    <div className="relative z-10 flex items-center justify-between p-4">
-                      <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                        {activeReel.categoryLabel}
-                      </span>
-                      <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F0F1F1]">
-                        {activeReel.duration}
-                      </span>
-                    </div>
-
-                    {/* Bottom Solid Plate */}
-                    <div className="relative z-10 mt-auto bg-[#0B0F17] p-5 text-[#F0F1F1]">
-                      <div className="flex items-end justify-between gap-4">
-                        <div>
-                          <h3 className="mb-1 font-headline text-2xl leading-[30px] font-semibold text-[#F0F1F1]">
-                            {activeReel.title}
-                          </h3>
-                          <p className="text-[13px] leading-5 text-pretty text-[#D0D7E2]">
-                            {reelPlaying
-                              ? `Playing reel (${activeReel.duration}) — ${activeReel.desc}`
-                              : activeReel.desc}
-                          </p>
+                        {/* Top Metadata Pills */}
+                        <div className="relative z-10 flex items-center justify-between p-3.5">
+                          <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
+                            {reel.categoryLabel}
+                          </span>
+                          <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F0F1F1]">
+                            {reel.duration}
+                          </span>
                         </div>
-                        <button
-                          id="reel-play-toggle"
-                          type="button"
-                          onClick={() => setReelPlaying((v) => !v)}
-                          aria-label={reelPlaying ? "Pause selected reel" : "Play selected reel"}
-                          className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                        >
-                          {reelPlaying ? (
-                            <Pause weight="fill" className="size-5" aria-hidden="true" />
-                          ) : (
-                            <Play weight="fill" className="ml-0.5 size-5" aria-hidden="true" />
-                          )}
-                        </button>
+
+                        {/* Bottom Solid Plate */}
+                        <div className="relative z-10 mt-auto bg-[#0B0F17] p-4 text-[#F0F1F1]">
+                          <div className="flex items-end justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="mb-1 font-headline text-lg leading-6 font-semibold text-[#F0F1F1]">
+                                {reel.title}
+                              </h3>
+                              <p className="text-[13px] leading-5 text-pretty text-[#D0D7E2]">
+                                {isPlaying
+                                  ? `Playing reel (${reel.duration}) — ${reel.desc}`
+                                  : reel.desc}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setPlayingReelId(isPlaying ? null : reel.id)}
+                              aria-label={isPlaying ? `Pause ${reel.title}` : `Play ${reel.title}`}
+                              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            >
+                              {isPlaying ? (
+                                <Pause weight="fill" className="size-4" aria-hidden="true" />
+                              ) : (
+                                <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Filtered Reel Queue Cards */}
-              <div className="flex flex-col gap-4 lg:col-span-7">
-                <div className="flex items-center justify-between border-b border-[#D0D7E2] pb-2">
-                  <span className="text-xs font-semibold tracking-wider text-[#434654] uppercase">
-                    Select A Reel To Preview
-                  </span>
-                  <span className="text-xs font-semibold tabular-nums text-[#434654]">
-                    Showing {visibleReels.length}{" "}
-                    {visibleReels.length === 1 ? "reel" : "reels"}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4">
-                  {visibleReels.map((reel) => {
-                    const isActive = reel.id === activeReel.id;
-                    return (
-                      <button
-                        key={reel.id}
-                        type="button"
-                        data-reel-item=""
-                        onClick={() => {
-                          setSelectedReelId(reel.id);
-                          setReelPlaying(false);
-                        }}
-                        className={`flex w-full cursor-pointer items-center gap-4 rounded border p-4 text-left transition-colors duration-150 ${
-                          isActive
-                            ? "border-[#0052CC] bg-[#F5F7FA] hover:bg-[#EEF2F6]"
-                            : "border-[#D0D7E2] bg-white hover:bg-[#F5F7FA]"
-                        }`}
-                      >
-                        <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded bg-[#003D9B]">
-                          <Image
-                            src={reel.imageSrc}
-                            alt={`${reel.title} thumbnail`}
-                            fill
-                            loading="eager"
-                            sizes="56px"
-                            className="object-cover"
-                          />
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#0B0F17]/40 text-white">
-                            <Play weight="fill" className="size-4" aria-hidden="true" />
-                          </div>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-1 flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold tracking-wider text-[#0453CD] uppercase">
-                              {reel.categoryLabel}
-                            </span>
-                            <span className="text-xs font-semibold tabular-nums text-[#434654]">
-                              {reel.duration}
-                            </span>
-                          </div>
-                          <h4 className="font-headline text-lg leading-6 font-semibold text-[#1A1C1C]">
-                            {reel.title}
-                          </h4>
-                          <p className="text-[13px] leading-5 text-[#434654]">
-                            {reel.queueSummary}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -904,7 +909,7 @@ export function SummitLandingPage({
             onClick={() => setModalOpen(true)}
             className="relative z-10 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#B2C5FF] px-8 py-4 text-sm font-semibold text-[#1A1C1C] transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
           >
-            <span>Register Now</span>
+            <span>Book Now</span>
             <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
           </button>
         </div>
