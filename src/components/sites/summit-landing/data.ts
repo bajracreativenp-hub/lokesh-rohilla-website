@@ -42,7 +42,7 @@ export const SUMMIT_EVENT = {
   ledePrefix: "Join Business Doctor ",
   ledeStrong: "Lokesh Rohilla",
   ledeSuffix:
-    " live at Kathmandu Marriott Hotel for three intensive days of operational diagnosis, systems architecture, and leadership alignment.",
+    " live at Kathmandu Marriott Hotel on Magh 15, 16 & 17 for three intensive days of operational diagnosis, systems architecture, and leadership alignment.",
   briefingDuration: "02:15",
 } as const;
 
@@ -124,7 +124,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     id: "story-sci-hospital",
     badge: "Enterprise Turnaround",
     duration: "02:04",
-    orgLabel: "SCI International Hospital • Delhi",
+    orgLabel: "SCI International Hospital • New Delhi",
     title: "Departmental Ownership Without Friction",
     summary: "Streamlining patient-journey handoffs and administrative accountability across teams.",
     imageSrc: `${UNSPLASH}1573164574572-cb89e39749b4?auto=format&fit=crop&w=1200&q=80`,
@@ -154,26 +154,8 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
   },
 ];
 
-export const HEALTH_CHECK_STEPS = [
-  {
-    index: "01",
-    title: "Decision Bottlenecks",
-    body: "Measure how many daily escalations still require founder approval.",
-  },
-  {
-    index: "02",
-    title: "Departmental Handoffs",
-    body: "Spot where accountability drops between sales, ops, and delivery.",
-  },
-  {
-    index: "03",
-    title: "Scale Readiness",
-    body: "Get an immediate operational score and tailored summit track.",
-  },
-] as const;
-
 export const FOUNDER_SECTION = {
-  eyebrow: "04 / Meet The Founder",
+  eyebrow: "Meet Lokesh Rohilla • Business Doctor",
   headlineLead: "More than eighteen years of experience. ",
   headlineAccent: "A perspective built inside real operations.",
   bio: "Lokesh Rohilla started in international aviation and luxury hospitality with Hyatt International and Qatar Airways in Dubai—an industry that does not tolerate ambiguity. He went on to lead pre-opening systems for Hard Rock Hotel India, CityMall, Quick Service Restaurants, a meat processing facility, and SCI International Hospital in Delhi. Since 2021, he has led Business Doctor—helping founders and leadership teams replace guesswork with durable operating systems.",

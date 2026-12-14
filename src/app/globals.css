@@ -947,6 +947,27 @@ p {
   font-weight: 600;
 }
 
+.summit-landing .hero-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(0, 82, 204, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 82, 204, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.summit-landing .subtle-dot-bg {
+  background-image: radial-gradient(rgba(0, 82, 204, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.summit-landing .vip-dark-grid {
+  background-image:
+    linear-gradient(to right, rgba(178, 197, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(178, 197, 255, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

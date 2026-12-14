@@ -16,13 +16,13 @@ export default async function HomePage() {
   const heroArtworkSrc = resolveMediaUrl(
     settings.heroPortrait,
     settings.heroArtworkUrl,
-    "/lokesh-hunger.png",
+    "/hero-artwork.jpg",
   );
 
   const meetPortraitSrc = resolveMediaUrl(
     settings.hungerPortrait,
     settings.hungerPortraitUrl,
-    "/hero-artwork.jpg",
+    "/lokesh-hunger.png",
   );
 
   const videoOverrides = [
