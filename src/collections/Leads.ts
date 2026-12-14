@@ -10,10 +10,10 @@ export const Leads: CollectionConfig = {
   access: {
     // Anyone (including public frontend forms) can create a lead submission
     create: () => true,
-    // Only authenticated admin/editor users can read, update, or delete leads
+    // Only authenticated CMS users can read leads; only admins can modify or delete leads
     read: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => user?.role === 'admin',
+    delete: ({ req: { user } }) => user?.role === 'admin',
   },
   fields: [
     {

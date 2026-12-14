@@ -1,27 +1,85 @@
-import { NextResponse } from 'next/server'
 import crypto from 'crypto'
+import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { sendEmail } from '@/lib/email-service'
+import {
+  checkRateLimit,
+  escapeHtml,
+  generateSecureOtp,
+  getClientIp,
+  getRequiredSigningSecret,
+  isAllowedOrigin,
+  isIpBlocked,
+  logSecurityEvent,
+  readJsonBodyWithLimit,
+} from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
+const GENERIC_SUCCESS_MESSAGE =
+  'If this email is registered for admin access, a 6-digit verification code has been sent.'
+
 export async function POST(request: Request) {
+  const ip = getClientIp(request)
+
+  if (isIpBlocked(ip, true)) {
+    logSecurityEvent('admin_otp_blocked_ip', { ip })
+    return NextResponse.json({ error: 'Access denied.' }, { status: 403 })
+  }
+
+  if (!isAllowedOrigin(request)) {
+    logSecurityEvent('admin_otp_invalid_origin', { ip })
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
+  }
+
+  const ipLimit = checkRateLimit(`otp-send:ip:${ip}`, {
+    max: 10,
+    windowMs: 15 * 60 * 1000,
+  })
+  if (!ipLimit.allowed) {
+    logSecurityEvent('admin_otp_send_rate_limited', { ip, scope: 'ip' })
+    return NextResponse.json(
+      { error: 'Too many verification code requests. Please wait before trying again.' },
+      { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfterSec) } },
+    )
+  }
+
+  const parsedBody = await readJsonBodyWithLimit(request, 8 * 1024)
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
+  }
+
   try {
-    const body = await request.json()
-    const email = typeof body.email === 'string' ? body.email.toLowerCase().trim() : ''
+    const body = parsedBody.data as Record<string, unknown>
+    const email = typeof body?.email === 'string' ? body.email.toLowerCase().trim().slice(0, 200) : ''
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return NextResponse.json(
         { error: 'Please enter a valid email address.' },
-        { status: 400 }
+        { status: 400 },
+      )
+    }
+
+    const emailLimit = checkRateLimit(`otp-send:email:${email}`, {
+      max: 3,
+      windowMs: 15 * 60 * 1000,
+    })
+    if (!emailLimit.allowed) {
+      logSecurityEvent('admin_otp_send_rate_limited', {
+        ip,
+        scope: 'email',
+        emailDomain: email.split('@')[1],
+      })
+      return NextResponse.json(
+        { error: 'Too many verification code requests for this account. Please wait 15 minutes.' },
+        { status: 429, headers: { 'Retry-After': String(emailLimit.retryAfterSec) } },
       )
     }
 
     const payload = await getPayload({ config: configPromise })
-    const secret = process.env.PAYLOAD_SECRET || 'super-secret-lokesh-rohilla-payload-key-change-in-production'
+    const secret = getRequiredSigningSecret()
 
-    // Verify user exists in Payload users collection
     const usersResult = await payload.find({
       collection: 'users',
       where: {
@@ -32,60 +90,37 @@ export async function POST(request: Request) {
       limit: 1,
     })
 
-    let existingUser = usersResult.docs[0]
+    const existingUser = usersResult.docs[0] as
+      | { id: string | number; email: string; name?: string; role?: string }
+      | undefined
 
-    // Auto-provision authorized admin emails if not yet registered
-    const isAuthorizedAdmin =
-      email === 'bipunmanandhar98@gmail.com' ||
-      email === 'bajracreative.np@gmail.com' ||
-      email === 'admin@lokeshrohilla.com' ||
-      email === 'connect@lokeshrohilla.com' ||
-      email.endsWith('@lokeshrohilla.com')
-
-    if (!existingUser && isAuthorizedAdmin) {
-      try {
-        existingUser = await payload.create({
-          collection: 'users',
-          data: {
-            email,
-            password: crypto.randomBytes(16).toString('hex'),
-            name: email.startsWith('bipun')
-              ? 'Bipun Manandhar'
-              : email.includes('bajra')
-              ? 'Bajra Creative'
-              : 'Lokesh Rohilla',
-            role: 'admin',
-          },
-        })
-      } catch (createErr) {
-        console.warn('Could not auto-create admin user:', createErr)
-      }
-    }
-
+    // Prevent email enumeration: return identical 200 response for unregistered addresses
     if (!existingUser) {
-      return NextResponse.json(
-        { error: `No admin account found for "${email}". Please enter your registered email address.` },
-        { status: 404 }
-      )
+      logSecurityEvent('admin_otp_unknown_email', {
+        ip,
+        emailDomain: email.split('@')[1],
+      })
+      return NextResponse.json({
+        success: true,
+        message: GENERIC_SUCCESS_MESSAGE,
+        sent: true,
+      })
     }
 
-    // Generate random 6-digit verification code
-    const code = Math.floor(100000 + Math.random() * 900000).toString()
-
-    // Compute secure HMAC hash: code + email + secret
-    const codeHash = crypto
-      .createHmac('sha256', secret)
-      .update(`${email}:${code}`)
-      .digest('hex')
-
+    const code = generateSecureOtp()
+    const nonce = crypto.randomUUID()
     const expiresAt = Date.now() + 10 * 60 * 1000 // 10 minutes
 
-    // Signed session payload
+    const codeHash = crypto
+      .createHmac('sha256', secret)
+      .update(`${nonce}:${email}:${code}`)
+      .digest('hex')
+
     const sessionPayload = JSON.stringify({
+      jti: nonce,
       email,
       codeHash,
       exp: expiresAt,
-      attempts: 0,
       iat: Date.now(),
     })
 
@@ -95,8 +130,8 @@ export async function POST(request: Request) {
       .digest('hex')
 
     const sessionToken = Buffer.from(`${sessionPayload}.${sessionSignature}`).toString('base64url')
+    const safeName = escapeHtml(existingUser.name || 'there')
 
-    // Email HTML template
     const emailHtml = `
       <!DOCTYPE html>
       <html>
@@ -116,15 +151,15 @@ export async function POST(request: Request) {
       </head>
       <body>
         <div class="container">
-          <div class="logo">Lokesh Rohilla • Admin Access</div>
+          <div class="logo">Lokesh Rohilla &bull; Admin Access</div>
           <h1>Your Login Verification Code</h1>
-          <p>Hello ${(existingUser as { name?: string }).name || 'there'},</p>
-          <p>Enter the 6-digit verification code below to securely log in to your dashboard:</p>
+          <p>Hello ${safeName},</p>
+          <p>Enter the 6-digit verification code below to securely sign in to your dashboard:</p>
           <div class="code-box">
             <div class="code">${code}</div>
             <div class="expiry">Valid for 10 minutes (single-use)</div>
           </div>
-          <p>If you did not request this login code, you can safely ignore this email.</p>
+          <p>If you did not request this login code, please ignore this email and review your admin account security.</p>
           <div class="footer">
             &copy; ${new Date().getFullYear()} Lokesh Rohilla Studio. All rights reserved.
           </div>
@@ -133,54 +168,53 @@ export async function POST(request: Request) {
       </html>
     `
 
-    const { sent, provider, error: emailError } = await sendEmail({
+    const { sent, provider } = await sendEmail({
       to: email,
       subject: `${code} is your Admin Login Code`,
       html: emailHtml,
-      text: `Your admin verification code is: ${code}. Valid for 10 minutes.`,
+      text: `Your admin verification code is: ${code}. Valid for 10 minutes (single-use).`,
     })
 
     if (!sent) {
-      const isMissingKey = provider === 'console-log'
-      const errorMsg = isMissingKey
-        ? 'Email service key missing: Please add RESEND_API_KEY to your Vercel Project Environment Variables and redeploy.'
-        : (emailError || 'Failed to deliver login code email via Resend.')
-
+      logSecurityEvent('admin_otp_delivery_failed', {
+        ip,
+        provider,
+        emailDomain: email.split('@')[1],
+      })
       return NextResponse.json(
-        {
-          error: errorMsg,
-          sent: false,
-          provider,
-        },
-        { status: 502 }
+        { error: 'Unable to deliver verification code right now. Please try again shortly.' },
+        { status: 502 },
       )
     }
 
-    const response = NextResponse.json({
-      success: true,
-      message: `Verification code sent to ${email}!`,
-      email,
-      sent: true,
+    logSecurityEvent('admin_otp_sent', {
+      ip,
       provider,
+      emailDomain: email.split('@')[1],
     })
 
-    // Set signed session cookie
+    const response = NextResponse.json({
+      success: true,
+      message: GENERIC_SUCCESS_MESSAGE,
+      sent: true,
+    })
+
     response.cookies.set({
       name: 'admin_otp_session',
       value: sessionToken,
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 600, // 10 minutes
+      sameSite: 'strict',
+      path: '/api/admin-otp',
+      maxAge: 600,
     })
 
     return response
   } catch (error) {
-    console.error('[Admin OTP Send] Error:', error)
+    console.error('[Admin OTP Send] Unexpected error:', error instanceof Error ? error.message : 'unknown')
     return NextResponse.json(
       { error: 'An unexpected error occurred while sending verification code.' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

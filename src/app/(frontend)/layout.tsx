@@ -126,8 +126,28 @@ function cleanShadow(val?: string | null): string | undefined {
 
 function cleanFontName(val?: string | null): string | undefined {
   if (!val) return undefined;
-  const trimmed = val.trim().replace(/["';<>\\]/g, "");
-  return trimmed.length > 0 ? trimmed : undefined;
+  const trimmed = val.trim().replace(/[^a-zA-Z0-9\s-]/g, "");
+  return trimmed.length > 0 && trimmed.length <= 80 ? trimmed : undefined;
+}
+
+const TRUSTED_FONT_HOSTS = new Set([
+  "fonts.googleapis.com",
+  "fonts.bunny.net",
+  "use.typekit.net",
+  "api.fontshare.com",
+]);
+
+function cleanFontStylesheetUrl(raw?: string | null): string | undefined {
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return undefined;
+    if (!TRUSTED_FONT_HOSTS.has(parsed.hostname.toLowerCase())) return undefined;
+    return parsed.toString();
+  } catch {
+    return undefined;
+  }
 }
 
 function buildDynamicThemeCss(settings: LiveSiteSettings): string {
@@ -436,7 +456,7 @@ function buildDynamicThemeCss(settings: LiveSiteSettings): string {
     `.status-neutral{color:var(--status-neutral-text,#334155);background-color:var(--status-neutral-bg,#f1f5f9);border-color:var(--status-neutral-border,#cbd5e1);}`,
   );
 
-  return rules.join("");
+  return rules.join("").replace(/<\/style/gi, "");
 }
 
 export const metadata: Metadata = {
@@ -501,8 +521,9 @@ export default async function RootLayout({
   const altHeadingUrl = settings.serifFontFamily
     ? ALT_HEADING_FAMILIES[settings.serifFontFamily]?.url
     : undefined;
-  const customFontUrl = settings.customFontUrl?.trim() || altSansUrl;
-  const customHeadingFontUrl = settings.customHeadingFontUrl?.trim() || altHeadingUrl;
+  const customFontUrl = cleanFontStylesheetUrl(settings.customFontUrl) || altSansUrl;
+  const customHeadingFontUrl =
+    cleanFontStylesheetUrl(settings.customHeadingFontUrl) || altHeadingUrl;
 
   return (
     <html

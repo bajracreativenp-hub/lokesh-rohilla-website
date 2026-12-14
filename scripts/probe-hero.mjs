@@ -59,6 +59,7 @@ for (const vp of VIEWPORTS) {
     const registerBtns = document.querySelectorAll('[data-open-register]');
     const founderSection = document.querySelector("#about");
     const faqBtns = document.querySelectorAll('#faq button[aria-expanded]');
+    const waLink = document.querySelector('a[data-whatsapp-contact]');
     const h1Style = h1 ? getComputedStyle(h1) : null;
     const reelTrack = document.querySelector("#reel-player-stage");
     const reelTrackScrollable = reelTrack
@@ -80,6 +81,7 @@ for (const vp of VIEWPORTS) {
       registerButtonCount: registerBtns.length,
       founderSectionPresent: Boolean(founderSection),
       faqCount: faqBtns.length,
+      whatsappContactValid: Boolean(waLink && waLink.getAttribute("href")?.includes("wa.me/9779714639963")),
       overflowX:
         document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     };
@@ -200,7 +202,14 @@ for (const vp of VIEWPORTS) {
       await new Promise((r) => setTimeout(r, 400));
       report[label].heroVideoPlays = await page.evaluate(() => {
         const v = document.querySelector('[data-asset-slot="Hero artwork"] video');
-        return Boolean(v && v.getAttribute("src")?.includes("summit-testimonial.mp4"));
+        return Boolean(v && v.getAttribute("src")?.includes("summit-testimonial-1080p.mp4"));
+      });
+
+      await page.click("[data-reel-play]");
+      await new Promise((r) => setTimeout(r, 300));
+      report[label].reelVideoPlays = await page.evaluate(() => {
+        const v = document.querySelector("#reel-player-stage video");
+        return Boolean(v && v.getAttribute("src")?.includes("reel-1-1080p.mp4"));
       });
     }
   }
@@ -223,10 +232,11 @@ for (const [label, r] of Object.entries(report)) {
   if ("reelsScrolledRight" in r && !r.reelsScrolledRight) {
     failures.push(`${label}: clicking Swipe reels right did not scroll the reels track`);
   }
-  if (r.storyCardCount !== 4) failures.push(`${label}: expected 4 video story cards, found ${r.storyCardCount}`);
+  if (r.storyCardCount !== 11) failures.push(`${label}: expected 11 Facebook video story cards, found ${r.storyCardCount}`);
   if (r.registerButtonCount < 2) failures.push(`${label}: expected >=2 register CTA buttons, found ${r.registerButtonCount}`);
   if (!r.founderSectionPresent) failures.push(`${label}: missing #about founder section`);
-  if (r.faqCount !== 5) failures.push(`${label}: expected 5 FAQ items, found ${r.faqCount}`);
+  if (r.faqCount !== 8) failures.push(`${label}: expected 8 FAQ items, found ${r.faqCount}`);
+  if (!r.whatsappContactValid) failures.push(`${label}: missing WhatsApp Contact Us link (+977 971-4639963)`);
   if (r.overflowX) failures.push(`${label}: horizontal overflow detected`);
   if ("systemsTabFilteredCount" in r && r.systemsTabFilteredCount !== 2) {
     failures.push(`${label}: expected 2 reels when filtering Systems & Ops, found ${r.systemsTabFilteredCount}`);
@@ -245,7 +255,10 @@ for (const [label, r] of Object.entries(report)) {
     failures.push(`${label}: quiz did not complete to 40 out of 40`);
   }
   if ("heroVideoPlays" in r && !r.heroVideoPlays) {
-    failures.push(`${label}: clicking #hero-play-btn did not mount summit-testimonial.mp4 video`);
+    failures.push(`${label}: clicking #hero-play-btn did not mount summit-testimonial-1080p.mp4 video`);
+  }
+  if ("reelVideoPlays" in r && !r.reelVideoPlays) {
+    failures.push(`${label}: clicking [data-reel-play] did not mount reel-1-1080p.mp4 video`);
   }
 }
 

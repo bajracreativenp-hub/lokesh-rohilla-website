@@ -57,11 +57,18 @@ export default buildConfig({
       clientUploads: true,
     }),
   ],
-  secret: process.env.PAYLOAD_SECRET || 'super-secret-lokesh-rohilla-payload-key-change-in-production',
+  secret: (() => {
+    const s = process.env.PAYLOAD_SECRET?.trim()
+    if (s && s.length >= 16) return s
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('PAYLOAD_SECRET environment variable must be configured in production.')
+    }
+    return 'dev-only-ephemeral-lokesh-rohilla-secret-key'
+  })(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  debug: true,
+  debug: process.env.NODE_ENV !== 'production',
   db: connectionString
     ? postgresAdapter({
         pool: {

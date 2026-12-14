@@ -1,6 +1,9 @@
 import { Container } from "@/components/ui/layout";
 import { PENDING } from "@/lib/content";
 
+const WHATSAPP_URL =
+  "https://wa.me/9779714639963?text=Hi%20Lokesh%20Sir%2C%20I%27d%20like%20to%20inquire%20about%20the%203-Day%20Business%20Summit.";
+
 const ON_THIS_PAGE = [
   { label: "Diagnostic Reels", href: "#reels" },
   { label: "Client Video Stories", href: "#reviews" },
@@ -34,10 +37,12 @@ export function Footer() {
             </p>
             <div>
               <a
-                href="#contact"
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex h-11 items-center justify-center rounded-full bg-[#B2C5FF] px-6 text-sm font-semibold text-[#1A1C1C] transition-opacity duration-150 hover:opacity-90"
               >
-                Work With Lokesh
+                Contact Us on WhatsApp
               </a>
             </div>
           </div>
@@ -62,6 +67,16 @@ export function Footer() {
             <div>
               <p className="eyebrow mb-4">Direct Contact</p>
               <ul className="flex flex-col gap-3 text-sm text-ink-muted">
+                <li>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors duration-200 ease-brand hover:text-accent"
+                  >
+                    WhatsApp: +977 971-4639963
+                  </a>
+                </li>
                 <li>
                   <a
                     href="mailto:connect@lokeshrohilla.com"

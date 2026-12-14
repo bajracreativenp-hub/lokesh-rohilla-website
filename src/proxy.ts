@@ -1,18 +1,53 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { checkRateLimit, getClientIp, isIpBlocked, logSecurityEvent } from "@/lib/security";
 import { LANDING_ONLY_MODE } from "@/lib/site";
 
 const STATIC_EXT_RE = /\.[a-zA-Z0-9]+$/;
+const BLOCKED_PROBE_RE =
+  /(\/\.(env|git|hg|svn|htaccess|htpasswd)|\/wp-(admin|login|content|includes)|\/phpinfo|\/xmlrpc\.php|\.\.%2f|\.\.\\|\.\.\/)/i;
 
 /**
- * Temporarily redirects every public subpage to `/` while `LANDING_ONLY_MODE`
- * is enabled, preserving Payload CMS (`/admin`), API routes (`/api/*`), and
- * static assets. Uses 307 so browsers/crawlers do not permanently cache it.
+ * Edge request guard + landing-only router:
+ * 1. Blocks malicious path-traversal & credential scanner probes.
+ * 2. Enforces configurable IP blocklists and optional admin IP allowlist.
+ * 3. Rate-limits public lead/GraphQL POST abuse.
+ * 4. Redirects hidden public subpages to `/` while `LANDING_ONLY_MODE` is true.
  */
 export function proxy(request: NextRequest) {
-  if (!LANDING_ONLY_MODE) return NextResponse.next();
+  const { pathname, search } = request.nextUrl;
+  const ip = getClientIp(request);
+  const isAdminPath = pathname.startsWith("/admin") || pathname.startsWith("/api/admin-otp");
 
-  const { pathname } = request.nextUrl;
+  if (BLOCKED_PROBE_RE.test(pathname) || BLOCKED_PROBE_RE.test(search)) {
+    logSecurityEvent("edge_blocked_probe", { ip, pathname: pathname.slice(0, 120) });
+    return new NextResponse("Not Found", { status: 404 });
+  }
+
+  if (isIpBlocked(ip, isAdminPath)) {
+    logSecurityEvent("edge_blocked_ip", { ip, isAdminPath, pathname: pathname.slice(0, 120) });
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+
+  // Rate-limit public POSTs to Payload's /api/leads and /api/graphql
+  if (
+    request.method === "POST" &&
+    (pathname === "/api/leads" || pathname.startsWith("/api/graphql"))
+  ) {
+    const limit = checkRateLimit(`edge:${pathname}:${ip}`, {
+      max: pathname === "/api/leads" ? 8 : 30,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!limit.allowed) {
+      logSecurityEvent("edge_rate_limited", { ip, pathname });
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+      );
+    }
+  }
+
+  if (!LANDING_ONLY_MODE) return NextResponse.next();
 
   if (
     pathname === "/" ||

@@ -2,8 +2,17 @@ import { NextResponse } from "next/server";
 import { getPayload } from "payload";
 
 import configPromise from "@payload-config";
+import {
+  checkRateLimit,
+  getClientIp,
+  isAllowedOrigin,
+  isIpBlocked,
+  logSecurityEvent,
+  readJsonBodyWithLimit,
+  sanitizeSpreadsheetCell,
+} from "@/lib/security";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ALLOWED_PASSES = new Set(["Executive", "VIP Pass"]);
 const EVENT_LABEL = "3-Day Business Summit (Magh 15, 16 & 17 • Kathmandu Marriott Hotel)";
 
@@ -13,6 +22,7 @@ type BookingPayload = {
   email: string;
   company: string;
   seatPass: string;
+  honeypot: string;
 };
 
 function parseBooking(raw: unknown): { data?: BookingPayload; error?: string } {
@@ -20,18 +30,21 @@ function parseBooking(raw: unknown): { data?: BookingPayload; error?: string } {
     return { error: "Invalid request payload." };
   }
   const body = raw as Record<string, unknown>;
-  const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
-  const email = typeof body.email === "string" ? body.email.trim().slice(0, 200) : "";
-  const company = typeof body.company === "string" ? body.company.trim().slice(0, 160) : "";
+  const honeypot = typeof body.website === "string" ? body.website.trim() : "";
+  const name = typeof body.name === "string" ? body.name.replace(/[\r\n]+/g, " ").trim().slice(0, 120) : "";
+  const phone = typeof body.phone === "string" ? body.phone.replace(/[\r\n]+/g, " ").trim().slice(0, 40) : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 200) : "";
+  const company = typeof body.company === "string" ? body.company.replace(/[\r\n]+/g, " ").trim().slice(0, 160) : "";
   const rawPass = typeof body.seatPass === "string" ? body.seatPass.trim() : "Executive";
   const seatPass = ALLOWED_PASSES.has(rawPass) ? rawPass : "Executive";
 
   if (!name) return { error: "Please enter your full name." };
-  if (phone.length < 7) return { error: "Please enter a valid phone or WhatsApp number." };
+  if (phone.length < 7 || !/^[0-9+\s()-]{7,40}$/.test(phone)) {
+    return { error: "Please enter a valid phone or WhatsApp number." };
+  }
   if (!EMAIL_RE.test(email)) return { error: "Please enter a valid work email address." };
 
-  return { data: { name, phone, email, company, seatPass } };
+  return { data: { name, phone, email, company, seatPass, honeypot } };
 }
 
 async function appendToGoogleSheet(booking: BookingPayload): Promise<boolean> {
@@ -40,8 +53,8 @@ async function appendToGoogleSheet(booking: BookingPayload): Promise<boolean> {
 
   const isAllowedUrl =
     webhookUrl.startsWith("https://") ||
-    webhookUrl.startsWith("http://localhost:") ||
-    webhookUrl.startsWith("http://127.0.0.1:");
+    (process.env.NODE_ENV !== "production" &&
+      (webhookUrl.startsWith("http://localhost:") || webhookUrl.startsWith("http://127.0.0.1:")));
   if (!isAllowedUrl) {
     throw new Error("GOOGLE_SHEETS_WEBHOOK_URL must use https://");
   }
@@ -54,10 +67,10 @@ async function appendToGoogleSheet(booking: BookingPayload): Promise<boolean> {
     signal: AbortSignal.timeout(10_000),
     body: JSON.stringify({
       timestamp: new Date().toISOString(),
-      name: booking.name,
-      phone: booking.phone,
-      email: booking.email,
-      company: booking.company || "Not provided",
+      name: sanitizeSpreadsheetCell(booking.name),
+      phone: sanitizeSpreadsheetCell(booking.phone, true),
+      email: sanitizeSpreadsheetCell(booking.email),
+      company: sanitizeSpreadsheetCell(booking.company || "Not provided"),
       seatPass: booking.seatPass,
       event: EVENT_LABEL,
       source: "lokeshrohilla.com",
@@ -90,26 +103,55 @@ async function saveToPayloadCms(booking: BookingPayload): Promise<boolean> {
       email: booking.email,
       phone: booking.phone,
       company: booking.company || undefined,
-      message: `${EVENT_LABEL}\n[Seat Option]: ${booking.seatPass}\n[Company & Role]: ${booking.company || "Not provided"}\n[Note]: 10k deposit + 45-minute demo session`,
+      message: `${EVENT_LABEL}\n[Seat Option]: ${booking.seatPass}\n[Company & Role]: ${booking.company || "Not provided"}\n[Note]: NPR 5,000 refundable reservation + complimentary 45-minute Saturday demo session`,
     },
   });
   return true;
 }
 
 export async function POST(request: Request) {
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  const ip = getClientIp(request);
+
+  if (isIpBlocked(ip, false)) {
+    logSecurityEvent("booking_blocked_ip", { ip });
+    return NextResponse.json({ error: "Access denied." }, { status: 403 });
   }
 
-  const parsed = parseBooking(raw);
+  if (!isAllowedOrigin(request)) {
+    logSecurityEvent("booking_invalid_origin", { ip });
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
+  const limit = checkRateLimit(`booking:ip:${ip}`, {
+    max: 6,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!limit.allowed) {
+    logSecurityEvent("booking_rate_limited", { ip });
+    return NextResponse.json(
+      { error: "Too many booking requests. Please wait a few minutes and try again." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+    );
+  }
+
+  const bodyResult = await readJsonBodyWithLimit(request, 16 * 1024);
+  if (!bodyResult.ok) {
+    return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
+  }
+
+  const parsed = parseBooking(bodyResult.data);
   if (!parsed.data) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
   const booking = parsed.data;
+
+  // Honeypot anti-bot field: silently accept without storing spam
+  if (booking.honeypot) {
+    logSecurityEvent("booking_honeypot_dropped", { ip });
+    return NextResponse.json({ ok: true, savedToCms: false, syncedToSheet: false }, { status: 201 });
+  }
+
   const webhookConfigured = Boolean(process.env.GOOGLE_SHEETS_WEBHOOK_URL?.trim());
 
   const [cmsResult, sheetResult] = await Promise.allSettled([
@@ -121,18 +163,20 @@ export async function POST(request: Request) {
   const syncedToSheet = sheetResult.status === "fulfilled" && sheetResult.value;
 
   if (cmsResult.status === "rejected") {
-    console.error("[summit-booking] Payload CMS save failed:", cmsResult.reason);
+    console.error("[summit-booking] Payload CMS save failed:", cmsResult.reason instanceof Error ? cmsResult.reason.message : "unknown");
   }
   if (sheetResult.status === "rejected") {
-    console.error("[summit-booking] Google Sheets sync failed:", sheetResult.reason);
+    console.error("[summit-booking] Google Sheets sync failed:", sheetResult.reason instanceof Error ? sheetResult.reason.message : "unknown");
   }
 
   if (!savedToCms && !syncedToSheet) {
     return NextResponse.json(
-      { error: "Could not save your booking right now. Please email connect@lokeshrohilla.com." },
+      { error: "Could not save your booking right now. Please message us on WhatsApp or email connect@lokeshrohilla.com." },
       { status: 502 },
     );
   }
+
+  logSecurityEvent("booking_created", { ip, savedToCms, syncedToSheet });
 
   return NextResponse.json(
     {

@@ -20,7 +20,7 @@ export const SiteSettings: GlobalConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => user?.role === 'admin',
   },
   fields: [
     {

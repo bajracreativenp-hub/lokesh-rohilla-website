@@ -1,43 +1,93 @@
-import { NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { SignJWT } from 'jose'
+import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import {
+  checkRateLimit,
+  getClientIp,
+  getRequiredSigningSecret,
+  isAllowedOrigin,
+  isIpBlocked,
+  isOtpChallengeBlocked,
+  logSecurityEvent,
+  markOtpChallengeConsumed,
+  readJsonBodyWithLimit,
+  recordOtpChallengeFailure,
+  timingSafeEqualHex,
+} from '@/lib/security'
 
 export const dynamic = 'force-dynamic'
 
+const SAFE_ADMIN_REDIRECT_RE = /^\/admin(\/[a-zA-Z0-9/_-]*)?$/
+
+function parseCookieValue(cookieHeader: string, targetName: string): string | undefined {
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=')
+    if (idx === -1) continue
+    const k = part.slice(0, idx).trim()
+    if (k === targetName) {
+      try {
+        return decodeURIComponent(part.slice(idx + 1).trim())
+      } catch {
+        return undefined
+      }
+    }
+  }
+  return undefined
+}
+
 export async function POST(request: Request) {
+  const ip = getClientIp(request)
+
+  if (isIpBlocked(ip, true)) {
+    logSecurityEvent('admin_otp_verify_blocked_ip', { ip })
+    return NextResponse.json({ error: 'Access denied.' }, { status: 403 })
+  }
+
+  if (!isAllowedOrigin(request)) {
+    logSecurityEvent('admin_otp_verify_invalid_origin', { ip })
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
+  }
+
+  const ipLimit = checkRateLimit(`otp-verify:ip:${ip}`, {
+    max: 15,
+    windowMs: 15 * 60 * 1000,
+  })
+  if (!ipLimit.allowed) {
+    logSecurityEvent('admin_otp_verify_rate_limited', { ip })
+    return NextResponse.json(
+      { error: 'Too many verification attempts. Please wait 15 minutes.' },
+      { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfterSec) } },
+    )
+  }
+
+  const parsedBody = await readJsonBodyWithLimit(request, 8 * 1024)
+  if (!parsedBody.ok) {
+    return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
+  }
+
   try {
-    const body = await request.json()
-    const code = typeof body.code === 'string' ? body.code.trim() : ''
+    const body = parsedBody.data as Record<string, unknown>
+    const code = typeof body?.code === 'string' ? body.code.trim() : ''
 
     if (!code || !/^\d{6}$/.test(code)) {
       return NextResponse.json(
         { error: 'Please enter a valid 6-digit numeric verification code.' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
-    const cookieHeader = request.headers.get('cookie') || ''
-    const cookies = Object.fromEntries(
-      cookieHeader
-        .split(';')
-        .map((c) => c.trim().split('='))
-        .filter(([k, v]) => k && v)
-        .map(([k, v]) => [k, decodeURIComponent(v)])
-    )
-
-    const sessionToken = cookies['admin_otp_session']
+    const sessionToken = parseCookieValue(request.headers.get('cookie') || '', 'admin_otp_session')
     if (!sessionToken) {
       return NextResponse.json(
         { error: 'Verification session expired. Please request a new code.' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
-    const secret = process.env.PAYLOAD_SECRET || 'super-secret-lokesh-rohilla-payload-key-change-in-production'
+    const secret = getRequiredSigningSecret()
 
-    // Decode session
     let sessionPayloadRaw: string
     let signature: string
     try {
@@ -49,78 +99,96 @@ export async function POST(request: Request) {
     } catch {
       return NextResponse.json(
         { error: 'Invalid verification session. Please request a new code.' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
-    // Verify signature
     const expectedSignature = crypto
       .createHmac('sha256', secret)
       .update(sessionPayloadRaw)
       .digest('hex')
 
-    if (signature !== expectedSignature) {
+    if (!timingSafeEqualHex(signature, expectedSignature)) {
+      logSecurityEvent('admin_otp_invalid_signature', { ip })
       return NextResponse.json(
-        { error: 'Invalid verification session signature. Please request a new code.' },
-        { status: 400 }
+        { error: 'Invalid verification session. Please request a new code.' },
+        { status: 400 },
       )
     }
 
     const session = JSON.parse(sessionPayloadRaw) as {
+      jti?: string
       email: string
       codeHash: string
       exp: number
-      attempts: number
     }
 
-    // Check expiration
+    if (!session.jti || !session.email || !session.codeHash || !session.exp) {
+      return NextResponse.json(
+        { error: 'Invalid verification session. Please request a new code.' },
+        { status: 400 },
+      )
+    }
+
     if (Date.now() > session.exp) {
       return NextResponse.json(
         { error: 'Verification code has expired. Please request a new code.' },
-        { status: 400 }
+        { status: 400 },
       )
     }
 
-    // Check brute-force attempts
-    if (session.attempts >= 5) {
+    // Server-side brute-force & replay protection (cannot be bypassed by replaying an older cookie)
+    if (isOtpChallengeBlocked(session.jti, 5)) {
+      logSecurityEvent('admin_otp_challenge_blocked', {
+        ip,
+        emailDomain: session.email.split('@')[1],
+      })
       return NextResponse.json(
-        { error: 'Too many incorrect attempts. Please request a new code.' },
-        { status: 429 }
+        { error: 'This verification code is no longer valid. Please request a new code.' },
+        { status: 429 },
       )
     }
 
-    // Verify code hash
     const inputHash = crypto
       .createHmac('sha256', secret)
-      .update(`${session.email}:${code}`)
+      .update(`${session.jti}:${session.email}:${code}`)
       .digest('hex')
 
-    if (inputHash !== session.codeHash) {
-      // Increment attempts and update cookie
-      const updatedPayload = JSON.stringify({
-        ...session,
-        attempts: session.attempts + 1,
+    if (!timingSafeEqualHex(inputHash, session.codeHash)) {
+      const failure = recordOtpChallengeFailure(session.jti, session.exp, 5)
+      logSecurityEvent('admin_otp_invalid_code', {
+        ip,
+        attempts: failure.attempts,
+        locked: failure.locked,
+        emailDomain: session.email.split('@')[1],
       })
-      const updatedSig = crypto.createHmac('sha256', secret).update(updatedPayload).digest('hex')
-      const updatedToken = Buffer.from(`${updatedPayload}.${updatedSig}`).toString('base64url')
 
-      const res = NextResponse.json(
-        { error: `Invalid verification code. (${4 - session.attempts} attempts remaining)` },
-        { status: 400 }
+      if (failure.locked) {
+        const lockedRes = NextResponse.json(
+          { error: 'Too many incorrect attempts. Please request a new code.' },
+          { status: 429 },
+        )
+        lockedRes.cookies.set({
+          name: 'admin_otp_session',
+          value: '',
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'strict',
+          path: '/api/admin-otp',
+          maxAge: 0,
+        })
+        return lockedRes
+      }
+
+      return NextResponse.json(
+        { error: `Invalid verification code. (${Math.max(0, 5 - failure.attempts)} attempts remaining)` },
+        { status: 400 },
       )
-      res.cookies.set({
-        name: 'admin_otp_session',
-        value: updatedToken,
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 600,
-      })
-      return res
     }
 
-    // Code is valid! Find user in Payload
+    // Consume challenge immediately so the OTP is strictly single-use
+    markOtpChallengeConsumed(session.jti, session.exp)
+
     const payload = await getPayload({ config: configPromise })
     const usersResult = await payload.find({
       collection: 'users',
@@ -140,17 +208,13 @@ export async function POST(request: Request) {
     }
 
     if (!user) {
-      return NextResponse.json(
-        { error: 'User account not found.' },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: 'Authentication failed.' }, { status: 401 })
     }
 
-    // Generate Payload CMS JWT with matching payload.secret and authVersion: 1
     const signingSecret = payload.secret || secret
     const secretKey = new TextEncoder().encode(signingSecret)
     const issuedAt = Math.floor(Date.now() / 1000)
-    const exp = issuedAt + 7 * 24 * 3600 // 7 days session
+    const exp = issuedAt + 24 * 3600 // 24-hour admin session TTL
     const sid = crypto.randomUUID()
 
     const payloadToken = await new SignJWT({
@@ -170,10 +234,14 @@ export async function POST(request: Request) {
       .setExpirationTime(exp)
       .sign(secretKey)
 
-    const redirectUrl =
-      body.redirect && typeof body.redirect === 'string' && body.redirect.startsWith('/admin')
-        ? body.redirect
-        : '/admin'
+    const rawRedirect = typeof body?.redirect === 'string' ? body.redirect.trim() : ''
+    const redirectUrl = SAFE_ADMIN_REDIRECT_RE.test(rawRedirect) ? rawRedirect : '/admin'
+
+    logSecurityEvent('admin_otp_login_success', {
+      ip,
+      userId: String(user.id),
+      role: user.role || 'unknown',
+    })
 
     const response = NextResponse.json({
       success: true,
@@ -188,8 +256,6 @@ export async function POST(request: Request) {
     })
 
     const cookieName = `${payload.config.cookiePrefix || 'payload'}-token`
-
-    // Set Payload authentication cookie
     response.cookies.set({
       name: cookieName,
       value: payloadToken,
@@ -197,7 +263,7 @@ export async function POST(request: Request) {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 7 * 24 * 3600,
+      maxAge: 24 * 3600,
     })
 
     if (cookieName !== 'payload-token') {
@@ -208,25 +274,26 @@ export async function POST(request: Request) {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        maxAge: 7 * 24 * 3600,
+        maxAge: 24 * 3600,
       })
     }
 
-    // Clear the OTP session cookie
     response.cookies.set({
       name: 'admin_otp_session',
       value: '',
       httpOnly: true,
-      path: '/',
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/api/admin-otp',
       maxAge: 0,
     })
 
     return response
   } catch (error) {
-    console.error('[Admin OTP Verify] Error:', error)
+    console.error('[Admin OTP Verify] Unexpected error:', error instanceof Error ? error.message : 'unknown')
     return NextResponse.json(
       { error: 'An unexpected error occurred during verification.' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

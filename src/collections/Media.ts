@@ -15,7 +15,17 @@ export const Media: CollectionConfig = {
       ? '/tmp/media/uploads'
       : path.resolve(dirname, '../../public/media/uploads'),
     adminThumbnail: 'thumbnail',
-    mimeTypes: ['image/*', 'application/pdf', 'video/*'],
+    // Explicit safe allowlist — excludes image/svg+xml to prevent Stored XSS via SVG uploads
+    mimeTypes: [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/avif',
+      'image/gif',
+      'application/pdf',
+      'video/mp4',
+      'video/webm',
+    ],
     imageSizes: [
       {
         name: 'thumbnail',

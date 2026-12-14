@@ -17,6 +17,7 @@ export function SummitRegisterModal({
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [seatPass, setSeatPass] = useState("Executive");
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
@@ -81,6 +82,7 @@ export function SummitRegisterModal({
           phone: phone.trim(),
           company: company.trim() || undefined,
           seatPass: submittedPass,
+          website,
         }),
       });
 
@@ -270,12 +272,24 @@ export function SummitRegisterModal({
               </div>
             </div>
 
+            {/* Honeypot anti-spam field — invisible to humans */}
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+
             {/* Deposit & Demo Session Notice */}
             <div className="flex items-start gap-2 rounded border border-[#0052CC]/30 bg-[#EEF4FF] px-4 py-2.5 text-[#1A1C1C]">
               <Info weight="regular" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
               <p className="text-[13px] leading-5">
-                <strong className="font-semibold">10k deposit required</strong> to lock your seat
-                &mdash; includes a <strong className="font-semibold">free 45-minute demo session</strong> once your deposit is placed.
+                <strong className="font-semibold">Reserve with NPR 5,000</strong> (early-bird NPR 49,999 + VAT for the first 50 applicants; regular NPR 59,999 + VAT) &mdash; includes a{" "}
+                <strong className="font-semibold">complimentary 45-minute Saturday demo session</strong> with Lokesh Rohilla.
               </p>
             </div>
 

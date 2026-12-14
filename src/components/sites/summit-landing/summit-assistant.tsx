@@ -22,19 +22,19 @@ export function SummitAssistant() {
     const val = query.trim();
     if (!val) return;
     setReplyText(
-      `Thanks for asking about "${val}". Click Register Now or email connect@lokeshrohilla.com and our team will reply within one business day.`,
+      `Thanks for asking about "${val}". Click Book Now, message us on WhatsApp (+977 971-4639963), or email connect@lokeshrohilla.com and our team will reply promptly.`,
     );
     setQuery("");
   }
 
   return (
-    <div className="fixed right-6 bottom-6 z-50 flex flex-col items-end gap-2">
+    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:right-6 sm:bottom-6">
       {open ? (
         <div
           id="chatbot-panel"
           role="dialog"
           aria-label="Summit Assistant"
-          className="w-80 overflow-hidden rounded border border-[#D0D7E2] bg-white shadow-xl"
+          className="w-[calc(100vw-2rem)] max-w-80 overflow-hidden rounded-lg border border-[#D0D7E2] bg-white shadow-xl"
         >
           <div className="flex items-center justify-between bg-[#0052CC] px-4 py-2.5 text-white">
             <div className="flex items-center gap-2">

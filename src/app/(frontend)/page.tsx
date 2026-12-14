@@ -1,3 +1,4 @@
+import { HERO_VIDEO_1080P_URL } from "@/components/sites/summit-landing/data";
 import { SummitLandingPage } from "@/components/sites/summit-landing/landing-page";
 import { getSiteSettings, resolveMediaUrl } from "@/lib/cms";
 
@@ -19,11 +20,7 @@ export default async function HomePage() {
     "/videos/summit-testimonial-cover.jpg",
   );
 
-  const meetPortraitSrc = resolveMediaUrl(
-    settings.hungerPortrait,
-    settings.hungerPortraitUrl,
-    "/lokesh-hunger.png",
-  );
+  const meetPortraitSrc = "/lokesh-about.jpg";
 
   const videoOverrides = [
     {
@@ -46,7 +43,7 @@ export default async function HomePage() {
   return (
     <SummitLandingPage
       heroArtworkSrc={heroArtworkSrc}
-      heroVideoUrl={settings.hungerVideoUrl || "/videos/summit-testimonial.mp4"}
+      heroVideoUrl={settings.hungerVideoUrl || HERO_VIDEO_1080P_URL}
       meetPortraitSrc={meetPortraitSrc}
       videoOverrides={videoOverrides}
     />

@@ -16,13 +16,7 @@ export type SendEmailResult = {
 let resendInstance: Resend | null = null
 
 function getResendKey(): string | undefined {
-  const rawKey =
-    process.env.RESEND_API_KEY ||
-    process.env.RESEND_KEY ||
-    process.env.RESEND_APIKEY ||
-    process.env.RESEND_TOKEN ||
-    process.env.NEXT_PUBLIC_RESEND_API_KEY
-
+  const rawKey = process.env.RESEND_API_KEY
   if (!rawKey) return undefined
   return rawKey.trim().replace(/^["']|["']$/g, '')
 }
@@ -36,8 +30,8 @@ function getResend(): Resend | null {
 }
 
 /**
- * Universal Email Sender
- * Uses official Resend SDK, Brevo fallback, or server console fallback in dev mode.
+ * Transactional email sender backed by Resend (with optional Brevo fallback).
+ * Never logs OTP bodies in production and never redirects admin codes to hardcoded addresses.
  */
 export async function sendEmail({
   to,
@@ -47,7 +41,6 @@ export async function sendEmail({
 }: SendEmailOptions): Promise<SendEmailResult> {
   const plainText = text || html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
-  // 1. Official Resend SDK
   const resend = getResend()
   if (resend) {
     try {
@@ -65,47 +58,22 @@ export async function sendEmail({
       }
 
       if (error) {
-        console.warn('[EmailService] Resend SDK error for', to, ':', error)
-        // If Resend failed (e.g. sandbox restriction: can only send to account owner email),
-        // try sending a copy to the testing account email if different
-        if (
-          error.message?.includes('You can only send testing emails to your own email address') &&
-          !to.includes('bajracreative.np@gmail.com')
-        ) {
-          try {
-            const fallbackRes = await resend.emails.send({
-              from,
-              to: ['bajracreative.np@gmail.com'],
-              subject: `[Admin OTP for ${to}] ${subject}`,
-              html: `<p><strong>Admin Login Code for ${to}:</strong></p>` + html,
-              text: `Admin Login Code for ${to}:\n` + plainText,
-            })
-            if (!fallbackRes.error && fallbackRes.data) {
-              return {
-                sent: true,
-                provider: 'resend-sandbox-fallback',
-                error: `Resend sandbox sent code to your Resend account email (bajracreative.np@gmail.com) because ${to} domain is not verified.`,
-              }
-            }
-          } catch (fbErr) {
-            console.warn('[EmailService] Resend fallback attempt failed:', fbErr)
-          }
-        }
-
+        console.warn('[EmailService] Resend delivery error:', error.name || error.message)
         return {
           sent: false,
           provider: 'resend',
-          error: error.message || 'Resend error',
+          error: 'Email delivery failed.',
         }
       }
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : String(err)
-      console.warn('[EmailService] Resend SDK exception:', errMsg)
-      return { sent: false, provider: 'resend', error: errMsg }
+      console.warn(
+        '[EmailService] Resend exception:',
+        err instanceof Error ? err.message : 'unknown',
+      )
+      return { sent: false, provider: 'resend', error: 'Email service unavailable.' }
     }
   }
 
-  // 2. Brevo (Sendinblue) API fallback
   if (process.env.BREVO_API_KEY) {
     try {
       const fromEmail = process.env.EMAIL_FROM || 'connect@lokeshrohilla.com'
@@ -115,6 +83,7 @@ export async function sendEmail({
           'api-key': process.env.BREVO_API_KEY,
           'Content-Type': 'application/json',
         },
+        signal: AbortSignal.timeout(10_000),
         body: JSON.stringify({
           sender: { name: 'Lokesh Rohilla Studio', email: fromEmail },
           to: [{ email: to }],
@@ -128,17 +97,19 @@ export async function sendEmail({
         return { sent: true, provider: 'brevo' }
       }
     } catch (err) {
-      console.warn('[EmailService] Brevo request failed:', err)
+      console.warn(
+        '[EmailService] Brevo request failed:',
+        err instanceof Error ? err.message : 'unknown',
+      )
     }
   }
 
-  // 3. Fallback / Dev Mode: Always log to server terminal so nobody is ever locked out
-  console.log('\n============================================================')
-  console.log('[LOKESH ROHILLA CMS — ADMIN EMAIL DISPATCH]')
-  console.log(`To: ${to}`)
-  console.log(`Subject: ${subject}`)
-  console.log(`Content:\n${plainText}`)
-  console.log('============================================================\n')
+  if (process.env.NODE_ENV === 'development') {
+    console.info('[EmailService:dev] Outbound email skipped (no provider configured):', {
+      toDomain: to.split('@')[1],
+      subject,
+    })
+  }
 
-  return { sent: false, provider: 'console-log' }
+  return { sent: false, provider: 'unconfigured' }
 }

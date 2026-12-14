@@ -1,5 +1,3 @@
-import { UNSPLASH } from "@/lib/content";
-
 export type ReelCategory = "all" | "systems" | "leadership";
 
 export type ReelItem = {
@@ -12,17 +10,19 @@ export type ReelItem = {
   desc: string;
   queueSummary: string;
   imageSrc: string;
+  videoSrc: string;
 };
 
 export type VideoStoryItem = {
   id: string;
   badge: string;
-  duration: string;
   orgLabel: string;
   title: string;
   summary: string;
   imageSrc: string;
   alt: string;
+  facebookUrl: string;
+  shareUrl: string;
   videoIndex?: number;
 };
 
@@ -31,6 +31,12 @@ export type FaqItem = {
   question: string;
   answer: string;
 };
+
+export const WHATSAPP_CONTACT_URL =
+  "https://wa.me/9779714639963?text=Hi%20Lokesh%20Sir%2C%20I%27d%20like%20to%20inquire%20about%20the%203-Day%20Business%20Summit.";
+
+export const HERO_VIDEO_1080P_URL =
+  "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/summit-testimonial-1080p.mp4";
 
 export const SUMMIT_EVENT = {
   eyebrow: "3-Day Business Summit",
@@ -54,94 +60,196 @@ export const REEL_TABS: { id: ReelCategory; label: string }[] = [
 
 export const REEL_ITEMS: ReelItem[] = [
   {
-    id: "reel-founder-heroics",
+    id: "reel-360-transformation",
     index: "01",
     category: "systems",
     categoryLabel: "Systems & Ops",
-    duration: "01:24",
-    title: "Why Founder Heroics Break Scale",
-    desc: "When every escalation routes through one person, growth stalls at the founder's calendar.",
-    queueSummary: "Eliminating single-point bottlenecks in multi-unit operations.",
-    imageSrc: `${UNSPLASH}1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80`,
+    duration: "01:00",
+    title: "360° Business Transformation (20x Growth)",
+    desc: "Mandip Bhusal, Managing Director at Healthy Home, on driving 20x sales growth in 6 months.",
+    queueSummary: "Healthy Home's 20x sales growth through 360-degree business transformation.",
+    imageSrc: "/videos/reel-1-cover.jpg",
+    videoSrc:
+      "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/reel-1-1080p.mp4",
   },
   {
-    id: "reel-aviation-handoffs",
+    id: "reel-marketing-growth",
     index: "02",
     category: "leadership",
     categoryLabel: "Leadership",
-    duration: "01:48",
-    title: "Zero-Ambiguity Handoffs From Aviation",
-    desc: "What 18 years in international aviation and luxury hospitality taught me about operational clarity.",
-    queueSummary: "Applying Qatar Airways & Hyatt precision to growing teams.",
-    imageSrc: `${UNSPLASH}1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80`,
+    duration: "00:53",
+    title: "Marketing That Drives Growth",
+    desc: "Christine Gyawali, Digital Marketing Manager, on aligning team effort to 100% execution.",
+    queueSummary: "Building focused marketing execution with complete team ownership.",
+    imageSrc: "/videos/reel-2-cover.jpg",
+    videoSrc:
+      "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/reel-2-1080p.mp4",
   },
   {
-    id: "reel-diagnosis-action",
+    id: "reel-structured-operations",
     index: "03",
     category: "systems",
     categoryLabel: "Systems & Ops",
-    duration: "02:05",
-    title: "Diagnosis Before Prescription in Action",
-    desc: "Why prescribing new software or hiring before mapping the real bottleneck doubles operational friction.",
-    queueSummary: "Mapping pre-opening SOPs at Hard Rock Hotel India & CityMall.",
-    imageSrc: `${UNSPLASH}1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80`,
+    duration: "01:28",
+    title: "Structured Operations. Zero Chaos.",
+    desc: "Laxmi Rokaya, Operation Manager & Franchise Head, on replacing centralization with clear SOPs.",
+    queueSummary: "Decentralizing franchise workflows into repeatable daily operations.",
+    imageSrc: "/videos/reel-3-cover.jpg",
+    videoSrc:
+      "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/reel-3-1080p.mp4",
   },
   {
-    id: "reel-accountability",
+    id: "reel-owner-to-team",
     index: "04",
     category: "leadership",
     categoryLabel: "Leadership",
-    duration: "01:36",
-    title: "Accountability Without Micromanagement",
-    desc: "Setting clear departmental ownership across hospital floors and multi-unit hospitality teams.",
-    queueSummary: "Lessons from SCI International Hospital administrative turnarounds.",
-    imageSrc: `${UNSPLASH}1573164574572-cb89e39749b4?auto=format&fit=crop&w=1200&q=80`,
+    duration: "00:59",
+    title: "From Owner-Dependent To Team-Led",
+    desc: "Mandip Bhusal on overcoming doubts about consulting and building a self-sustaining team.",
+    queueSummary: "Shifting from owner-dependent firefighting to team-led accountability.",
+    imageSrc: "/videos/reel-4-cover.jpg",
+    videoSrc:
+      "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/reel-4-1080p.mp4",
   },
 ];
 
 export const VIDEO_STORIES: VideoStoryItem[] = [
   {
-    id: "story-hard-rock",
-    badge: "Systems & Ops",
-    duration: "02:18",
-    orgLabel: "Hard Rock Hotel India & CityMall",
-    title: "Pre-Opening SOPs That Hold at Scale",
-    summary: "Building launch service architecture and tenant workflows from day one.",
-    imageSrc: `${UNSPLASH}1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80`,
-    alt: "Hard Rock Hotel India and CityMall pre-opening systems",
-    videoIndex: 0,
+    id: "fb-story-1",
+    badge: "Business Systems",
+    orgLabel: "Business Doctor • Client Story",
+    title: "Breaking the Always-Present Founder Mindset",
+    summary:
+      "\"We usually have a mindset that we need to be always present in the business. Now I understood the foundational requirements to build systems that run without me.\"",
+    imageSrc: "/videos/fb-story-1.jpg",
+    alt: "Client testimonial on moving beyond founder dependence",
+    facebookUrl:
+      "https://www.facebook.com/business.doctor22/videos/-we-usually-have-a-mindset-that-we-need-to-be-always-present-in-the-business-now/1360068762796170/",
+    shareUrl: "https://www.facebook.com/share/v/1JbS21ydwB/",
   },
   {
-    id: "story-sci-hospital",
-    badge: "Enterprise Turnaround",
-    duration: "02:04",
-    orgLabel: "SCI International Hospital • New Delhi",
-    title: "Departmental Ownership Without Friction",
-    summary: "Streamlining patient-journey handoffs and administrative accountability across teams.",
-    imageSrc: `${UNSPLASH}1573164574572-cb89e39749b4?auto=format&fit=crop&w=1200&q=80`,
-    alt: "SCI International Hospital leadership turnaround",
-    videoIndex: 1,
+    id: "fb-story-2",
+    badge: "Execution & Action",
+    orgLabel: "Business Doctor • Client Story",
+    title: "Ending Procrastination on Business Systems",
+    summary:
+      "\"Despite knowing I have to take action, I used to procrastinate creating systems in my business. Now I have a clear roadmap to implement immediately.\"",
+    imageSrc: "/videos/fb-story-2.jpg",
+    alt: "Client testimonial on taking decisive action to build business systems",
+    facebookUrl:
+      "https://www.facebook.com/business.doctor22/videos/-despite-knowing-i-have-to-take-action-i-used-to-procrastinate-creating-the-syst/1153053643156722/",
+    shareUrl: "https://www.facebook.com/share/v/1DpBxiPSXR/",
   },
   {
-    id: "story-delta-logistics",
-    badge: "Business Doctor",
-    duration: "01:55",
-    orgLabel: "Delta Logistics • Multi-Unit Ops",
-    title: "Removing the Founder Bottleneck",
-    summary: "Replacing daily founder escalations with clear decision rights and operating cadence.",
-    imageSrc: `${UNSPLASH}1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80`,
-    alt: "Lokesh Rohilla executive briefing on founder bottlenecks",
-    videoIndex: 2,
+    id: "fb-story-3",
+    badge: "Systems Architecture",
+    orgLabel: "Business Doctor • Client Story",
+    title: "The Correct Pathway to a Systematic Business",
+    summary:
+      "\"Now I have understood the power of having a system in business and I know the exact pathway to building a systematic organization.\"",
+    imageSrc: "/videos/fb-story-3.jpg",
+    alt: "Client testimonial on building a systematic business",
+    facebookUrl:
+      "https://www.facebook.com/business.doctor22/videos/-now-i-have-understood-the-power-of-having-a-system-in-business-and-also-i-know-/1229832382524778/",
+    shareUrl: "https://www.facebook.com/share/v/19x86tVx7v/",
   },
   {
-    id: "story-hyatt-qatar",
-    badge: "Leadership",
-    duration: "01:48",
-    orgLabel: "Hyatt & Qatar Airways Standards",
-    title: "Zero-Ambiguity Service Execution",
-    summary: "Translating international aviation and luxury hospitality discipline into everyday business teams.",
-    imageSrc: `${UNSPLASH}1621293954908-907159247fc8?auto=format&fit=crop&w=1200&q=80`,
-    alt: "Qatar Airways and Hyatt service standards",
+    id: "fb-story-4",
+    badge: "Executive Training",
+    orgLabel: "Rajendra Thanju • Consultant",
+    title: "The Best Business Training I Have Attended",
+    summary:
+      "\"It was the best training that I have attended in my life so far\" — Rajendra Thanju shares why practical frameworks outperform generic seminars.",
+    imageSrc: "/videos/fb-story-4.jpg",
+    alt: "Rajendra Thanju testimonial on Business Doctor training",
+    facebookUrl:
+      "https://www.facebook.com/business.doctor22/videos/-it-was-the-best-training-that-i-have-attended-in-my-life-so-far-rajendra-thanju/1201556158559917/",
+    shareUrl: "https://www.facebook.com/share/v/1M1XSpjDUi/",
+  },
+  {
+    id: "fb-story-5",
+    badge: "5–10 Year Growth",
+    orgLabel: "Santosh Chettri • Reach Hospitality",
+    title: "Guidance & Coaching for 5–10 Year Growth",
+    summary:
+      "\"Entrepreneurs need guidance, booster classes, and coaching to grow consistently over the next 5 to 10 years.\"",
+    imageSrc: "/videos/fb-story-5.jpg",
+    alt: "Santosh Chettri testimonial on long-term entrepreneurial coaching",
+    facebookUrl:
+      "https://www.facebook.com/business.doctor22/videos/-entrepreneurs-need-guidance-booster-classes-and-coaching-to-grow-in-the-next-51/1489041309217268/",
+    shareUrl: "https://www.facebook.com/share/v/1CNsMox52P/",
+  },
+  {
+    id: "fb-story-6",
+    badge: "Implementation Clarity",
+    orgLabel: "Business Doctor • Summit Participant",
+    title: "From Knowing Concepts to Crystal-Clear Action",
+    summary:
+      "\"I always knew the concepts, but didn't know how to implement them. Now I have crystal-clear clarity to take action!\"",
+    imageSrc: "/videos/fb-story-6.jpg",
+    alt: "Participant testimonial on turning concepts into implementation clarity",
+    facebookUrl: "https://www.facebook.com/reel/793294376489227/",
+    shareUrl: "https://www.facebook.com/share/v/1dkwGh6M8e/",
+  },
+  {
+    id: "fb-story-7",
+    badge: "Operational Reset",
+    orgLabel: "Shree • Business Owner",
+    title: "Transforming My Business the Right Way",
+    summary:
+      "\"I realized how many wrong practices I had been following, and now I'm transforming my business the right way.\"",
+    imageSrc: "/videos/fb-story-7.jpg",
+    alt: "Business owner testimonial on fixing operational habits",
+    facebookUrl: "https://www.facebook.com/reel/1131134472303045/",
+    shareUrl: "https://www.facebook.com/share/v/1AHL8CepHj/",
+  },
+  {
+    id: "fb-story-8",
+    badge: "Operations & Management",
+    orgLabel: "Business Doctor • Ongoing Consulting",
+    title: "Hands-On Guidance Across Every Department",
+    summary:
+      "\"He's guiding us in the operational and management departments — still consulting us every step of the way.\"",
+    imageSrc: "/videos/fb-story-8.jpg",
+    alt: "Client testimonial on hands-on operational and management consulting",
+    facebookUrl: "https://www.facebook.com/reel/1504821554223057/",
+    shareUrl: "https://www.facebook.com/share/v/1TSKV7MHZF/",
+  },
+  {
+    id: "fb-story-9",
+    badge: "Founder Journey",
+    orgLabel: "Business Doctor • Client Outcome",
+    title: "Helping Founders Turn Learning Into Action",
+    summary:
+      "\"We didn't know anything about business\" — how structured mentorship turned uncertainty into disciplined execution.",
+    imageSrc: "/videos/fb-story-9.jpg",
+    alt: "Founder testimonial on turning learning into business action",
+    facebookUrl: "https://www.facebook.com/reel/3136326826532692/",
+    shareUrl: "https://www.facebook.com/share/v/1FJ6zD9kV6/",
+  },
+  {
+    id: "fb-story-10",
+    badge: "From Zero to Scale",
+    orgLabel: "Business Doctor • Client Story",
+    title: "From Zero Background to a Structured Company",
+    summary:
+      "\"We came from zero. No background. No experience. Just a dream.\" Building durable systems from the ground up.",
+    imageSrc: "/videos/fb-story-10.jpg",
+    alt: "Entrepreneur testimonial on building a business from zero",
+    facebookUrl: "https://www.facebook.com/reel/1243496810891733/",
+    shareUrl: "https://www.facebook.com/share/v/1ASxEdd4Li/",
+  },
+  {
+    id: "fb-story-11",
+    badge: "CEO Testimonial",
+    orgLabel: "Bhuwal Paudel • CEO, Kalpa Internet Venture",
+    title: "Real Stories. Real Transformations.",
+    summary:
+      "Bhuwal Paudel, CEO of Kalpa Internet Venture, shares how Business Doctor transformed leadership clarity and execution.",
+    imageSrc: "/videos/fb-story-11.jpg",
+    alt: "Bhuwal Paudel CEO of Kalpa Internet Venture testimonial",
+    facebookUrl: "https://www.facebook.com/reel/1930403191029481/",
+    shareUrl: "https://www.facebook.com/share/v/1KbFdFPpgX/",
   },
 ];
 
@@ -161,43 +269,62 @@ export const FOUNDER_SECTION = {
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    id: "faq-audience",
-    question: "Who is the 3-Day Business Summit designed for?",
+    id: "faq-1",
+    question: "1. Who is this programme designed for?",
     answer:
-      "It is built for founders, managing directors, and senior operational leaders who want their business to scale through clear systems rather than daily founder heroics.",
+      "This programme is designed for existing business owners and entrepreneurs who want to improve sales, strengthen their teams, streamline operations, and scale their businesses.",
   },
   {
-    id: "faq-venue",
-    question: "Where and when is the event happening?",
+    id: "faq-2",
+    question: "2. What will I learn during the three days?",
     answer:
-      "The summit takes place in person on Magh 15, 16 & 17 at Kathmandu Marriott Hotel, running full-day sessions starting at 9:00 AM NST each morning.",
+      "You will learn practical strategies for sales and marketing, team management, business systems, financial management, and sustainable business growth.",
   },
   {
-    id: "faq-difference",
-    question: "What makes this different from a typical business seminar?",
+    id: "faq-3",
+    question: "3. Is this a motivational seminar or a practical business programme?",
     answer:
-      "There is no generic motivation. Every session focuses on real operational diagnosis, zero-ambiguity SOP design from Hyatt and Qatar Airways, and turnaround playbooks you can implement immediately.",
+      "This is a practical business transformation programme focused on actionable strategies and frameworks that you can implement in your own business.",
   },
   {
-    id: "faq-team",
-    question: "Can I attend with my leadership team or department heads?",
+    id: "faq-4",
+    question: "4. Is this programme suitable for my industry and business size?",
     answer:
-      "Yes. Founders often bring their operations leads or department heads so the entire leadership team leaves aligned on decision rights, handoffs, and accountability.",
+      "Yes. The programme focuses on fundamental business growth and management principles applicable across different industries and business sizes.",
   },
   {
-    id: "faq-register",
-    question: "How do I register or inquire about group seats?",
+    id: "faq-5",
+    question: "5. What is the programme fee?",
     answer:
-      "Click Book Now or email connect@lokeshrohilla.com directly. Our team will confirm seat availability and share the full 3-day schedule and booking details.",
+      "The regular investment is NPR 59,999 + VAT. An exclusive early-bird offer of NPR 49,999 + VAT is available for the first 50 applicants.",
+  },
+  {
+    id: "faq-6",
+    question: "6. Do I need to pay the full amount upfront?",
+    answer:
+      "No. You can reserve your seat with NPR 5,000 and pay the remaining balance while joining the programme. The booking amount is refundable as per our refund policy.",
+  },
+  {
+    id: "faq-7",
+    question: "7. Can I experience the programme before registering?",
+    answer:
+      "Yes! You can attend a complimentary 45-minute physical demo session with Lokesh Rohilla every Saturday at the Business Doctor office before making your decision.",
+  },
+  {
+    id: "faq-8",
+    question: "8. Will this programme guarantee business growth?",
+    answer:
+      "The programme equips you with practical strategies, tools, and frameworks to improve your business. Your results depend on your business circumstances and how effectively you implement the learning.",
   },
 ];
 
 export const CHAT_QUICK_ANSWERS: Record<string, string> = {
-  "Summit Schedule":
-    "Sessions run 9:00 AM – 5:30 PM NST on Magh 15, 16 & 17 covering Diagnosis, Systems Architecture, and Leadership Alignment.",
-  "Venue & Dates": "Kathmandu Marriott Hotel, Naxal, Kathmandu on Magh 15, 16 & 17.",
-  "Group Seats":
-    "Teams of 3+ leaders can reserve adjacent seating. Email connect@lokeshrohilla.com or click Book Now.",
+  "Programme Fee":
+    "Regular investment is NPR 59,999 + VAT. Early-bird offer is NPR 49,999 + VAT for the first 50 applicants — reserve with NPR 5,000.",
+  "Saturday Demo":
+    "Attend a complimentary 45-minute physical demo session with Lokesh Rohilla every Saturday at the Business Doctor office.",
+  "WhatsApp Support":
+    "Message us directly on WhatsApp at +977 971-4639963 or click Book Now to lock your seat.",
 };
 
 export function resolveYouTubeEmbed(rawUrl?: string): {
@@ -209,6 +336,12 @@ export function resolveYouTubeEmbed(rawUrl?: string): {
 
   try {
     const parsed = new URL(trimmed);
+    if (parsed.hostname.includes("facebook.com")) {
+      return {
+        embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}&show_text=false&autoplay=true`,
+        isDirectVideo: false,
+      };
+    }
     if (parsed.hostname.includes("youtube.com")) {
       const shorts = parsed.pathname.match(/^\/shorts\/([^/?]+)/);
       const v = shorts?.[1] || parsed.searchParams.get("v");
