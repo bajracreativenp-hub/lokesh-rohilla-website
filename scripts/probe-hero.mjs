@@ -1,14 +1,16 @@
 /**
- * PROBES THE CLONED LANDING PAGE (matching business.kishorechainani.com)
+ * PROBES THE REMODELED SUMMIT LANDING PAGE
  * ===========================================================================
- * Verifies every cloned section and interactive flow across desktop and mobile:
- * - Pill badge, extrabold Open Sans H1, authority sub-card with inline logos
- * - 16:9 Hero VSL container + interactive preview toggle
- * - Logo marquee (.marquee) with seamless duplicate loop
- * - 6-card proof grid (2 columns on desktop, 1 column on mobile)
- * - Mid-page CTA band & Closing CTA band
- * - Meet Lokesh Rohilla (4:5 portrait + bio + left-bordered quote)
- * - Interactive Consultation Modal opening/closing on "Apply For A Private Consultation"
+ * Verifies every section and interactive flow across desktop and mobile:
+ * - Asymmetric Split Hero (Plus Jakarta Sans 56/32px, countdown, briefing player)
+ * - Organizations Strip ("Experience Across")
+ * - Interactive Diagnostic Reels tabs & active queue selection
+ * - 4-card Client & Cohort Video Stories carousel
+ * - 3-Minute Business Health Check split band
+ * - Meet The Founder (#about) section
+ * - Summit Q&A 5-item accordion
+ * - Closing Summit Invitation band
+ * - Registration modal (open / Escape close) & Summit Assistant chatbot
  * - Zero horizontal overflow across 1920, 1440, 1280, and 390 viewports
  */
 import { mkdir } from "node:fs/promises";
@@ -29,13 +31,6 @@ const VIEWPORTS = [
 const failures = [];
 const report = {};
 
-/*
-  Screenshot directory, created here like every other probe creates its own.
-
-  `browser.mjs` only creates the shared root. Writing straight into a
-  per-probe subdirectory that does not exist yet fails with ENOENT on a fresh
-  machine, which is what this probe used to do.
-*/
 const OUT = probeOut("lr-hero");
 await mkdir(OUT, { recursive: true });
 
@@ -57,13 +52,13 @@ for (const vp of VIEWPORTS) {
     const hero = sections[0];
     const h1 = hero?.querySelector("h1") ?? null;
     const slot = hero?.querySelector('[data-asset-slot="Hero artwork"]') ?? null;
-    const marquee = document.querySelector(".marquee");
-    const proofCards = document.querySelectorAll('#proof-grid-headline ~ div article');
-    const consultBtns = [...document.querySelectorAll("main button")].filter((b) =>
-      (b.textContent ?? "").includes("Work With Lokesh"),
-    );
-    const meetSection = document.querySelector("#meet-lokesh-headline")?.closest("section");
-
+    const countdown = document.querySelector("#summit-countdown");
+    const reelTabs = document.querySelectorAll('[role="tab"]');
+    const reelItems = document.querySelectorAll('[data-reel-item]');
+    const storyCards = document.querySelectorAll('[data-story-card]');
+    const registerBtns = document.querySelectorAll('[data-open-register]');
+    const founderSection = document.querySelector("#about");
+    const faqBtns = document.querySelectorAll('#faq button[aria-expanded]');
     const h1Style = h1 ? getComputedStyle(h1) : null;
 
     return {
@@ -71,52 +66,78 @@ for (const vp of VIEWPORTS) {
       h1Present: Boolean(h1),
       h1FontSize: h1Style ? Math.round(parseFloat(h1Style.fontSize)) : null,
       h1FontWeight: h1Style ? parseInt(h1Style.fontWeight, 10) : null,
-      h1IsOpenSans: h1Style ? /open[\s_]*sans/i.test(h1Style.fontFamily) : false,
-      mediaCardPresent: Boolean(slot),
-      marqueePresent: Boolean(marquee),
-      proofCardCount: proofCards.length,
-      consultButtonCount: consultBtns.length,
-      meetSectionPresent: Boolean(meetSection),
+      h1IsJakarta: h1Style ? /plus[\s_]*jakarta/i.test(h1Style.fontFamily) : false,
+      heroSlotPresent: Boolean(slot),
+      countdownPresent: Boolean(countdown),
+      reelTabCount: reelTabs.length,
+      reelItemCount: reelItems.length,
+      storyCardCount: storyCards.length,
+      registerButtonCount: registerBtns.length,
+      founderSectionPresent: Boolean(founderSection),
+      faqCount: faqBtns.length,
       overflowX:
         document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     };
   });
 
   await page.screenshot({ path: `${OUT}/art-${vp.w}.png` });
+
   if (vp.w === 1280 || vp.w === 390) {
     // Scroll through the document so all images decode before fullPage capture
     await page.evaluate(async () => {
       for (let y = 0; y <= document.body.scrollHeight; y += 600) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 60));
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 80));
       }
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      await Promise.all(
+        [...document.images].map((img) =>
+          img.complete ? img.decode().catch(() => {}) : new Promise((r) => {
+            img.addEventListener("load", r, { once: true });
+            img.addEventListener("error", r, { once: true });
+            setTimeout(r, 2000);
+          }),
+        ),
+      );
     });
     await new Promise((r) => setTimeout(r, 200));
     await page.screenshot({
       path: `${OUT}/full-${vp.w}.png`,
       fullPage: true,
     });
-  }
 
-  // Test opening Consultation Modal on desktop 1280 and mobile 390
-  if (vp.w === 1280 || vp.w === 390) {
-    await page.evaluate(() => {
-      const btn = [...document.querySelectorAll("main button")].find((b) =>
-        (b.textContent ?? "").includes("Work With Lokesh"),
+    // Test interactive controls on 1280 & 390: tab filtering, accordion, chatbot, modal
+    if (vp.w === 1280) {
+      await page.click("#tab-systems");
+      await new Promise((r) => setTimeout(r, 100));
+      report[label].systemsTabFilteredCount = await page.evaluate(
+        () => document.querySelectorAll("[data-reel-item]").length,
       );
-      btn?.click();
+      await page.click("#tab-all");
+
+      await page.click("#chatbot-toggle-btn");
+      await new Promise((r) => setTimeout(r, 100));
+      report[label].chatbotOpens = await page.evaluate(
+        () => Boolean(document.querySelector("#chatbot-panel")),
+      );
+      await page.click("#chatbot-toggle-btn");
+    }
+
+    await page.evaluate(() => {
+      document.querySelector("[data-open-register]")?.click();
     });
-    await new Promise((r) => setTimeout(r, 250));
-    const modalOpen = await page.evaluate(() => Boolean(document.querySelector('[role="dialog"]')));
-    report[label].modalOpens = modalOpen;
+    await new Promise((r) => setTimeout(r, 200));
+    report[label].modalOpens = await page.evaluate(() =>
+      Boolean(document.querySelector('#register-modal[role="dialog"]')),
+    );
     if (vp.w === 1280) {
       await page.screenshot({ path: `${OUT}/modal-1280.png` });
     }
     await page.keyboard.press("Escape");
     await new Promise((r) => setTimeout(r, 150));
-    const modalClosed = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
-    report[label].modalClosesOnEscape = modalClosed;
+    report[label].modalClosesOnEscape = await page.evaluate(
+      () => !document.querySelector('#register-modal[role="dialog"]'),
+    );
   }
 
   await page.close();
@@ -125,17 +146,24 @@ for (const vp of VIEWPORTS) {
 await browser.close();
 
 for (const [label, r] of Object.entries(report)) {
-  if (r.sectionCount !== 6) failures.push(`${label}: expected 6 landing sections, found ${r.sectionCount}`);
+  if (r.sectionCount !== 8) failures.push(`${label}: expected 8 landing sections, found ${r.sectionCount}`);
   if (!r.h1Present) failures.push(`${label}: missing h1`);
-  if (!r.h1IsOpenSans) failures.push(`${label}: h1 should use Open Sans`);
-  if ((r.h1FontWeight ?? 0) < 800) failures.push(`${label}: h1 should be extrabold (800), got ${r.h1FontWeight}`);
-  if (!r.mediaCardPresent) failures.push(`${label}: missing Hero VSL slot`);
-  if (!r.marqueePresent) failures.push(`${label}: missing logo marquee`);
-  if (r.proofCardCount !== 6) failures.push(`${label}: expected 6 proof cards, found ${r.proofCardCount}`);
-  if (r.consultButtonCount !== 3) failures.push(`${label}: expected 3 consultation CTA buttons, found ${r.consultButtonCount}`);
-  if (!r.meetSectionPresent) failures.push(`${label}: missing Meet Lokesh Rohilla section`);
+  if (!r.h1IsJakarta) failures.push(`${label}: h1 should use Plus Jakarta Sans`);
+  if ((r.h1FontWeight ?? 0) < 700) failures.push(`${label}: h1 should be bold (700), got ${r.h1FontWeight}`);
+  if (!r.heroSlotPresent) failures.push(`${label}: missing Hero artwork slot`);
+  if (!r.countdownPresent) failures.push(`${label}: missing live countdown`);
+  if (r.reelTabCount !== 3) failures.push(`${label}: expected 3 reel tabs, found ${r.reelTabCount}`);
+  if (r.reelItemCount !== 4) failures.push(`${label}: expected 4 reel queue items, found ${r.reelItemCount}`);
+  if (r.storyCardCount !== 4) failures.push(`${label}: expected 4 video story cards, found ${r.storyCardCount}`);
+  if (r.registerButtonCount < 2) failures.push(`${label}: expected >=2 register CTA buttons, found ${r.registerButtonCount}`);
+  if (!r.founderSectionPresent) failures.push(`${label}: missing #about founder section`);
+  if (r.faqCount !== 5) failures.push(`${label}: expected 5 FAQ items, found ${r.faqCount}`);
   if (r.overflowX) failures.push(`${label}: horizontal overflow detected`);
-  if ("modalOpens" in r && !r.modalOpens) failures.push(`${label}: modal did not open`);
+  if ("systemsTabFilteredCount" in r && r.systemsTabFilteredCount !== 2) {
+    failures.push(`${label}: expected 2 reels when filtering Systems & Ops, found ${r.systemsTabFilteredCount}`);
+  }
+  if ("chatbotOpens" in r && !r.chatbotOpens) failures.push(`${label}: chatbot panel did not open`);
+  if ("modalOpens" in r && !r.modalOpens) failures.push(`${label}: registration modal did not open`);
   if ("modalClosesOnEscape" in r && !r.modalClosesOnEscape) failures.push(`${label}: modal did not close on Escape`);
 }
 
@@ -147,5 +175,5 @@ if (failures.length) {
 }
 
 console.log(
-  "\nHERO OK: all 6 cloned sections, 6 proof cards, marquee, and consultation modal verified cleanly across desktop and mobile.",
+  "\nHERO OK: all 8 Summit sections, interactive reels, video stories, FAQ, registration modal, and chatbot verified across desktop and mobile.",
 );

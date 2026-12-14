@@ -1,0 +1,294 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, CheckCircle, Info, MapPin, X } from "@phosphor-icons/react/dist/ssr";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function SummitRegisterModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [seatPass, setSeatPass] = useState("Executive");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
+
+  const firstInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const t = setTimeout(() => firstInputRef.current?.focus(), 40);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      clearTimeout(t);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (!name.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!phone.trim() || phone.trim().length < 7) {
+      setError("Please enter a valid phone or WhatsApp number.");
+      return;
+    }
+    if (!EMAIL_RE.test(email.trim())) {
+      setError("Please enter a valid work email address.");
+      return;
+    }
+
+    setError(null);
+    setSubmitting(true);
+
+    const submittedName = name.trim();
+    const submittedEmail = email.trim();
+    const submittedPass = seatPass;
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "workshop_booking",
+          track: "enterprise_turnaround",
+          name: submittedName,
+          email: submittedEmail,
+          phone: phone.trim(),
+          company: company.trim() || undefined,
+          message: `3-Day Business Summit Registration (Magh 15, 16 & 17 • Kathmandu Marriott Hotel)\n[Seat Option]: ${submittedPass}\n[Company & Role]: ${company.trim() || "Not provided"}\n[Note]: 10k deposit + 45-minute demo session`,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Failed");
+
+      setSubmittedMsg(
+        `Thank you, ${submittedName}! Your ${submittedPass} request has been logged. We will send your Kathmandu Marriott Hotel confirmation to ${submittedEmail}.`,
+      );
+      setName("");
+      setPhone("");
+      setEmail("");
+      setCompany("");
+      setSeatPass("Executive");
+    } catch {
+      setError("Could not submit right now. Please email connect@lokeshrohilla.com.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function handleClose() {
+    setSubmittedMsg(null);
+    setError(null);
+    onClose();
+  }
+
+  return (
+    <div
+      id="register-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="register-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/60 p-4 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded border border-[#D0D7E2] bg-white shadow-xl">
+        {/* Modal Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-[#D0D7E2] bg-[#F5F7FA] px-6 py-4">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
+              3-Day Business Summit &bull; Magh 15, 16 &amp; 17
+            </span>
+            <h2
+              id="register-modal-title"
+              className="font-headline text-2xl font-semibold tracking-[-0.25px] text-[#1A1C1C]"
+            >
+              Reserve Your Summit Seat
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close registration modal"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors hover:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+          >
+            <X weight="bold" className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {submittedMsg ? (
+          <div className="flex flex-col items-center gap-4 p-8 text-center">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#DAE2FF] text-[#0052CC]">
+              <CheckCircle weight="fill" className="size-6" aria-hidden="true" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <h3 className="font-headline text-2xl font-semibold text-[#1A1C1C]">
+                Registration Request Received
+              </h3>
+              <p className="text-[15px] leading-relaxed text-[#434654]">{submittedMsg}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#0052CC] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+            >
+              Done
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-6">
+            <div className="flex items-center gap-2 rounded border border-[#D0D7E2] bg-[#F5F7FA] px-4 py-2 text-[#434654]">
+              <MapPin weight="regular" className="size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
+              <span className="text-[13px] leading-5">
+                Kathmandu Marriott Hotel &bull; 9:00 AM &ndash; 5:30 PM NST
+              </span>
+            </div>
+
+            {error ? (
+              <p
+                role="alert"
+                className="rounded border border-[#BA1A1A]/30 bg-[#FFDAD6] px-3 py-2 text-[13px] font-medium text-[#93000A]"
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="reg-name" className="text-xs font-semibold tracking-wide text-[#1A1C1C]">
+                  Full Name
+                </label>
+                <input
+                  ref={firstInputRef}
+                  id="reg-name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Aarav Shrestha"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full rounded border border-[#D0D7E2] bg-white px-4 py-2.5 text-[15px] text-[#1A1C1C] placeholder:text-[#5D6679] focus:border-[#0052CC] focus:ring-1 focus:ring-[#0052CC] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="reg-phone" className="text-xs font-semibold tracking-wide text-[#1A1C1C]">
+                  Phone / WhatsApp
+                </label>
+                <input
+                  id="reg-phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder="+977 980-0000000"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full rounded border border-[#D0D7E2] bg-white px-4 py-2.5 text-[15px] text-[#1A1C1C] placeholder:text-[#5D6679] focus:border-[#0052CC] focus:ring-1 focus:ring-[#0052CC] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="reg-email" className="text-xs font-semibold tracking-wide text-[#1A1C1C]">
+                Work Email
+              </label>
+              <input
+                id="reg-email"
+                name="email"
+                type="email"
+                required
+                placeholder="aarav@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded border border-[#D0D7E2] bg-white px-4 py-2.5 text-[15px] text-[#1A1C1C] placeholder:text-[#5D6679] focus:border-[#0052CC] focus:ring-1 focus:ring-[#0052CC] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="reg-company" className="text-xs font-semibold tracking-wide text-[#1A1C1C]">
+                  Company &amp; Role
+                </label>
+                <input
+                  id="reg-company"
+                  name="company"
+                  type="text"
+                  placeholder="Founder / Managing Director"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  className="w-full rounded border border-[#D0D7E2] bg-white px-4 py-2.5 text-[15px] text-[#1A1C1C] placeholder:text-[#5D6679] focus:border-[#0052CC] focus:ring-1 focus:ring-[#0052CC] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label htmlFor="reg-pass" className="text-xs font-semibold tracking-wide text-[#1A1C1C]">
+                  Seat Option
+                </label>
+                <select
+                  id="reg-pass"
+                  name="pass"
+                  value={seatPass}
+                  onChange={(e) => setSeatPass(e.target.value)}
+                  className="w-full rounded border border-[#D0D7E2] bg-white px-4 py-2.5 text-[15px] text-[#1A1C1C] focus:border-[#0052CC] focus:ring-1 focus:ring-[#0052CC] focus:outline-none"
+                >
+                  <option value="Executive">Executive</option>
+                  <option value="VIP Pass">VIP Pass</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Deposit & Demo Session Notice */}
+            <div className="flex items-start gap-2 rounded border border-[#0052CC]/30 bg-[#EEF4FF] px-4 py-2.5 text-[#1A1C1C]">
+              <Info weight="regular" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
+              <p className="text-[13px] leading-5">
+                <strong className="font-semibold">10k deposit required</strong> to lock your seat
+                &mdash; includes a <strong className="font-semibold">free 45-minute demo session</strong> once your deposit is placed.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[#D0D7E2] pt-4">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white px-5 py-3 text-[13px] font-medium text-[#1A1C1C] transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span>{submitting ? "Submitting..." : "Confirm Registration"}</span>
+                <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

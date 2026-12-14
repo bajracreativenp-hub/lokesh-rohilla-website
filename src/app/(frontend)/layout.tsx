@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Inter,
   JetBrains_Mono,
   Newsreader,
   Open_Sans,
@@ -17,7 +18,15 @@ import "../globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
   variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const interSans = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -481,6 +490,7 @@ export default async function RootLayout({
 
   const fontClasses = [
     plusJakarta.variable,
+    interSans.variable,
     newsreader.variable,
     figure.variable,
     openSans.variable,

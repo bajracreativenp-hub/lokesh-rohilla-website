@@ -1,4 +1,4 @@
-import { ClonedLandingPage } from "@/components/sites/business-clone/landing-page";
+import { SummitLandingPage } from "@/components/sites/summit-landing/landing-page";
 import { getSiteSettings, resolveMediaUrl } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
@@ -6,8 +6,9 @@ export const revalidate = 0;
 
 /**
  * HOMEPAGE
- * Cloned direct-response conversion layout modeled on business.kishorechainani.com
- * using Lokesh Rohilla's real experience, client marks, Google reviews, and Payload CMS leads.
+ * Remodeled 3-Day Business Summit editorial landing page for Lokesh Rohilla
+ * with live countdown, interactive diagnostic reels, video stories carousel,
+ * Summit Q&A accordion, registration modal wired to Payload leads, and assistant.
  */
 export default async function HomePage() {
   const settings = await getSiteSettings();
@@ -15,7 +16,7 @@ export default async function HomePage() {
   const heroArtworkSrc = resolveMediaUrl(
     settings.heroPortrait,
     settings.heroArtworkUrl,
-    "/hero-artwork.jpg",
+    "/lokesh-hunger.png",
   );
 
   const meetPortraitSrc = resolveMediaUrl(
@@ -43,7 +44,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <ClonedLandingPage
+    <SummitLandingPage
       heroArtworkSrc={heroArtworkSrc}
       heroVideoUrl={settings.hungerVideoUrl || undefined}
       meetPortraitSrc={meetPortraitSrc}

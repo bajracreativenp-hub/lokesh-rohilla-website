@@ -900,16 +900,6 @@ p {
     animation-play-state: paused;
   }
 
-  .landing-clone .marquee {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 10%,
-      black 90%,
-      transparent
-    );
-  }
-
   /*
     THE PAUSE BUTTON'S RULES ARE GONE WITH THE BUTTON.
 
@@ -927,25 +917,34 @@ p {
   */
 }
 
-/* Unlayered scoped rules for the cloned landing page so Open Sans 800 overrides
-   both global unlayered heading rules and dynamic CMS <style> font injection. */
-.landing-clone {
-  --kc-bg: #ffffff;
-  --kc-fg: #000000;
-  --kc-ink-soft: #273042;
-  --kc-muted: #556178;
-  --kc-primary: #0056d2;
-  --kc-primary-hover: #0047b3;
-  --kc-border: #dce3ee;
-  font-family: var(--font-open-sans), "Open Sans", var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  background-color: var(--kc-bg);
-  color: var(--kc-fg);
+/* Unlayered scoped design tokens for the remodeled Summit landing page so
+   Plus Jakarta Sans & Inter override global serif rules and CMS <style> injection. */
+.summit-landing {
+  --sl-primary: #0052cc;
+  --sl-primary-hover: #003d9b;
+  --sl-secondary-container: #dae2ff;
+  --sl-surface: #ffffff;
+  --sl-surface-low: #f5f7fa;
+  --sl-surface-mid: #eef2f6;
+  --sl-ink: #1a1c1c;
+  --sl-ink-variant: #434654;
+  --sl-ink-subtle: #5d6679;
+  --sl-border: #d0d7e2;
+  --sl-dark: #0b0f17;
+  --sl-dark-ink: #f0f1f1;
+  --sl-dark-accent: #b2c5ff;
+  font-family: var(--font-inter), "Inter", var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--sl-surface);
+  color: var(--sl-ink);
 }
 
-.landing-clone :is(h1, h2, h3, h4) {
-  font-family: var(--font-open-sans), "Open Sans", var(--font-sans), ui-sans-serif, system-ui, sans-serif !important;
-  font-weight: 800;
-  letter-spacing: -0.015em;
+.summit-landing :is(h1, h2, h3, h4, .font-display, .font-headline) {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 700;
+}
+
+.summit-landing :is(h3, h4) {
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -979,8 +978,7 @@ p {
     static row there is nothing entering or leaving, so the mask just dims the
     first and last logo for no reason.
   */
-  .marquee,
-  .landing-clone .marquee {
+  .marquee {
     mask-image: none;
   }
 
