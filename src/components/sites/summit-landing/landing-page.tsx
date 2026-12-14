@@ -14,7 +14,6 @@ import {
   Pause,
   Play,
   PlayCircle,
-  X,
 } from "@phosphor-icons/react/dist/ssr";
 
 import { BusinessHealthChecker } from "@/components/pages/health-checker";
@@ -990,26 +989,19 @@ export function SummitLandingPage({
           role="dialog"
           aria-modal="true"
           aria-label="3-Minute Business Health Check"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/65 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/65 p-3 backdrop-blur-[2px] sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setQuizOpen(false);
           }}
         >
-          <div className="relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-lg border border-[#D0D7E2] bg-white p-4 shadow-2xl sm:p-6">
-            <div className="mb-4 flex items-center justify-between border-b border-[#D0D7E2] pb-3">
-              <p className="font-headline text-lg font-semibold text-[#1A1C1C]">
-                3-Minute Business Health Check
-              </p>
-              <button
-                type="button"
-                onClick={() => setQuizOpen(false)}
-                aria-label="Close Business Health Check"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] hover:bg-[#F5F7FA]"
-              >
-                <X weight="bold" className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            <BusinessHealthChecker />
+          <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-xl">
+            <BusinessHealthChecker
+              onClose={() => setQuizOpen(false)}
+              onBookNow={() => {
+                setQuizOpen(false);
+                setModalOpen(true);
+              }}
+            />
           </div>
         </div>
       ) : null}

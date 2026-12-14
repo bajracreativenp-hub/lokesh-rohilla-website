@@ -1,22 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
-import { ArrowLeft, ArrowRight, Check, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Sparkle,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion } from "motion/react";
 
 import { Progress } from "@/components/ui/progress";
 
 /**
- * GROWTH PATH TOOL (formerly Business Health Checker)
+ * BUSINESS HEALTH CHECKER (Business Doctor Diagnostic)
  *
- * Split-screen interactive diagnostic assessment covering two distinct tracks:
- * 1. For Your Business (Powered by Business Doctor)
- * 2. For Yourself (Powered by The Bookwishes Club)
- *
- * Each answer scores 1 to 4, total is shown, and the lowest scoring area is
- * identified as the primary focus area.
+ * Ten-question operational self-assessment covering Strategy, Operations,
+ * Systems, Sales, Marketing, Structure, Communication, Performance, and
+ * Culture. Each answer scores 1 to 4; the lowest scoring area is surfaced as
+ * the primary diagnostic focus.
  */
 
 type Option = { label: string; sublabel: string; score: number };
@@ -29,31 +33,20 @@ type Question = {
   options: Option[];
 };
 
-export type DiagnosticTrack = "business" | "self";
-
 const BUSINESS_STAGES = [
-  "1. STRATEGY",
-  "2. SYSTEMS",
-  "3. REVENUE",
-  "4. CULTURE",
+  "1. Strategy",
+  "2. Systems",
+  "3. Revenue",
+  "4. Culture",
 ] as const;
 
-const SELF_STAGES = [
-  "1. SPEAKING",
-  "2. MINDSET",
-  "3. VISION",
-  "4. INFLUENCE",
-] as const;
-
-/**
- * Ten questions for business owners and leaders, powered by Business Doctor.
- */
 const BUSINESS_QUESTIONS: Question[] = [
   {
     id: "clarity",
     area: "Strategy",
     stageIndex: 0,
-    prompt: "If asked what this business is for, would three different people give three different answers?",
+    prompt:
+      "If asked what this business is for, would three different people give three different answers?",
     why: "Strategy. A business that cannot be described consistently cannot be steered consistently.",
     options: [
       {
@@ -111,7 +104,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "operations",
     area: "Operations",
     stageIndex: 1,
-    prompt: "Could a competent new hire do the core work well after a written process and some support?",
+    prompt:
+      "Could a competent new hire do the core work well after a written process and some support?",
     why: "Operations. Work that only one person can do is a single point of failure wearing a job title.",
     options: [
       {
@@ -140,7 +134,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "systems",
     area: "Systems",
     stageIndex: 1,
-    prompt: "How much of the business relies on someone remembering to do something?",
+    prompt:
+      "How much of the business relies on someone remembering to do something?",
     why: "Systems. Memory is not a system, however dependable the person holding it.",
     options: [
       {
@@ -169,7 +164,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "sales",
     area: "Sales",
     stageIndex: 2,
-    prompt: "Do you know where deals are lost between initial interest and signature?",
+    prompt:
+      "Do you know where deals are lost between initial interest and signature?",
     why: "Sales. Pipeline problems are invisible until they are counted.",
     options: [
       {
@@ -198,7 +194,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "promise",
     area: "Marketing",
     stageIndex: 2,
-    prompt: "If a customer described what they bought, would that match what you promised?",
+    prompt:
+      "If a customer described what they bought, would that match what you promised?",
     why: "Marketing. The gap between promise and delivery is where reputation is spent.",
     options: [
       {
@@ -227,7 +224,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "structure",
     area: "Organizational Structure",
     stageIndex: 3,
-    prompt: "Does each person know what they are accountable for, rather than just tasks?",
+    prompt:
+      "Does each person know what they are accountable for, rather than just tasks?",
     why: "Structure. Accountability is the difference between being given tasks and owning outcomes.",
     options: [
       {
@@ -256,7 +254,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "communication",
     area: "Communication",
     stageIndex: 3,
-    prompt: "How many meetings could be removed this month without losing anything?",
+    prompt:
+      "How many meetings could be removed this month without losing anything?",
     why: "Communication. Most organizations have a communication load problem, not a willingness problem.",
     options: [
       {
@@ -285,7 +284,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "performance",
     area: "Performance",
     stageIndex: 3,
-    prompt: "Could you state what good performance looks like in any role, in checkable terms?",
+    prompt:
+      "Could you state what good performance looks like in any role, in checkable terms?",
     why: "Performance. Expectations held privately by the person who set them are not expectations.",
     options: [
       {
@@ -314,7 +314,8 @@ const BUSINESS_QUESTIONS: Question[] = [
     id: "culture",
     area: "Organizational Culture",
     stageIndex: 3,
-    prompt: "If you wrote down what this organization actually rewards, would it match its stated values?",
+    prompt:
+      "If you wrote down what this organization actually rewards, would it match its stated values?",
     why: "Culture. The gap between the two documents is the culture. Everything else is branding.",
     options: [
       {
@@ -335,302 +336,6 @@ const BUSINESS_QUESTIONS: Question[] = [
       {
         label: "Stated vs. Actual Opposites",
         sublabel: "What we say we value and what we reward are opposites",
-        score: 1,
-      },
-    ],
-  },
-];
-
-/**
- * Ten questions for personal growth, public speaking, and mindset, powered by The Bookwishes Club.
- */
-const SELF_QUESTIONS: Question[] = [
-  {
-    id: "spontaneous_speaking",
-    area: "Public Speaking",
-    stageIndex: 0,
-    prompt: "When asked to speak in front of a group with little or no notice, how do you respond?",
-    why: "Public Speaking. Spontaneous confidence comes from structured thinking frameworks, not memorized speeches.",
-    options: [
-      {
-        label: "Calm & Articulate",
-        sublabel: "I structure my thoughts on the spot and deliver with ease",
-        score: 4,
-      },
-      {
-        label: "Briefly Nervous, Then Steady",
-        sublabel: "A little tension initially, but I find my rhythm quickly",
-        score: 3,
-      },
-      {
-        label: "Anxious & Rushed",
-        sublabel: "I tend to over-explain, ramble, or hurry just to finish",
-        score: 2,
-      },
-      {
-        label: "Frozen or Avoidant",
-        sublabel: "I feel overwhelmed and actively avoid speaking up in groups",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "articulation_clarity",
-    area: "Articulation",
-    stageIndex: 0,
-    prompt: "Do listeners quickly grasp your core message without needing repeated explanations?",
-    why: "Articulation. Clarity of expression directly reflects clarity of thought.",
-    options: [
-      {
-        label: "Sharp & Concise",
-        sublabel: "Yes, I communicate directly with structured precision",
-        score: 4,
-      },
-      {
-        label: "Clear with Occasional Tangents",
-        sublabel: "Mostly, though I sometimes wander before landing the point",
-        score: 3,
-      },
-      {
-        label: "Takes Multiple Tries",
-        sublabel: "Often takes several explanations to convey what I mean",
-        score: 2,
-      },
-      {
-        label: "Frequently Misunderstood",
-        sublabel: "People often miss my point or lose track of what I'm saying",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "stage_presence",
-    area: "Executive Presence",
-    stageIndex: 0,
-    prompt: "In meetings or high-stakes rooms, how effectively do you command attention?",
-    why: "Presence. Authority is communicated through vocal pacing, physical posture, and intentional pauses.",
-    options: [
-      {
-        label: "Commanding & Natural",
-        sublabel: "Others listen attentively and lean in when I speak",
-        score: 4,
-      },
-      {
-        label: "Strong in Familiar Territory",
-        sublabel: "Effective when speaking on topics I know intimately",
-        score: 3,
-      },
-      {
-        label: "Easily Talked Over",
-        sublabel: "Often interrupted or sidelined by louder voices in the room",
-        score: 2,
-      },
-      {
-        label: "Quiet & Held Back",
-        sublabel: "I stay silent to avoid scrutiny or unwanted attention",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "mindset_resilience",
-    area: "Mindset & Resilience",
-    stageIndex: 1,
-    prompt: "When faced with sharp criticism or unexpected pushback, what is your internal response?",
-    why: "Mindset. Emotional regulation dictates whether feedback fuels growth or triggers defensiveness.",
-    options: [
-      {
-        label: "Composed & Objective",
-        sublabel: "I separate my personal worth from the critique immediately",
-        score: 4,
-      },
-      {
-        label: "Briefly Stung, Quickly Refocused",
-        sublabel: "I feel it for a moment, then extract what is actionable",
-        score: 3,
-      },
-      {
-        label: "Defensive & Lingering",
-        sublabel: "Frustrated in the moment, and the interaction replays for days",
-        score: 2,
-      },
-      {
-        label: "Deeply Discouraged",
-        sublabel: "I internalize criticism as personal failure and pull back",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "reading_learning",
-    area: "Learning & Knowledge",
-    stageIndex: 1,
-    prompt: "How disciplined and consistent is your habit of deep reading and self-development?",
-    why: "Knowledge. A structured reading practice is the fastest way to expand mental models and depth.",
-    options: [
-      {
-        label: "Daily Disciplined Habit",
-        sublabel: "I read consistently and actively apply new mental models",
-        score: 4,
-      },
-      {
-        label: "Regular Reader",
-        sublabel: "I read often, though I could apply ideas more systematically",
-        score: 3,
-      },
-      {
-        label: "Sporadic Bursts",
-        sublabel: "Occasional reading followed by weeks of digital distraction",
-        score: 2,
-      },
-      {
-        label: "Rarely Read",
-        sublabel: "I struggle to finish books or sustain structured learning",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "personal_vision",
-    area: "Personal Vision",
-    stageIndex: 2,
-    prompt: "Can you clearly state your top 3 personal priorities for the next 12 months?",
-    why: "Vision. Without clear self-direction, your calendar and energy get consumed by others' priorities.",
-    options: [
-      {
-        label: "Documented & Defended",
-        sublabel: "Crystal clear, written down, and reviewed every week",
-        score: 4,
-      },
-      {
-        label: "Mental Clarity Only",
-        sublabel: "Clear in my head, though not written or strictly protected",
-        score: 3,
-      },
-      {
-        label: "Shifting & Reactive",
-        sublabel: "Vague and constantly changing with immediate pressures",
-        score: 2,
-      },
-      {
-        label: "No Clear Direction",
-        sublabel: "Completely reactive to day-to-day demands and urgency",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "emotional_composure",
-    area: "Stress & Composure",
-    stageIndex: 2,
-    prompt: "When high pressure or conflict arises, how well do you maintain mental clarity?",
-    why: "Composure. High performance requires an anchored nervous system under fire.",
-    options: [
-      {
-        label: "Anchored Under Fire",
-        sublabel: "Pressure actually sharpens my focus and decision-making",
-        score: 4,
-      },
-      {
-        label: "Mostly Steady",
-        sublabel: "Generally composed, with occasional slip-ups at peak stress",
-        score: 3,
-      },
-      {
-        label: "Visibly Tense",
-        sublabel: "Prone to rushed, emotionally driven reactions under stress",
-        score: 2,
-      },
-      {
-        label: "Overwhelmed & Drained",
-        sublabel: "High pressure leads to freeze, avoidance, or burnout",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "persuasion_influence",
-    area: "Storytelling & Influence",
-    stageIndex: 3,
-    prompt: "How effectively can you inspire or rally others behind an idea using narrative?",
-    why: "Influence. People are moved to action by conviction and story, not just bullet points.",
-    options: [
-      {
-        label: "High-Impact Storyteller",
-        sublabel: "I use narrative and emotion to create strong alignment",
-        score: 4,
-      },
-      {
-        label: "Logical Explainer",
-        sublabel: "Strong on facts and data, less practiced with story",
-        score: 3,
-      },
-      {
-        label: "Hard to Persuade Skeptics",
-        sublabel: "I struggle to build genuine excitement or buy-in",
-        score: 2,
-      },
-      {
-        label: "Reliant on Title Alone",
-        sublabel: "Unable to influence others without formal authority",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "self_belief",
-    area: "Confidence & Self-Belief",
-    stageIndex: 3,
-    prompt: "When stepping into rooms with senior leaders or peers, how secure do you feel?",
-    why: "Self-Belief. Unchecked impostor syndrome handicaps your voice before you speak.",
-    options: [
-      {
-        label: "Grounded & Equal",
-        sublabel: "I know my value and feel at home in any room",
-        score: 4,
-      },
-      {
-        label: "Quickly Settled",
-        sublabel: "Brief initial hesitation, then I engage with confidence",
-        score: 3,
-      },
-      {
-        label: "Impostor Syndrome",
-        sublabel: "I frequently question whether I truly belong at the table",
-        score: 2,
-      },
-      {
-        label: "Self-Doubt & Shrinking",
-        sublabel: "I minimize my voice and hope not to be called on",
-        score: 1,
-      },
-    ],
-  },
-  {
-    id: "follow_through",
-    area: "Discipline & Consistency",
-    stageIndex: 3,
-    prompt: "How dependable is your follow-through when initial motivation fades?",
-    why: "Discipline. Long-term personal authority is built on keeping promises to yourself.",
-    options: [
-      {
-        label: "System-Driven Discipline",
-        sublabel: "My habits run on structure and standards, not mood",
-        score: 4,
-      },
-      {
-        label: "Generally Reliable",
-        sublabel: "Consistent most weeks, with occasional dips when tired",
-        score: 3,
-      },
-      {
-        label: "Start-Stop Momentum",
-        sublabel: "High excitement at the start, followed by quick drop-off",
-        score: 2,
-      },
-      {
-        label: "Struggle to Sustain",
-        sublabel: "Rarely keep self-directed commitments past week one",
         score: 1,
       },
     ],
@@ -671,95 +376,21 @@ const BUSINESS_BANDS: Band[] = [
   },
 ];
 
-const SELF_BANDS: Band[] = [
-  {
-    floor: 34,
-    headline: "High personal mastery with targeted growth edges.",
-    body: "You possess strong self-command, clear articulation, and grounded presence. Look at your lowest scoring area below to sharpen your edge and step into higher-leverage public influence.",
-    cta: { label: "Explore The Bookwishes Club", href: "/services/self-development" },
-  },
-  {
-    floor: 24,
-    headline: "Solid foundation with identifiable communication gaps.",
-    body: "You perform well in comfortable environments, but pressure, larger rooms, or spontaneous speaking expose hesitation. Strengthening your structured speaking frameworks will unlock immediate confidence.",
-    cta: { label: "Explore The Bookwishes Club", href: "/services/self-development" },
-  },
-  {
-    floor: 14,
-    headline: "Self-doubt and friction are holding back your potential.",
-    body: "Stage anxiety, conversational over-thinking, or inconsistent personal discipline are capping your impact. These are learned skills with proven training methods, not fixed personality traits.",
-    cta: { label: "Discover The Bookwishes Club", href: "/services/self-development" },
-  },
-  {
-    floor: 0,
-    headline: "Time for a structured communication and mindset reset.",
-    body: "Hesitation, fear of speaking, and lack of clarity are costing you career advancement and personal confidence. Beginning with a supportive community and structured practice creates rapid transformation.",
-    cta: { label: "Explore Self-Development Programs", href: "/services/self-development" },
-  },
-];
-
-/**
- * Explicit light-surface variable scope for the right-hand card panel so that
- * it always renders as a crisp white card with dark navy ink, even when placed
- * inside a `.band-dark` section on service pages.
- */
-const LIGHT_PANEL_VARS = {
-  "--canvas": "#ffffff",
-  "--surface": "#f7f9fd",
-  "--surface-sunk": "#eef2fa",
-  "--ink": "#0b1730",
-  "--ink-muted": "#5d6679",
-  "--ink-faint": "#8c96ab",
-  "--accent": "#3b5fcc",
-  "--accent-ink": "#ffffff",
-  "--hairline": "rgb(11 23 48 / 0.1)",
-  "--hairline-strong": "rgb(11 23 48 / 0.22)",
-  backgroundColor: "#ffffff",
-  color: "#0b1730",
-} as React.CSSProperties;
+const OPTION_KEYS = ["A", "B", "C", "D"] as const;
 
 export function BusinessHealthChecker({
-  initialTrack = "business",
+  onClose,
+  onBookNow,
 }: {
-  initialTrack?: DiagnosticTrack;
+  onClose?: () => void;
+  onBookNow?: () => void;
 } = {}) {
-  const instanceId = useId();
   const reduce = useReducedMotion();
-  const [track, setTrack] = useState<DiagnosticTrack>(initialTrack);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [done, setDone] = useState(false);
 
-  // Sync track with URL params or hash (?track=self, #track=self, etc.)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const updateFromUrl = () => {
-      const searchParams = new URLSearchParams(window.location.search);
-      let t = searchParams.get("track");
-      if (!t && window.location.hash) {
-        if (window.location.hash.includes("track=self")) t = "self";
-        else if (window.location.hash.includes("track=business")) t = "business";
-      }
-      if (t === "business" || t === "self") {
-        setTrack(t);
-        setIndex(0);
-        setAnswers({});
-        setDone(false);
-      }
-    };
-
-    updateFromUrl();
-    window.addEventListener("hashchange", updateFromUrl);
-    window.addEventListener("popstate", updateFromUrl);
-    return () => {
-      window.removeEventListener("hashchange", updateFromUrl);
-      window.removeEventListener("popstate", updateFromUrl);
-    };
-  }, []);
-
-  const questions = track === "business" ? BUSINESS_QUESTIONS : SELF_QUESTIONS;
-  const stages = track === "business" ? BUSINESS_STAGES : SELF_STAGES;
-  const bands = track === "business" ? BUSINESS_BANDS : SELF_BANDS;
+  const questions = BUSINESS_QUESTIONS;
   const maxScore = questions.length * 4;
 
   const total = useMemo(
@@ -767,7 +398,7 @@ export function BusinessHealthChecker({
     [answers],
   );
 
-  /** Per area, so the result can name a place rather than only a number. */
+  /** Per area, so the result can name a concrete focus area rather than only a total. */
   const byArea = useMemo(() => {
     const map = new Map<string, { sum: number; n: number }>();
     for (const q of questions) {
@@ -783,132 +414,84 @@ export function BusinessHealthChecker({
       .sort((a, b) => a.average - b.average);
   }, [answers, questions]);
 
-  const band = bands.find((b) => total >= b.floor) ?? bands[bands.length - 1];
+  const band =
+    BUSINESS_BANDS.find((b) => total >= b.floor) ??
+    BUSINESS_BANDS[BUSINESS_BANDS.length - 1];
 
   const question = questions[index];
   const selected = question ? answers[question.id] : undefined;
   const currentStage = done ? 3 : (question?.stageIndex ?? 0);
+  const answeredCount = Object.keys(answers).length;
+  const progressPercent = done
+    ? 100
+    : Math.round(((index + (selected !== undefined ? 1 : 0)) / questions.length) * 100);
 
-  const switchTrack = (nextTrack: DiagnosticTrack) => {
-    if (nextTrack === track) return;
-    setTrack(nextTrack);
-    setIndex(0);
-    setAnswers({});
-    setDone(false);
-  };
+  const headerBand = (
+    <div
+      data-a11y-rest="strip-gradients"
+      className="relative overflow-hidden bg-[#0B0F17] px-6 py-5 text-[#F0F1F1] sm:px-8 sm:py-6"
+    >
+      <div className="vip-dark-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div className="relative z-10 flex flex-col gap-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] text-[#B2C5FF] uppercase">
+              <Sparkle aria-hidden="true" className="size-3.5 shrink-0" weight="fill" />
+              <span>Business Doctor Diagnostic</span>
+            </p>
+            <h2 className="font-display text-xl leading-tight font-bold tracking-[-0.02em] text-white sm:text-2xl">
+              {done ? "Your Business Health Snapshot" : "3-Minute Business Health Check"}
+            </h2>
+          </div>
 
-  /* Left dark sidebar shared across both active quiz and results view */
-  const leftSidebar = (
-    <div className="on-ink flex flex-col justify-between gap-8 p-7 sm:p-9 lg:p-12">
-      {/* Track Switcher with sliding spring pill */}
-      <div className="flex flex-col gap-3">
-        <div
-          role="group"
-          aria-label="Diagnostic track"
-          className="relative inline-grid grid-cols-2 rounded-pill border border-[#f2f5fa]/18 bg-[#14161c] p-1 w-full sm:w-fit"
-        >
-          {(["business", "self"] as const).map((t) => {
-            const isActive = track === t;
+          {onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Business Health Check"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+            >
+              <X weight="bold" className="size-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        {/* 4-Stage Segmented Progress Bar */}
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {BUSINESS_STAGES.map((stageLabel, idx) => {
+            const isReached = done || idx <= currentStage;
+            const isCurrent = !done && idx === currentStage;
             return (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => switchTrack(t)}
-                className={`relative z-10 rounded-pill px-4 py-1.5 text-xs font-bold transition-colors duration-200 ease-brand ${
-                  isActive
-                    ? "text-[#0b1730]"
-                    : "text-[#a7b0c2] hover:text-[#f2f5fa]"
-                }`}
-              >
-                {isActive ? (
-                  <motion.span
-                    layoutId={`${instanceId}-track-pill`}
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-pill bg-[#93a9f5] shadow-xs"
+              <div key={stageLabel} className="flex flex-col gap-1.5">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: isReached ? 1 : 0 }}
                     transition={
                       reduce
                         ? { duration: 0 }
-                        : { type: "spring", stiffness: 450, damping: 34 }
+                        : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
                     }
+                    className={`h-full w-full origin-left rounded-full ${
+                      isCurrent ? "bg-[#B2C5FF]" : "bg-[#3B82F6]"
+                    }`}
                   />
-                ) : null}
-                <span>{t === "business" ? "For Your Business" : "For Yourself"}</span>
-              </button>
+                </div>
+                <span
+                  className={`truncate text-[10px] font-semibold tracking-wider uppercase sm:text-[11px] ${
+                    isCurrent || done
+                      ? "text-white"
+                      : isReached
+                        ? "text-[#D0D7E2]"
+                        : "text-[#94A3B8]"
+                  }`}
+                >
+                  {stageLabel}
+                </span>
+              </div>
             );
           })}
         </div>
-      </div>
-
-      {/* Center Hero Copy */}
-      <motion.div
-        key={track}
-        initial={reduce ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={
-          reduce ? { duration: 0 } : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }
-        }
-        className="my-auto flex flex-col gap-4 py-2 lg:py-6"
-      >
-        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#93a9f5]">
-          <Sparkle aria-hidden="true" className="size-3.5 shrink-0" weight="fill" />
-          {track === "business" ? "Free Business Quiz" : "Free Self-Mastery Quiz"}
-        </p>
-
-        <h3 className="text-3xl sm:text-4xl lg:text-[2.35rem] font-normal leading-[1.14] tracking-[-0.02em] text-[#f2f5fa] text-balance">
-          {track === "business" ? (
-            <>
-              Find your growth match in{" "}
-              <span className="text-[#93a9f5]">3 minutes</span>
-            </>
-          ) : (
-            <>
-              Find your personal growth edge in{" "}
-              <span className="text-[#93a9f5]">3 minutes</span>
-            </>
-          )}
-        </h3>
-
-        <p className="text-sm sm:text-[15px] leading-relaxed text-[#a7b0c2] max-w-[44ch]">
-          {track === "business"
-            ? "Answer 10 quick questions — we route you to the right Business Doctor focus area: Strategy, Operations, Systems, Sales, Marketing & Culture."
-            : "Answer 10 quick questions — we route you to the right Bookwishes Club focus area: Public Speaking, Articulation, Presence, Resilience & Vision."}
-        </p>
-      </motion.div>
-
-      {/* Bottom 4-Stage Segmented Progress Indicator */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-2">
-        {stages.map((stageLabel, idx) => {
-          const isReached = done || idx <= currentStage;
-          const isCurrent = !done && idx === currentStage;
-          return (
-            <div key={stageLabel} className="flex flex-col gap-2">
-              <div className="h-1 w-full overflow-hidden rounded-pill bg-[#f2f5fa]/20">
-                <motion.div
-                  initial={false}
-                  animate={{ scaleX: isReached ? 1 : 0 }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
-                  }
-                  className="h-full w-full origin-left rounded-pill bg-[#93a9f5]"
-                />
-              </div>
-              <span
-                className={`text-[11px] font-bold uppercase tracking-[0.06em] transition-colors duration-200 ${
-                  isCurrent || done
-                    ? "text-[#f2f5fa]"
-                    : isReached
-                      ? "text-[#f2f5fa]/90"
-                      : "text-[#a7b0c2]"
-                }`}
-              >
-                {stageLabel}
-              </span>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
@@ -924,72 +507,80 @@ export function BusinessHealthChecker({
     return (
       <div
         id="health-checker"
-        className="grid overflow-hidden rounded-panel border border-hairline shadow-card lg:grid-cols-[44%_56%] lg:min-h-[600px]"
+        className="overflow-hidden rounded-xl border border-[#D0D7E2] bg-white text-[#1A1C1C] shadow-2xl"
       >
-        {leftSidebar}
+        {headerBand}
 
         <motion.div
           key="quiz-results"
-          initial={reduce ? false : { opacity: 0, y: 14 }}
+          initial={reduce ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={
-            reduce ? { duration: 0 } : { duration: 0.36, ease: [0.16, 1, 0.3, 1] }
+            reduce ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
           }
-          style={LIGHT_PANEL_VARS}
-          className="flex flex-col justify-between gap-7 p-6 sm:p-9 lg:p-12"
+          className="flex flex-col gap-4 p-5 sm:p-6"
         >
-          <div className="flex flex-col gap-3">
-            <p className="eyebrow">Your result</p>
-            <p className="text-display-2 leading-display-2 text-balance text-[#0b1730]">
+          {/* Score Overview */}
+          <div className="flex flex-col gap-2.5 rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] p-4 sm:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-xs font-bold tracking-[0.14em] text-[#0453CD] uppercase">
+                Your result
+              </p>
+              <span className="rounded-full bg-[#0052CC] px-3 py-0.5 text-xs font-semibold tabular-nums text-white">
+                {percent}% readiness
+              </span>
+            </div>
+            <p className="font-display text-3xl leading-none font-bold tracking-tight tabular-nums text-[#1A1C1C]">
               {total} out of {maxScore}
             </p>
             <Progress value={percent} label="Diagnostic assessment score" />
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <h3 className="text-display-3 max-w-[22ch] leading-[1.12] text-balance text-[#0b1730]">
+            <h3 className="mt-0.5 font-headline text-lg leading-snug font-semibold text-balance text-[#1A1C1C] sm:text-xl">
               {band.headline}
             </h3>
-            <p className="measure text-base leading-relaxed text-[#5d6679]">{band.body}</p>
+            <p className="text-sm leading-relaxed text-[#434654]">
+              {band.body}
+            </p>
           </div>
 
+          {/* Primary Focus & Strongest Area */}
           {weakest && strongest ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2 rounded-card border border-[#3b5fcc] bg-[#f7f9fd] p-5 transition-shadow duration-200 hover:shadow-xs">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#3b5fcc]">
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <div className="flex flex-col gap-1 rounded-xl border border-[#0052CC]/35 bg-[#EEF4FF] p-4">
+                <p className="text-xs font-bold tracking-[0.14em] text-[#0052CC] uppercase">
                   Look here first
                 </p>
                 {allAreasTied ? (
                   <>
-                    <p className="font-display text-lg font-bold text-[#0b1730]">
+                    <p className="font-display text-lg font-bold text-[#1A1C1C]">
                       No clear weak spot
                     </p>
-                    <p className="text-sm leading-relaxed text-[#5d6679]">
+                    <p className="text-sm leading-relaxed text-[#434654]">
                       Every area scored the same, so there is nothing to single out.
-                      Usually that means the answers were uniform rather than that
-                      the business or performance is uniform.
+                      Usually that means the answers were uniform rather than that the
+                      business is uniform.
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="font-display text-lg font-bold text-[#0b1730]">
+                    <p className="font-display text-lg font-bold text-[#1A1C1C]">
                       {weakest.area}
                     </p>
-                    <p className="text-sm leading-relaxed text-[#5d6679]">
-                      Your lowest scoring area. This is where targeted coaching or diagnosis would
-                      spend its time first.
+                    <p className="text-sm leading-relaxed text-[#434654]">
+                      Your lowest scoring area. This is where targeted diagnosis or
+                      systems work will create the fastest relief.
                     </p>
                   </>
                 )}
               </div>
-              <div className="flex flex-col gap-2 rounded-card bg-[#eef2fa] p-5 transition-shadow duration-200 hover:shadow-xs">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#5d6679]">
+
+              <div className="flex flex-col gap-1 rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] p-4">
+                <p className="text-xs font-bold tracking-[0.14em] text-[#434654] uppercase">
                   Strongest area
                 </p>
-                <p className="font-display text-lg font-bold text-[#0b1730]">
+                <p className="font-display text-lg font-bold text-[#1A1C1C]">
                   {allAreasTied ? "Also no clear leader" : strongest.area}
                 </p>
-                <p className="text-sm leading-relaxed text-[#5d6679]">
+                <p className="text-sm leading-relaxed text-[#434654]">
                   {allAreasTied
                     ? "For the same reason, no area stands out as working better than the rest."
                     : "Working well. Worth protecting rather than spending all your attention on."}
@@ -998,27 +589,32 @@ export function BusinessHealthChecker({
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-4 rounded-card bg-[#f7f9fd] p-4 sm:p-5 border border-[#0b1730]/10">
-            <p className="text-xs sm:text-sm leading-relaxed text-[#5d6679]">
-              This is a self assessment of your own answers. It is not an audit and
-              not a benchmark against any industry. A genuine transformation involves
+          {/* Honest Disclaimer + Actions */}
+          <div className="flex flex-col gap-3 border-t border-[#D0D7E2] pt-4">
+            <p className="text-xs leading-relaxed text-[#434654]">
+              This is a self assessment of your own answers. It is not an audit and not
+              a benchmark against any industry. A genuine transformation involves
               examining the actual practice, not asking you to grade it.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                href={band.cta.href}
-                className="inline-flex h-11 min-h-[44px] w-full sm:w-auto items-center justify-center rounded-pill bg-[#3b5fcc] px-6 text-sm font-bold text-[#ffffff] transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:brightness-110 hover:shadow-card active:translate-y-0 active:scale-[0.98]"
-              >
-                {band.cta.label}
-              </Link>
-              <button
-                type="button"
-                onClick={() => switchTrack(track === "business" ? "self" : "business")}
-                className="group inline-flex h-11 min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-pill bg-[#eef2fa] border border-[#0b1730]/12 px-5 text-sm font-bold text-[#0b1730] transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-[#3b5fcc] hover:text-[#3b5fcc] active:translate-y-0 active:scale-[0.98]"
-              >
-                <span>Assess {track === "business" ? "For Yourself" : "For Your Business"}</span>
-                <span className="transition-transform duration-200 ease-brand group-hover:translate-x-1">&rarr;</span>
-              </button>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              {onBookNow ? (
+                <button
+                  type="button"
+                  onClick={onBookNow}
+                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 sm:w-auto"
+                >
+                  <span>Book Your Summit Seat</span>
+                  <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <Link
+                  href={band.cta.href}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0052CC] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 sm:w-auto"
+                >
+                  <span>{band.cta.label}</span>
+                  <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1026,7 +622,7 @@ export function BusinessHealthChecker({
                   setIndex(0);
                   setDone(false);
                 }}
-                className="inline-flex h-11 min-h-[44px] w-full sm:w-auto items-center justify-center rounded-pill border border-[#0b1730]/22 px-5 text-sm font-bold text-[#0b1730] transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:border-[#3b5fcc] hover:text-[#3b5fcc] active:translate-y-0 active:scale-[0.98]"
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white px-5 text-sm font-semibold text-[#1A1C1C] transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] sm:w-auto"
               >
                 Start again
               </button>
@@ -1044,52 +640,54 @@ export function BusinessHealthChecker({
   return (
     <div
       id="health-checker"
-      className="grid overflow-hidden rounded-panel border border-hairline shadow-card lg:grid-cols-[44%_56%] lg:min-h-[600px]"
+      className="overflow-hidden rounded-xl border border-[#D0D7E2] bg-white text-[#1A1C1C] shadow-2xl"
     >
-      {leftSidebar}
+      {headerBand}
 
-      {/* Right Column: Clean White Question Panel */}
-      <div
-        style={LIGHT_PANEL_VARS}
-        className="flex flex-col justify-between gap-6 p-6 sm:p-9 lg:p-12"
-      >
+      {/* Question Panel */}
+      <div className="p-6 sm:p-8">
         <motion.div
-          key={`${track}-${question.id}`}
-          initial={reduce ? false : { opacity: 0, x: 14 }}
+          key={question.id}
+          initial={reduce ? false : { opacity: 0, x: 10 }}
           animate={{ opacity: 1, x: 0 }}
           transition={
-            reduce ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
+            reduce ? { duration: 0 } : { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
           }
-          className="flex flex-col gap-6"
+          className="flex flex-col gap-5"
         >
-          {/* Question Eyebrow */}
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3b5fcc]">
-            Question {index + 1} of {questions.length} &mdash; {question.area}
-          </p>
+          {/* Question Eyebrow & Progress Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center rounded-full bg-[#EEF4FF] px-3 py-1 text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
+              {question.area}
+            </span>
+            <span className="text-xs font-semibold tabular-nums text-[#434654]">
+              Question {index + 1} of {questions.length} &middot; {progressPercent}%
+            </span>
+          </div>
 
-          <fieldset className="flex flex-col gap-6">
-            <legend className="flex flex-col gap-2 mb-1">
-              <span className="text-2xl sm:text-[1.75rem] font-normal leading-[1.2] tracking-[-0.02em] text-[#0b1730] text-balance">
+          <fieldset className="flex flex-col gap-5">
+            <legend className="mb-1 flex flex-col gap-1.5">
+              <span className="font-display text-xl leading-snug font-bold tracking-[-0.015em] text-balance text-[#1A1C1C] sm:text-2xl">
                 {question.prompt}
               </span>
-              <span className="text-xs sm:text-sm leading-relaxed text-[#5d6679]">
+              <span className="text-sm leading-relaxed text-[#434654]">
                 {question.why}
               </span>
             </legend>
 
-            {/* Vertical Single-Column Stack of Option Cards */}
-            <div className="flex flex-col gap-3">
-              {question.options.map((option) => {
+            {/* Tactile Option Cards */}
+            <div className="flex flex-col gap-2.5">
+              {question.options.map((option, optIdx) => {
                 const id = `hc-${question.id}-${option.score}`;
                 const isSelected = selected === option.score;
                 return (
                   <label
                     key={option.score}
                     htmlFor={id}
-                    className={`group flex cursor-pointer items-center justify-between gap-4 rounded-[14px] border px-5 py-3.5 sm:py-4 transition-all duration-200 ease-brand active:scale-[0.99] ${
+                    className={`group flex cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-3.5 transition-all duration-150 ${
                       isSelected
-                        ? "border-[#3b5fcc] bg-[#eef2fa] shadow-xs -translate-y-0.5"
-                        : "border-[#0b1730]/12 bg-[#ffffff] hover:-translate-y-0.5 hover:border-[#3b5fcc]/50 hover:bg-[#f7f9fd] hover:shadow-2xs"
+                        ? "border-[#0052CC] bg-[#EEF4FF] ring-1 ring-[#0052CC]"
+                        : "border-[#D0D7E2] bg-white hover:border-[#0052CC]/60 hover:bg-[#F5F7FA]"
                     }`}
                   >
                     <input
@@ -1102,20 +700,30 @@ export function BusinessHealthChecker({
                       }
                       className="sr-only"
                     />
-                    <span className="flex flex-col gap-0.5">
-                      <span className="text-[15px] font-bold leading-snug text-[#0b1730] transition-colors duration-200 group-hover:text-[#3b5fcc]">
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-bold transition-colors ${
+                        isSelected
+                          ? "bg-[#0052CC] text-white"
+                          : "bg-[#F5F7FA] text-[#434654] group-hover:bg-[#DAE2FF] group-hover:text-[#0052CC]"
+                      }`}
+                    >
+                      {OPTION_KEYS[optIdx]}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-[15px] leading-snug font-semibold text-[#1A1C1C]">
                         {option.label}
                       </span>
-                      <span className="text-xs sm:text-[13px] leading-relaxed text-[#5d6679]">
+                      <span className="text-xs leading-relaxed text-[#434654] sm:text-[13px]">
                         {option.sublabel}
                       </span>
                     </span>
                     <span
                       aria-hidden="true"
-                      className={`grid size-5 shrink-0 place-items-center rounded-full border transition-all duration-200 ease-brand ${
+                      className={`grid size-5 shrink-0 place-items-center rounded-full border transition-all duration-150 ${
                         isSelected
-                          ? "border-[#3b5fcc] bg-[#3b5fcc] text-[#ffffff] scale-105"
-                          : "border-[#0b1730]/20 bg-transparent text-transparent group-hover:border-[#3b5fcc]/60"
+                          ? "border-[#0052CC] bg-[#0052CC] text-white"
+                          : "border-[#CBD5E1] bg-white text-transparent group-hover:border-[#0052CC]/60"
                       }`}
                     >
                       <Check weight="bold" className="size-3" />
@@ -1126,61 +734,45 @@ export function BusinessHealthChecker({
             </div>
           </fieldset>
         </motion.div>
+      </div>
 
-        {/* Footer Navigation Bar matching reference: <- BACK on left, count + Next on right */}
-        <div className="mt-4 flex items-center justify-between gap-4 pt-3 border-t border-[#0b1730]/8">
-          {index > 0 ? (
-            <button
-              type="button"
-              onClick={() => setIndex((i) => i - 1)}
-              className="group inline-flex items-center gap-1.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#5d6679] transition-colors duration-200 ease-brand hover:text-[#0b1730]"
-            >
-              <ArrowLeft
-                aria-hidden="true"
-                className="size-3.5 transition-transform duration-200 ease-brand group-hover:-translate-x-1"
-                weight="bold"
-              />
-              <span className="sr-only">Previous </span>
-              Back
-            </button>
-          ) : (
-            /*
-              A disabled BUTTON, not a dimmed span. The visual is identical —
-              same classes, opacity-40 — but the state is now programmatic:
-              assistive tech announces a disabled control rather than bare
-              text, and axe exempts inactive components from the contrast
-              rule. As a span, the blended #bec2c9 on white measured 1.78:1
-              and failed the route audit on this page.
-            */
-            <button
-              type="button"
-              disabled
-              className="inline-flex items-center gap-1.5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-[#5d6679] opacity-40 select-none"
-            >
-              <ArrowLeft aria-hidden="true" className="size-3.5" weight="bold" />
-              Back
-            </button>
-          )}
+      {/* Footer Navigation Bar */}
+      <div className="flex items-center justify-between gap-4 border-t border-[#D0D7E2] bg-[#F5F7FA] px-6 py-4 sm:px-8">
+        {index > 0 ? (
+          <button
+            type="button"
+            onClick={() => setIndex((i) => i - 1)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D0D7E2] bg-white px-4 py-2 text-xs font-semibold text-[#1A1C1C] transition-colors hover:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+          >
+            <ArrowLeft aria-hidden="true" className="size-3.5" weight="bold" />
+            <span className="sr-only">Previous </span>
+            Back
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D0D7E2] bg-white px-4 py-2 text-xs font-semibold text-[#434654] opacity-40 select-none"
+          >
+            <ArrowLeft aria-hidden="true" className="size-3.5" weight="bold" />
+            Back
+          </button>
+        )}
 
-          <div className="flex items-center gap-4">
-            <span className="tabular-nums text-xs font-bold tracking-wider text-[#5d6679]">
-              {index + 1} / {questions.length}
-            </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-xs font-semibold tabular-nums text-[#434654] sm:inline">
+            {answeredCount} of {questions.length} answered
+          </span>
 
-            <button
-              type="button"
-              disabled={selected === undefined}
-              onClick={() => (isLast ? setDone(true) : setIndex((i) => i + 1))}
-              className="group inline-flex h-10 min-h-[40px] items-center justify-center gap-2 rounded-pill bg-[#0b1730] px-5 text-xs font-bold uppercase tracking-[0.1em] text-[#ffffff] transition-all duration-200 ease-brand hover:-translate-y-0.5 hover:bg-[#3b5fcc] hover:shadow-card active:translate-y-0 active:scale-[0.98] disabled:opacity-35 disabled:pointer-events-none"
-            >
-              {isLast ? "See the result" : "Next question"}
-              <ArrowRight
-                aria-hidden="true"
-                className="size-3.5 transition-transform duration-200 ease-brand group-hover:translate-x-1"
-                weight="bold"
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={selected === undefined}
+            onClick={() => (isLast ? setDone(true) : setIndex((i) => i + 1))}
+            className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40"
+          >
+            <span>{isLast ? "See the result" : "Next question"}</span>
+            <ArrowRight aria-hidden="true" className="size-4" weight="bold" />
+          </button>
         </div>
       </div>
     </div>

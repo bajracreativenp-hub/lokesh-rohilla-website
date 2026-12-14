@@ -156,6 +156,46 @@ for (const vp of VIEWPORTS) {
     report[label].modalClosesOnEscape = await page.evaluate(
       () => !document.querySelector('#register-modal[role="dialog"]'),
     );
+
+    if (vp.w === 1280) {
+      await page.evaluate(() => {
+        [...document.querySelectorAll("button")]
+          .find((b) => /Take a Quiz/i.test(b.textContent || ""))
+          ?.click();
+      });
+      await new Promise((r) => setTimeout(r, 250));
+      const quizOpenInfo = await page.evaluate(() => {
+        const modal = document.querySelector('#quiz-modal[role="dialog"]');
+        const text = modal?.textContent || "";
+        return {
+          opened: Boolean(modal),
+          hasYourselfOption: /for yourself|bookwishes|self-mastery/i.test(text),
+        };
+      });
+      report[label].quizModalOpens = quizOpenInfo.opened;
+      report[label].quizHasNoYourselfOption = !quizOpenInfo.hasYourselfOption;
+      await page.screenshot({ path: `${OUT}/quiz-1280.png` });
+
+      for (let q = 0; q < 10; q++) {
+        await page.evaluate(() => {
+          document.querySelector("#health-checker input[type=radio]")?.click();
+        });
+        await new Promise((r) => setTimeout(r, 80));
+        await page.evaluate(() => {
+          [...document.querySelectorAll("#health-checker button")]
+            .find((b) => /Next question|See the result/.test(b.textContent || ""))
+            ?.click();
+        });
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      await new Promise((r) => setTimeout(r, 200));
+      report[label].quizCompletesTo40 = await page.evaluate(() =>
+        /40 out of 40/i.test(document.querySelector("#health-checker")?.textContent || ""),
+      );
+      await page.screenshot({ path: `${OUT}/quiz-result-1280.png` });
+      await page.keyboard.press("Escape");
+      await new Promise((r) => setTimeout(r, 150));
+    }
   }
 
   await page.close();
@@ -190,6 +230,13 @@ for (const [label, r] of Object.entries(report)) {
     failures.push(`${label}: #reg-phone lost focus after 1s countdown tick`);
   }
   if ("modalClosesOnEscape" in r && !r.modalClosesOnEscape) failures.push(`${label}: modal did not close on Escape`);
+  if ("quizModalOpens" in r && !r.quizModalOpens) failures.push(`${label}: quiz modal did not open`);
+  if ("quizHasNoYourselfOption" in r && !r.quizHasNoYourselfOption) {
+    failures.push(`${label}: quiz modal still contains Yourself option`);
+  }
+  if ("quizCompletesTo40" in r && !r.quizCompletesTo40) {
+    failures.push(`${label}: quiz did not complete to 40 out of 40`);
+  }
 }
 
 console.log(JSON.stringify(report, null, 1));
