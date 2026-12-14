@@ -46,7 +46,7 @@ export default async function HomePage() {
   return (
     <SummitLandingPage
       heroArtworkSrc={heroArtworkSrc}
-      heroVideoUrl={settings.hungerVideoUrl || undefined}
+      heroVideoUrl={settings.hungerVideoUrl || "/videos/summit-testimonial.mp4"}
       meetPortraitSrc={meetPortraitSrc}
       videoOverrides={videoOverrides}
     />

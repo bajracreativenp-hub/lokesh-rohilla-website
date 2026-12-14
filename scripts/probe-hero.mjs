@@ -195,6 +195,13 @@ for (const vp of VIEWPORTS) {
       await page.screenshot({ path: `${OUT}/quiz-result-1280.png` });
       await page.keyboard.press("Escape");
       await new Promise((r) => setTimeout(r, 150));
+
+      await page.click("#hero-play-btn");
+      await new Promise((r) => setTimeout(r, 400));
+      report[label].heroVideoPlays = await page.evaluate(() => {
+        const v = document.querySelector('[data-asset-slot="Hero artwork"] video');
+        return Boolean(v && v.getAttribute("src")?.includes("summit-testimonial.mp4"));
+      });
     }
   }
 
@@ -236,6 +243,9 @@ for (const [label, r] of Object.entries(report)) {
   }
   if ("quizCompletesTo40" in r && !r.quizCompletesTo40) {
     failures.push(`${label}: quiz did not complete to 40 out of 40`);
+  }
+  if ("heroVideoPlays" in r && !r.heroVideoPlays) {
+    failures.push(`${label}: clicking #hero-play-btn did not mount summit-testimonial.mp4 video`);
   }
 }
 

@@ -43,7 +43,7 @@ export const SUMMIT_EVENT = {
   ledeStrong: "Lokesh Rohilla",
   ledeSuffix:
     " live at Kathmandu Marriott Hotel on Magh 15, 16 & 17 for three intensive days of operational diagnosis, systems architecture, and leadership alignment.",
-  briefingDuration: "02:15",
+  briefingDuration: "06:44",
 } as const;
 
 export const REEL_TABS: { id: ReelCategory; label: string }[] = [

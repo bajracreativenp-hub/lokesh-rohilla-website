@@ -53,7 +53,7 @@ function computeCountdown() {
 
 export function SummitLandingPage({
   heroArtworkSrc = "/hero-artwork.jpg",
-  heroVideoUrl,
+  heroVideoUrl = "/videos/summit-testimonial.mp4",
   meetPortraitSrc = "/lokesh-hunger.png",
   videoOverrides = [],
 }: Props) {
@@ -282,15 +282,20 @@ export function SummitLandingPage({
             data-asset-slot="Hero artwork"
             className="relative w-full overflow-hidden rounded-lg border border-[#D0D7E2] bg-[#0B0F17] shadow-xl"
           >
-            <div className="relative aspect-video w-full">
+            <div
+              className={`relative aspect-video w-full ${!heroPlaying ? "cursor-pointer" : ""}`}
+              onClick={!heroPlaying ? () => setHeroPlaying(true) : undefined}
+            >
               {heroPlaying && heroEmbed ? (
                 heroEmbed.isDirectVideo ? (
                   <video
                     src={heroEmbed.embedUrl}
+                    poster={heroArtworkSrc || "/hero-artwork.jpg"}
                     controls
                     autoPlay
                     playsInline
-                    className="absolute inset-0 h-full w-full object-cover"
+                    preload="metadata"
+                    className="absolute inset-0 h-full w-full bg-[#0B0F17] object-contain"
                   />
                 ) : (
                   <iframe
@@ -351,7 +356,10 @@ export function SummitLandingPage({
                       <button
                         id="hero-play-btn"
                         type="button"
-                        onClick={() => setHeroPlaying((v) => !v)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setHeroPlaying((v) => !v);
+                        }}
                         aria-label={
                           heroPlaying
                             ? "Pause 3-Day Business Summit briefing video"
@@ -377,14 +385,14 @@ export function SummitLandingPage({
                 className="flex items-center justify-between border-t border-[#D0D7E2]/30 bg-[#003D9B] px-6 py-2.5 text-white"
               >
                 <span className="text-xs font-semibold tracking-wider uppercase">
-                  Playing: Inside the 3-Day Business Summit (00:14 / {SUMMIT_EVENT.briefingDuration})
+                  Playing: 3-Day Business Summit Testimonials ({SUMMIT_EVENT.briefingDuration})
                 </span>
                 <button
                   type="button"
                   onClick={() => setHeroPlaying(false)}
                   className="cursor-pointer text-xs font-semibold underline underline-offset-4 hover:opacity-80"
                 >
-                  Pause
+                  Close Video
                 </button>
               </div>
             ) : null}
