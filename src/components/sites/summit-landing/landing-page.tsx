@@ -52,7 +52,7 @@ function computeCountdown() {
 }
 
 export function SummitLandingPage({
-  heroArtworkSrc = "/hero-artwork.jpg",
+  heroArtworkSrc = "/videos/summit-testimonial-cover.jpg",
   heroVideoUrl = "/videos/summit-testimonial.mp4",
   meetPortraitSrc = "/lokesh-hunger.png",
   videoOverrides = [],
@@ -96,6 +96,10 @@ export function SummitLandingPage({
 
   // Hero Briefing video state
   const heroEmbed = resolveYouTubeEmbed(heroVideoUrl);
+  const heroCoverSrc =
+    heroVideoUrl === "/videos/summit-testimonial.mp4"
+      ? "/videos/summit-testimonial-cover.jpg"
+      : heroArtworkSrc || "/videos/summit-testimonial-cover.jpg";
   const [heroPlaying, setHeroPlaying] = useState(false);
 
   // Interactive Reel Tabs & Left-to-Right Swipeable Carousel
@@ -290,7 +294,7 @@ export function SummitLandingPage({
                 heroEmbed.isDirectVideo ? (
                   <video
                     src={heroEmbed.embedUrl}
-                    poster={heroArtworkSrc || "/hero-artwork.jpg"}
+                    poster="/videos/summit-testimonial-cover.jpg"
                     controls
                     autoPlay
                     playsInline
@@ -300,7 +304,7 @@ export function SummitLandingPage({
                 ) : (
                   <iframe
                     src={heroEmbed.embedUrl}
-                    title="Lokesh Rohilla 3-Day Business Summit briefing"
+                    title="Transforming a 21-Year-Old Brand — Client Transformation Story"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
@@ -309,23 +313,15 @@ export function SummitLandingPage({
                 )
               ) : (
                 <>
-                  {/* Right-aligned studio portrait of Lokesh with seamless dark fade on left */}
-                  <div className="absolute inset-y-0 right-0 w-full sm:w-[72%]">
+                  {/* Full-bleed real video cover frame */}
+                  <div className="absolute inset-0">
                     <Image
-                      src={heroArtworkSrc || "/hero-artwork.jpg"}
-                      alt="Lokesh Rohilla 3-Day Business Summit briefing"
+                      src={heroCoverSrc}
+                      alt="Transforming a 21-Year-Old Brand — Business Doctor client case study"
                       fill
                       priority
                       sizes="(min-width: 1024px) 1080px, 100vw"
-                      className="object-cover object-[50%_20%]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(to right, #0B0F17 0%, rgba(11,15,23,0.72) 20%, rgba(11,15,23,0) 52%)",
-                      }}
+                      className="object-cover object-center"
                     />
                   </div>
 
@@ -334,21 +330,21 @@ export function SummitLandingPage({
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#003D9B] px-3 py-1 text-[10px] font-semibold tracking-wider text-white uppercase sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs">
                         <MonitorPlay weight="regular" className="size-3.5 sm:size-4" aria-hidden="true" />
-                        <span>Summit Briefing &bull; {SUMMIT_EVENT.briefingDuration}</span>
+                        <span>Client Transformation &bull; {SUMMIT_EVENT.briefingDuration}</span>
                       </span>
                     </div>
 
-                    <div className="flex items-end justify-between gap-3 sm:gap-4">
-                      <div className="max-w-[68%] rounded-lg bg-[#0B0F17] p-2.5 sm:max-w-md sm:p-5">
-                        <p className="mb-0.5 text-[11px] italic text-[#F0F1F1] sm:mb-1 sm:text-lg">
-                          Listen. Understand.
+                    <div className="flex items-end justify-end gap-3 sm:justify-between sm:gap-4">
+                      <div className="hidden rounded-lg bg-[#0B0F17] p-5 sm:block sm:max-w-lg">
+                        <p className="mb-1 text-sm font-medium text-[#B2C5FF]">
+                          Client Case Study &bull; Mandip Bhusal, Managing Director
                         </p>
-                        <p className="mb-1.5 font-display text-lg leading-none font-bold tracking-tight text-[#F0F1F1] sm:mb-2 sm:text-[32px] sm:leading-[38px] md:text-[48px] md:leading-[52px]">
-                          SIMPLIFY
+                        <p className="mb-2.5 font-display text-[26px] leading-[32px] font-bold tracking-tight text-[#F0F1F1] md:text-[32px] md:leading-[38px]">
+                          Transforming a 21-Year-Old Brand
                         </p>
-                        <div className="inline-block rounded bg-white px-2 py-0.5 text-[#1A1C1C] sm:px-3 sm:py-1">
-                          <span className="font-headline text-[9px] font-semibold tracking-wider uppercase sm:text-xs">
-                            3-Day Summit &bull; Kathmandu Marriott
+                        <div className="inline-block rounded bg-white px-3 py-1 text-[#1A1C1C]">
+                          <span className="font-headline text-xs font-semibold tracking-wider uppercase">
+                            Systems &bull; Leadership &bull; Business Doctor
                           </span>
                         </div>
                       </div>
@@ -362,10 +358,10 @@ export function SummitLandingPage({
                         }}
                         aria-label={
                           heroPlaying
-                            ? "Pause 3-Day Business Summit briefing video"
-                            : "Play 3-Day Business Summit briefing video"
+                            ? "Pause Transforming a 21-Year-Old Brand video"
+                            : "Play Transforming a 21-Year-Old Brand video"
                         }
-                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-16 sm:w-16"
+                        className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-16 sm:w-16"
                       >
                         {heroPlaying ? (
                           <Pause weight="fill" className="size-5 sm:size-7" aria-hidden="true" />
@@ -379,13 +375,30 @@ export function SummitLandingPage({
               )}
             </div>
 
+            {!heroPlaying ? (
+              <div
+                onClick={() => setHeroPlaying(true)}
+                className="cursor-pointer border-t border-white/10 bg-[#0B0F17] px-4 py-3 text-left sm:hidden"
+              >
+                <p className="text-[11px] font-medium text-[#B2C5FF]">
+                  Client Case Study &bull; Mandip Bhusal, Managing Director
+                </p>
+                <p className="mt-0.5 font-display text-lg leading-snug font-bold text-[#F0F1F1]">
+                  Transforming a 21-Year-Old Brand
+                </p>
+                <span className="mt-1.5 inline-block rounded bg-white px-2 py-0.5 font-headline text-[10px] font-semibold tracking-wider text-[#1A1C1C] uppercase">
+                  Systems &bull; Leadership &bull; Business Doctor
+                </span>
+              </div>
+            ) : null}
+
             {heroPlaying ? (
               <div
                 id="hero-video-status"
                 className="flex items-center justify-between border-t border-[#D0D7E2]/30 bg-[#003D9B] px-6 py-2.5 text-white"
               >
                 <span className="text-xs font-semibold tracking-wider uppercase">
-                  Playing: 3-Day Business Summit Testimonials ({SUMMIT_EVENT.briefingDuration})
+                  Playing: Transforming a 21-Year-Old Brand ({SUMMIT_EVENT.briefingDuration})
                 </span>
                 <button
                   type="button"

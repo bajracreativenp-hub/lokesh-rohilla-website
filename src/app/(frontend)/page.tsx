@@ -16,7 +16,7 @@ export default async function HomePage() {
   const heroArtworkSrc = resolveMediaUrl(
     settings.heroPortrait,
     settings.heroArtworkUrl,
-    "/hero-artwork.jpg",
+    "/videos/summit-testimonial-cover.jpg",
   );
 
   const meetPortraitSrc = resolveMediaUrl(
