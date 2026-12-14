@@ -145,6 +145,11 @@ for (const vp of VIEWPORTS) {
     );
     if (vp.w === 1280) {
       await page.screenshot({ path: `${OUT}/modal-1280.png` });
+      await page.click("#reg-phone");
+      await new Promise((r) => setTimeout(r, 1300));
+      report[label].phoneKeepsFocusAcrossTick = await page.evaluate(
+        () => document.activeElement?.id === "reg-phone",
+      );
     }
     await page.keyboard.press("Escape");
     await new Promise((r) => setTimeout(r, 150));
@@ -181,6 +186,9 @@ for (const [label, r] of Object.entries(report)) {
   }
   if ("chatbotOpens" in r && !r.chatbotOpens) failures.push(`${label}: chatbot panel did not open`);
   if ("modalOpens" in r && !r.modalOpens) failures.push(`${label}: registration modal did not open`);
+  if ("phoneKeepsFocusAcrossTick" in r && !r.phoneKeepsFocusAcrossTick) {
+    failures.push(`${label}: #reg-phone lost focus after 1s countdown tick`);
+  }
   if ("modalClosesOnEscape" in r && !r.modalClosesOnEscape) failures.push(`${label}: modal did not close on Escape`);
 }
 

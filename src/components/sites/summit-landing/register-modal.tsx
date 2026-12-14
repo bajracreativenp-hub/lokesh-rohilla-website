@@ -22,6 +22,11 @@ export function SummitRegisterModal({
   const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
 
   const firstInputRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +35,7 @@ export function SummitRegisterModal({
     const t = setTimeout(() => firstInputRef.current?.focus(), 40);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKeyDown);
 
@@ -39,7 +44,7 @@ export function SummitRegisterModal({
       clearTimeout(t);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
