@@ -46,15 +46,6 @@ export const SUMMIT_EVENT = {
   briefingDuration: "02:15",
 } as const;
 
-export const EXPERIENCE_ORGS = [
-  "Hyatt",
-  "Qatar Airways",
-  "Delta Logistics",
-  "SCI Hospital",
-  "CityMall",
-  "Hard Rock",
-] as const;
-
 export const REEL_TABS: { id: ReelCategory; label: string }[] = [
   { id: "all", label: "All Reels (4)" },
   { id: "systems", label: "Systems & Ops (2)" },

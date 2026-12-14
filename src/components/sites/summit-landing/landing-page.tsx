@@ -20,7 +20,6 @@ import {
 import { BusinessHealthChecker } from "@/components/pages/health-checker";
 import type { TestimonialVideoOverride } from "@/components/sections/testimonials";
 import {
-  EXPERIENCE_ORGS,
   FAQ_ITEMS,
   FOUNDER_SECTION,
   REEL_ITEMS,
@@ -32,6 +31,7 @@ import {
 } from "@/components/sites/summit-landing/data";
 import { SummitRegisterModal } from "@/components/sites/summit-landing/register-modal";
 import { SummitAssistant } from "@/components/sites/summit-landing/summit-assistant";
+import { clientLogos } from "@/lib/content";
 
 type Props = {
   heroArtworkSrc?: string;
@@ -357,25 +357,64 @@ export function SummitLandingPage({
       </section>
 
       {/* ===================================================================
-          BAND 2: ORGANIZATIONS STRIP
+          BAND 2: ANIMATED LOGO MARQUEE STRIP
          =================================================================== */}
       <section
         aria-label="Organizations Lokesh Has Worked With"
         className="border-y border-[#D0D7E2] bg-[#F5F7FA] py-6"
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-6 sm:px-8">
+        <div className="mx-auto max-w-6xl px-6 text-center sm:px-8">
           <p className="text-xs font-semibold tracking-widest text-[#434654] uppercase">
             Organizations Lokesh Has Worked With
           </p>
-          <div className="flex w-full flex-wrap items-center justify-center gap-6 md:justify-between">
-            {EXPERIENCE_ORGS.map((org) => (
-              <span
-                key={org}
-                className="font-headline text-sm font-semibold tracking-wider text-[#434654] uppercase"
-              >
-                {org}
-              </span>
-            ))}
+
+          <div
+            role="group"
+            aria-label="Organizations Lokesh Rohilla has worked with"
+            data-marquee=""
+            data-a11y-rest="strip-filters"
+            className="marquee mt-4 py-1"
+          >
+            <div className="marquee-track">
+              {[false, true].map((hidden) => (
+                <ul
+                  key={hidden ? "dup" : "main"}
+                  aria-hidden={hidden || undefined}
+                  className="flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14"
+                >
+                  {clientLogos.map((logo) => {
+                    const [wRaw, hRaw] = logo.spec.split("x");
+                    const w = Number(wRaw) || 240;
+                    const h = Number(hRaw) || 120;
+                    return (
+                      <li key={logo.name} className="group shrink-0">
+                        <div
+                          data-asset-slot="client-logo"
+                          data-asset-spec={logo.spec}
+                          title={logo.name}
+                          className="flex h-14 w-32 items-center justify-center grayscale transition-[filter,transform] duration-300 group-hover:grayscale-0 motion-reduce:transition-none sm:w-36"
+                        >
+                          {logo.src ? (
+                            <Image
+                              src={logo.src}
+                              alt={`${logo.name} logo`}
+                              width={w}
+                              height={h}
+                              loading="eager"
+                              className="h-auto max-h-12 w-auto max-w-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-xs font-bold tracking-tight text-[#434654]">
+                              {logo.name}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ))}
+            </div>
           </div>
         </div>
       </section>
