@@ -1,14 +1,17 @@
-import Link from "next/link";
-
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
 import { PENDING } from "@/lib/content";
-import { footerGroups } from "@/lib/site";
+
+const ON_THIS_PAGE = [
+  { label: "Diagnostic Reels", href: "#reels" },
+  { label: "Client Video Stories", href: "#reviews" },
+  { label: "About Lokesh", href: "#about" },
+  { label: "Summit Q&A", href: "#faq" },
+  { label: "Reserve Your Seat", href: "#contact" },
+] as const;
 
 /**
- * Dark band footer, a near-black closing section. The
- * band class repaints the subtree through the semantic custom properties, so no
- * element needs a dark variant.
+ * Dark editorial footer scoped to landing-page sections while other pages are
+ * temporarily hidden.
  */
 export function Footer() {
   return (
@@ -26,33 +29,51 @@ export function Footer() {
               <span className="text-[0.9375rem] font-extrabold">Lokesh Rohilla</span>
             </div>
             <p className="text-sm leading-relaxed text-ink-muted">
-              Business Consultant, Mentor, Transformation Leader. Helping businesses,
-              leaders, and individuals turn complexity into systems that hold.
+              Business Doctor &amp; Transformation Leader. Helping founders and organizations
+              turn operational complexity into systems that hold.
             </p>
-            <ButtonLink href="/contact" variant="primary" size="md">
-              Work With Lokesh
-            </ButtonLink>
+            <div>
+              <a
+                href="#contact"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-[#B2C5FF] px-6 text-sm font-semibold text-[#1A1C1C] transition-opacity duration-150 hover:opacity-90"
+              >
+                Work With Lokesh
+              </a>
+            </div>
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-3">
-            {footerGroups.map((group) => (
-              <nav key={group.label} aria-label={`Footer ${group.label}`}>
-                <p className="eyebrow mb-4">{group.label}</p>
-                <ul className="flex flex-col gap-3">
-                  {group.items.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        prefetch={false}
-                        className="text-sm text-ink-muted transition-colors duration-200 ease-brand hover:text-accent"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
+          <div className="grid gap-10 sm:grid-cols-2">
+            <nav aria-label="Footer On This Page">
+              <p className="eyebrow mb-4">On This Page</p>
+              <ul className="flex flex-col gap-3">
+                {ON_THIS_PAGE.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="text-sm text-ink-muted transition-colors duration-200 ease-brand hover:text-accent"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div>
+              <p className="eyebrow mb-4">Direct Contact</p>
+              <ul className="flex flex-col gap-3 text-sm text-ink-muted">
+                <li>
+                  <a
+                    href="mailto:connect@lokeshrohilla.com"
+                    className="transition-colors duration-200 ease-brand hover:text-accent"
+                  >
+                    connect@lokeshrohilla.com
+                  </a>
+                </li>
+                <li>Executive Consulting</li>
+                <li>Mon&ndash;Sat &middot; 10:00 AM &ndash; 6:00 PM</li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -62,23 +83,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-hairline pt-8 text-xs text-ink-muted md:flex-row md:items-center md:justify-between">
-          <p>&copy; 2026 Lokesh Rohilla. Business Doctor and The Bookwishes Club are his work.</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link
-              href="/privacy"
-              prefetch={false}
-              className="transition-colors duration-200 hover:text-accent"
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              prefetch={false}
-              className="transition-colors duration-200 hover:text-accent"
-            >
-              Terms &amp; Refund Policy
-            </Link>
-          </div>
+          <p>&copy; 2026 Lokesh Rohilla, Business Doctor. All rights reserved.</p>
         </div>
       </Container>
     </footer>

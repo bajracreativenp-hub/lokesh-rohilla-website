@@ -104,6 +104,9 @@ export const primaryNav = NAV;
 export const SITE_ORIGIN =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://lokeshrohilla.com";
 
+/** Temporary launch flag: hides all public subpages (307 -> /) while keeping /admin and /api live. */
+export const LANDING_ONLY_MODE = true;
+
 /** Shared page width. Used by the container primitive and every section. */
 export const pageMaxWidth = "max-w-[1400px]";
 

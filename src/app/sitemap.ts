@@ -2,12 +2,22 @@ import type { MetadataRoute } from "next";
 
 import { FULL_ESSAYS } from "@/lib/articles";
 import { ROUTES } from "@/lib/ia";
-import { SITE_ORIGIN } from "@/lib/site";
+import { LANDING_ONLY_MODE, SITE_ORIGIN } from "@/lib/site";
 
 /** Routes that are utility/transactional and should never be indexed. */
 const EXCLUDED = new Set(["/cart", "/checkout", "/account"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (LANDING_ONLY_MODE) {
+    return [
+      {
+        url: `${SITE_ORIGIN}/`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 1.0,
+      },
+    ];
+  }
   const staticEntries: MetadataRoute.Sitemap = ROUTES.filter((route) => !EXCLUDED.has(route)).map(
     (route) => ({
       url: `${SITE_ORIGIN}${route}`,

@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -15,8 +14,10 @@ import {
   Pause,
   Play,
   PlayCircle,
+  X,
 } from "@phosphor-icons/react/dist/ssr";
 
+import { BusinessHealthChecker } from "@/components/pages/health-checker";
 import type { TestimonialVideoOverride } from "@/components/sections/testimonials";
 import {
   EXPERIENCE_ORGS,
@@ -58,6 +59,21 @@ export function SummitLandingPage({
   videoOverrides = [],
 }: Props) {
   const [modalOpen, setModalOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+
+  useEffect(() => {
+    if (!quizOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setQuizOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [quizOpen]);
 
   // Live countdown timer — deterministic SSR initial values updated on client mount
   const [countdown, setCountdown] = useState({
@@ -723,13 +739,14 @@ export function SummitLandingPage({
           >
             Find out what is actually slowing your organization down.
           </h2>
-          <Link
-            href="/services/business-consultation#health-checker"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0052CC] shadow-md transition-colors duration-150 hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          <button
+            type="button"
+            onClick={() => setQuizOpen(true)}
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0052CC] shadow-md transition-colors duration-150 hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span>Take a Quiz</span>
             <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
-          </Link>
+          </button>
           <p className="text-[13px] leading-5 text-[#E9F1FF]">
             Start with a diagnostic conversation or take the 3-minute Business Health Check.
           </p>
@@ -922,6 +939,36 @@ export function SummitLandingPage({
           </div>
         </div>
       </section>
+
+      {quizOpen ? (
+        <div
+          id="quiz-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="3-Minute Business Health Check"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/65 p-4 backdrop-blur-[2px]"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuizOpen(false);
+          }}
+        >
+          <div className="relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-lg border border-[#D0D7E2] bg-white p-4 shadow-2xl sm:p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-[#D0D7E2] pb-3">
+              <p className="font-headline text-lg font-semibold text-[#1A1C1C]">
+                3-Minute Business Health Check
+              </p>
+              <button
+                type="button"
+                onClick={() => setQuizOpen(false)}
+                aria-label="Close Business Health Check"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] hover:bg-[#F5F7FA]"
+              >
+                <X weight="bold" className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+            <BusinessHealthChecker />
+          </div>
+        </div>
+      ) : null}
 
       <SummitRegisterModal open={modalOpen} onClose={() => setModalOpen(false)} />
       <SummitAssistant />
