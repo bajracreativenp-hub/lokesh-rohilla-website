@@ -19,22 +19,20 @@ const ON_THIS_PAGE = [
  */
 export function Footer() {
   return (
-    <footer className="band-dark border-t border-white/10 !bg-[#0B1730]">
-      <Container className="py-14 sm:py-16">
+    <footer className="band-dark">
+      <Container className="section-y">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex max-w-md flex-col gap-5">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="grid size-8 shrink-0 place-items-center rounded-md border border-white/20 bg-white/5 text-xs font-bold tracking-wider text-white"
+                className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-[0.8125rem] font-extrabold text-canvas"
               >
                 LR
               </span>
-              <span className="text-[15px] font-semibold tracking-tight text-white">
-                Lokesh Rohilla
-              </span>
+              <span className="text-[0.9375rem] font-extrabold">Lokesh Rohilla</span>
             </div>
-            <p className="text-sm leading-relaxed text-[#B6C2D6]">
+            <p className="text-sm leading-relaxed text-ink-muted">
               Business Doctor &amp; Transformation Leader. Helping founders and organizations
               turn operational complexity into systems that hold.
             </p>
@@ -43,24 +41,22 @@ export function Footer() {
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-white/25 bg-white px-5 text-[13px] font-semibold text-[#0B1730] transition-colors duration-150 hover:bg-[#E8EEFC]"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-[#B2C5FF] px-6 text-sm font-semibold text-[#1A1C1C] transition-opacity duration-150 hover:opacity-90"
               >
-                Message on WhatsApp
+                Contact Us on WhatsApp
               </a>
             </div>
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-2 sm:gap-16">
+          <div className="grid gap-10 sm:grid-cols-2">
             <nav aria-label="Footer On This Page">
-              <p className="mb-4 text-[11px] font-semibold tracking-[0.14em] text-[#9DB8FF] uppercase">
-                On This Page
-              </p>
-              <ul className="flex flex-col gap-2.5">
+              <p className="eyebrow mb-4">On This Page</p>
+              <ul className="flex flex-col gap-3">
                 {ON_THIS_PAGE.map((item) => (
                   <li key={item.href}>
                     <a
                       href={item.href}
-                      className="text-sm text-[#C7D2E4] transition-colors duration-150 hover:text-white"
+                      className="text-sm text-ink-muted transition-colors duration-200 ease-brand hover:text-accent"
                     >
                       {item.label}
                     </a>
@@ -70,16 +66,14 @@ export function Footer() {
             </nav>
 
             <div>
-              <p className="mb-4 text-[11px] font-semibold tracking-[0.14em] text-[#9DB8FF] uppercase">
-                Direct Contact
-              </p>
-              <ul className="flex flex-col gap-2.5 text-sm text-[#C7D2E4]">
+              <p className="eyebrow mb-4">Direct Contact</p>
+              <ul className="flex flex-col gap-3 text-sm text-ink-muted">
                 <li>
                   <a
                     href={WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors duration-150 hover:text-white"
+                    className="transition-colors duration-200 ease-brand hover:text-accent"
                   >
                     WhatsApp: +977 971-4639963
                   </a>
@@ -87,7 +81,7 @@ export function Footer() {
                 <li>
                   <a
                     href="mailto:connect@lokeshrohilla.com"
-                    className="transition-colors duration-150 hover:text-white"
+                    className="transition-colors duration-200 ease-brand hover:text-accent"
                   >
                     connect@lokeshrohilla.com
                   </a>
@@ -99,9 +93,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-7 text-xs text-[#A7B5CC] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-1.5 rounded-card bg-surface px-5 py-4 sm:flex-row sm:items-center sm:gap-3">
+          <span className="eyebrow shrink-0">Contact</span>
+          <p className="text-xs leading-relaxed text-ink-muted">{PENDING.contact}</p>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 border-t border-hairline pt-8 text-xs text-ink-muted md:flex-row md:items-center md:justify-between">
           <p>&copy; 2026 Lokesh Rohilla, Business Doctor. All rights reserved.</p>
-          <p className="text-[#A7B5CC]">{PENDING.contact}</p>
         </div>
       </Container>
     </footer>
