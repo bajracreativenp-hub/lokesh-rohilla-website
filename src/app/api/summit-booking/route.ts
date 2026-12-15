@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPayload } from "payload";
 
 import configPromise from "@payload-config";
+import { normalizeNepaliPhone } from "@/components/sites/summit-landing/data";
 import {
   checkRateLimit,
   getClientIp,
@@ -32,19 +33,26 @@ function parseBooking(raw: unknown): { data?: BookingPayload; error?: string } {
   const body = raw as Record<string, unknown>;
   const honeypot = typeof body.website === "string" ? body.website.trim() : "";
   const name = typeof body.name === "string" ? body.name.replace(/[\r\n]+/g, " ").trim().slice(0, 120) : "";
-  const phone = typeof body.phone === "string" ? body.phone.replace(/[\r\n]+/g, " ").trim().slice(0, 40) : "";
+  const rawPhone = typeof body.phone === "string" ? body.phone.replace(/[\r\n]+/g, " ").trim().slice(0, 40) : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 200) : "";
   const company = typeof body.company === "string" ? body.company.replace(/[\r\n]+/g, " ").trim().slice(0, 160) : "";
-  const rawPass = typeof body.seatPass === "string" ? body.seatPass.trim() : "Executive";
-  const seatPass = ALLOWED_PASSES.has(rawPass) ? rawPass : "Executive";
+  const rawPass = typeof body.seatPass === "string" ? body.seatPass.trim() : "";
 
-  if (!name) return { error: "Please enter your full name." };
-  if (phone.length < 7 || !/^[0-9+\s()-]{7,40}$/.test(phone)) {
-    return { error: "Please enter a valid phone or WhatsApp number." };
+  // Drop bot honeypot submissions before field validation so probes/bots get silent 201
+  if (honeypot) {
+    return { data: { name, phone: rawPhone, email, company, seatPass: "Executive", honeypot } };
+  }
+
+  if (name.length < 2) return { error: "Please enter your full name." };
+  const phone = normalizeNepaliPhone(rawPhone);
+  if (!phone) {
+    return { error: "Please enter a valid Nepali phone number starting with +977 (e.g., +977 98XXXXXXXX)." };
   }
   if (!EMAIL_RE.test(email)) return { error: "Please enter a valid work email address." };
+  if (company.length < 2) return { error: "Please enter your company name and role." };
+  if (!ALLOWED_PASSES.has(rawPass)) return { error: "Please select a valid seat option." };
 
-  return { data: { name, phone, email, company, seatPass, honeypot } };
+  return { data: { name, phone, email, company, seatPass: rawPass, honeypot } };
 }
 
 async function appendToGoogleSheet(booking: BookingPayload): Promise<boolean> {

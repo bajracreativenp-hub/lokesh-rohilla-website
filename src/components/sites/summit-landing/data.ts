@@ -369,6 +369,25 @@ export const CHAT_QUICK_ANSWERS: Record<string, string> = {
     "Business Doctor Office: Khumaltar Height, Civil Homes, Phase IV, Lalitpur. WhatsApp or call us directly at +977 971-4639963.",
 };
 
+const NEPAL_MOBILE_RE = /^9[678]\d{8}$/;
+const NEPAL_LANDLINE_RE = /^(1\d{7}|[2-9]\d{6})$/;
+
+/**
+ * Validates and normalizes a Nepali phone number with the +977 country code.
+ * Accepts mobile (+977 96/97/98XXXXXXXX) and Nepal landlines (+977 1XXXXXXX / 2-9XXXXXX).
+ * Rejects missing +977 or foreign country codes.
+ */
+export function normalizeNepaliPhone(raw: string): string | null {
+  const compact = raw.replace(/[\s()-]+/g, "").trim();
+  if (!compact.startsWith("+977")) return null;
+  let local = compact.slice(4);
+  if (local.startsWith("0")) local = local.slice(1);
+  if (!NEPAL_MOBILE_RE.test(local) && !NEPAL_LANDLINE_RE.test(local)) {
+    return null;
+  }
+  return `+977 ${local}`;
+}
+
 export function resolveYouTubeEmbed(rawUrl?: string): {
   embedUrl: string;
   isDirectVideo: boolean;
