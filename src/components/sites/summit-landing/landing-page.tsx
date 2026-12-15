@@ -920,24 +920,24 @@ export function SummitLandingPage({
         className="subtle-dot-bg bg-white py-12 sm:py-16"
       >
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
-            <div className="md:col-span-5">
+          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 lg:gap-10">
+            <div className="md:col-span-6">
               <div className="overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] shadow-md">
-                <div className="relative aspect-square w-full">
+                <div className="relative aspect-square w-full sm:aspect-[10/11]">
                   <Image
                     src={meetPortraitSrc || "/lokesh-about.jpg"}
                     alt="Lokesh Rohilla — Business Doctor"
                     fill
                     unoptimized
                     loading="eager"
-                    sizes="(min-width: 768px) 520px, 100vw"
+                    sizes="(min-width: 768px) 560px, 100vw"
                     className="object-cover object-center"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col gap-5 sm:gap-6 md:col-span-7">
+            <div className="flex flex-col gap-5 sm:gap-6 md:col-span-6">
               <div>
                 <p className="mb-2 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
                   {FOUNDER_SECTION.eyebrow}
