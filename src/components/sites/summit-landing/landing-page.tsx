@@ -18,7 +18,6 @@ import {
   Pause,
   Phone,
   Play,
-  PlayCircle,
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react/dist/ssr";
@@ -791,7 +790,7 @@ export function SummitLandingPage({
             role="region"
             aria-label="Client video stories"
             tabIndex={0}
-            className="flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-2 scroll-smooth sm:gap-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 scroll-smooth md:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
             {VIDEO_STORIES.map((story) => {
               const override =
@@ -803,29 +802,47 @@ export function SummitLandingPage({
                 <article
                   key={story.id}
                   data-story-card=""
-                  className="flex w-[85%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-xl border border-[#D0D7E2] bg-white shadow-xs transition-shadow duration-200 hover:shadow-md sm:w-[66%] md:w-[44%] lg:w-[38%]"
+                  className="w-[78%] max-w-[290px] shrink-0 snap-start md:w-[calc((100%-3.75rem)/4)] md:max-w-none"
                 >
-                  <div>
-                    <div className="relative aspect-video w-full overflow-hidden bg-[#0B0F17]">
+                  <div
+                    onClick={!isPlaying ? () => setActiveStoryId(story.id) : undefined}
+                    className={`group relative overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-all duration-200 ${
+                      !isPlaying ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-lg" : ""
+                    }`}
+                  >
+                    <div className="relative aspect-square w-full bg-[#0B0F17]">
                       {isPlaying && embed ? (
-                        embed.isDirectVideo ? (
-                          <video
-                            src={embed.embedUrl}
-                            controls
-                            autoPlay
-                            playsInline
-                            className="absolute inset-0 h-full w-full object-cover"
-                          />
-                        ) : (
-                          <iframe
-                            src={embed.embedUrl}
-                            title={story.title}
-                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                            referrerPolicy="strict-origin-when-cross-origin"
-                            allowFullScreen
-                            className="absolute inset-0 h-full w-full border-0 bg-[#0B0F17]"
-                          />
-                        )
+                        <>
+                          {embed.isDirectVideo ? (
+                            <video
+                              src={embed.embedUrl}
+                              controls
+                              autoPlay
+                              playsInline
+                              className="absolute inset-0 h-full w-full object-contain"
+                            />
+                          ) : (
+                            <iframe
+                              src={embed.embedUrl}
+                              title={story.title}
+                              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                              referrerPolicy="strict-origin-when-cross-origin"
+                              allowFullScreen
+                              className="absolute inset-0 h-full w-full border-0 bg-[#0B0F17]"
+                            />
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveStoryId(null);
+                            }}
+                            aria-label={`Close video story: ${story.title}`}
+                            className="absolute top-2.5 right-2.5 z-20 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#0B0F17]/90 text-white ring-1 ring-white/25 transition-colors hover:bg-[#0453CD]"
+                          >
+                            <X weight="bold" className="size-4" aria-hidden="true" />
+                          </button>
+                        </>
                       ) : (
                         <>
                           <Image
@@ -833,67 +850,24 @@ export function SummitLandingPage({
                             alt={story.alt}
                             fill
                             loading="eager"
-                            sizes="(min-width: 1024px) 420px, (min-width: 768px) 44vw, 85vw"
-                            className="object-cover object-center"
+                            draggable={false}
+                            sizes="(min-width: 1024px) 260px, (min-width: 768px) 24vw, 78vw"
+                            className="object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
                           />
-                          <div className="relative z-10 flex items-center justify-between p-3">
-                            <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                              {story.badge}
-                            </span>
-                            <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold text-[#F0F1F1]">
-                              Facebook Video
-                            </span>
-                          </div>
                           <button
                             type="button"
-                            onClick={() =>
-                              setActiveStoryId(isPlaying ? null : story.id)
-                            }
-                            aria-label={`${isPlaying ? "Close" : "Play"} video story: ${story.title}`}
-                            className="absolute right-3 bottom-3 z-10 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveStoryId(story.id);
+                            }}
+                            aria-label={`Play video story: ${story.title}`}
+                            className="absolute top-1/2 left-1/2 z-10 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#0B0F17]/75 text-white shadow-lg ring-2 ring-white/40 backdrop-blur-[2px] transition-all duration-150 group-hover:scale-105 group-hover:bg-[#0453CD] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                           >
-                            {isPlaying ? (
-                              <Pause weight="fill" className="size-5" aria-hidden="true" />
-                            ) : (
-                              <Play weight="fill" className="ml-0.5 size-5" aria-hidden="true" />
-                            )}
+                            <Play weight="fill" className="ml-0.5 size-5" aria-hidden="true" />
                           </button>
                         </>
                       )}
                     </div>
-
-                    <div className="p-5 sm:p-6">
-                      <h3 className="mb-1 font-headline text-lg leading-6 font-semibold text-[#1A1C1C]">
-                        {story.title}
-                      </h3>
-                      <p className="mb-2 text-[13px] font-medium text-[#0453CD]">
-                        {story.orgLabel}
-                      </p>
-                      <p className="line-clamp-3 text-[13px] leading-5 text-pretty text-[#434654]">
-                        {story.summary}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Deep Navy Architectural Card Footer */}
-                  <div className="flex items-center justify-between gap-3 bg-[#0D2B45] px-5 py-3.5 text-[#E9F1FF] sm:px-6 sm:py-4">
-                    <button
-                      type="button"
-                      onClick={() => setActiveStoryId(isPlaying ? null : story.id)}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#E9F1FF] hover:opacity-80"
-                    >
-                      <PlayCircle weight="fill" className="size-4" aria-hidden="true" />
-                      <span>{isPlaying ? "Close Player" : "Play Here"}</span>
-                    </button>
-                    <a
-                      href={story.shareUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#B2C5FF] underline underline-offset-4 hover:text-white"
-                    >
-                      <span>Facebook</span>
-                      <ArrowSquareOut weight="bold" className="size-3.5" aria-hidden="true" />
-                    </a>
                   </div>
                 </article>
               );
