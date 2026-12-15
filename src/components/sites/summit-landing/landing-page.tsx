@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -10,6 +11,7 @@ import {
   CaretLeft,
   CaretRight,
   Clock,
+  Cookie,
   CornersOut,
   EnvelopeSimple,
   MapPin,
@@ -51,8 +53,29 @@ type Props = {
 };
 
 const SEATS_COOKIE_NAME = "lr_seats_remaining";
+const CONSENT_COOKIE_NAME = "lr_cookie_consent";
 const INITIAL_SEATS = 25;
 const MIN_SEATS = 2;
+
+function readConsentCookie(): "accepted" | "essential" | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(
+    new RegExp(`(?:^|;\\s*)${CONSENT_COOKIE_NAME}=(accepted|essential)`),
+  );
+  return match ? (match[1] as "accepted" | "essential") : null;
+}
+
+function writeConsentCookie(choice: "accepted" | "essential") {
+  if (typeof document === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${CONSENT_COOKIE_NAME}=${choice}; Path=/; Max-Age=15552000; SameSite=Lax${secure}`;
+}
+
+function clearSeatsCookie() {
+  if (typeof document === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${SEATS_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
 
 function readSeatsCookie(): number | null {
   if (typeof document === "undefined") return null;
@@ -110,13 +133,23 @@ export function SummitLandingPage({
     };
   }, [quizOpen]);
 
-  // Per-device cookie-tracked seats remaining: starts at 25, drops by 3 or 4 on each revisit
+  // Per-device cookie-tracked seats remaining + cookie consent banner
   const [seatsRemaining, setSeatsRemaining] = useState(INITIAL_SEATS);
+  const [cookiePopupOpen, setCookiePopupOpen] = useState(false);
   const trackedVisitRef = useRef(false);
 
   useEffect(() => {
     if (trackedVisitRef.current) return;
     trackedVisitRef.current = true;
+    const consent = readConsentCookie();
+    if (!consent) {
+      setCookiePopupOpen(true);
+    }
+    if (consent === "essential") {
+      clearSeatsCookie();
+      setSeatsRemaining(INITIAL_SEATS);
+      return;
+    }
     const existing = readSeatsCookie();
     if (existing === null) {
       writeSeatsCookie(INITIAL_SEATS);
@@ -128,6 +161,22 @@ export function SummitLandingPage({
       setSeatsRemaining(next);
     }
   }, []);
+
+  function handleAcceptCookies() {
+    writeConsentCookie("accepted");
+    const existing = readSeatsCookie();
+    if (existing === null) {
+      writeSeatsCookie(seatsRemaining);
+    }
+    setCookiePopupOpen(false);
+  }
+
+  function handleEssentialCookiesOnly() {
+    writeConsentCookie("essential");
+    clearSeatsCookie();
+    setSeatsRemaining(INITIAL_SEATS);
+    setCookiePopupOpen(false);
+  }
 
   // Rotating hero pain-point phrases (2.5s interval, paused under reduced motion)
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -1530,6 +1579,65 @@ export function SummitLandingPage({
             />
           </div>
         </div>
+      ) : null}
+
+      {cookiePopupOpen ? (
+        <aside
+          id="cookie-consent-popup"
+          role="dialog"
+          aria-label="Cookie Preferences"
+          className="fixed inset-x-4 bottom-20 z-40 rounded-xl border border-[#D0D7E2] bg-white p-4 shadow-xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-md sm:p-5"
+        >
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
+              <Cookie weight="fill" className="size-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="font-headline text-sm font-semibold text-[#1A1C1C]">
+                  We Use Cookies
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleEssentialCookiesOnly}
+                  aria-label="Close cookie popup"
+                  className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#434654] transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+                >
+                  <X weight="bold" className="size-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <p className="mt-1 text-xs leading-5 text-[#434654]">
+                We use cookies on this device to remember your preferences and display live
+                early-bird seat availability. See our{" "}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#0052CC] underline underline-offset-2 hover:text-[#003D9B]"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-cookie-accept=""
+                  onClick={handleAcceptCookies}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#0052CC] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
+                >
+                  Accept Cookies
+                </button>
+                <button
+                  type="button"
+                  data-cookie-essential=""
+                  onClick={handleEssentialCookiesOnly}
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white px-4 py-2 text-xs font-semibold text-[#1A1C1C] transition-colors hover:bg-[#F5F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+                >
+                  Essential Only
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
       ) : null}
 
       <SummitRegisterModal open={modalOpen} onClose={() => setModalOpen(false)} />
