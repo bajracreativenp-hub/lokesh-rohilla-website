@@ -5,20 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowSquareOut,
-  Buildings,
   CaretDown,
   CaretLeft,
   CaretRight,
-  Clock,
   CornersOut,
-  EnvelopeSimple,
-  MapPin,
-  Medal,
-  MonitorPlay,
   Pause,
-  Phone,
   Play,
-  PlayCircle,
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react/dist/ssr";
@@ -77,10 +69,10 @@ export function SummitLandingPage({
   const revealProps = reduceMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 18 },
+        initial: { opacity: 0, y: 14 },
         whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.12 as const },
-        transition: { duration: 0.48, ease: EASE_OUT },
+        viewport: { once: true, amount: 0.1 as const },
+        transition: { duration: 0.44, ease: EASE_OUT },
       };
 
   useEffect(() => {
@@ -195,7 +187,7 @@ export function SummitLandingPage({
     const track = reelsTrackRef.current;
     if (!track) return;
     const firstCard = track.querySelector("article");
-    const step = firstCard ? firstCard.offsetWidth + 20 : 320;
+    const step = firstCard ? firstCard.offsetWidth + 24 : 320;
     track.scrollBy({ left: direction * step, behavior: "smooth" });
   }
 
@@ -234,7 +226,7 @@ export function SummitLandingPage({
     const track = reviewsTrackRef.current;
     if (!track) return;
     const firstCard = track.querySelector("article");
-    const step = firstCard ? firstCard.offsetWidth + 20 : 420;
+    const step = firstCard ? firstCard.offsetWidth + 24 : 420;
     track.scrollBy({ left: direction * step, behavior: "smooth" });
   }
 
@@ -242,117 +234,57 @@ export function SummitLandingPage({
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
 
   return (
-    <div className="summit-landing min-h-screen bg-white text-[#1A1C1C]">
+    <div className="summit-landing min-h-screen bg-white text-[#0B1730]">
       {/* ===================================================================
-          BAND 1: STATEMENT HERO — 3-DAY BUSINESS SUMMIT + 1080P HERO VIDEO
+          BAND 1: ASYMMETRIC EDITORIAL HERO + FULL-WIDTH 1080P CASE STUDY
          =================================================================== */}
-      <section
-        aria-labelledby="summit-hero-headline"
-        data-a11y-rest="strip-gradients"
-        className="relative overflow-hidden bg-white bg-gradient-to-b from-[#DAE2FF]/45 via-[#F5F7FA]/50 to-white"
-      >
-        <div className="hero-arch-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-9 pb-10 sm:px-8 sm:pt-12 lg:pt-16">
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.48, ease: EASE_OUT }}
-            className="mb-8 flex flex-col items-center gap-5 text-center sm:gap-6"
+      <section aria-labelledby="summit-hero-headline" className="bg-white">
+        <div className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-8 sm:pt-14 sm:pb-16 lg:pt-16">
+          {/* Top Editorial Metadata Rule */}
+          <div
+            role="status"
+            className="mb-7 flex flex-wrap items-center justify-between gap-2 border-b border-[#0B1730]/12 pb-3.5 text-[11px] font-semibold tracking-[0.14em] text-[#4B5568] uppercase sm:mb-9 sm:text-xs"
           >
-            {/* Dual Summit Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <span
-                role="status"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D0D7E2] bg-[#F5F7FA] px-3.5 py-1.5 text-[11px] font-semibold tracking-wider text-[#0453CD] uppercase sm:px-4 sm:text-xs"
-              >
-                {SUMMIT_EVENT.eyebrow} &bull; {SUMMIT_EVENT.dates}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D0D7E2] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#434654] sm:text-xs">
-                <MapPin weight="regular" className="size-3.5 text-[#0453CD]" aria-hidden="true" />
-                <span>{SUMMIT_EVENT.venue}</span>
-              </span>
-            </div>
+            <span className="text-[#0052CC]">
+              {SUMMIT_EVENT.eyebrow} &middot; {SUMMIT_EVENT.dates}
+            </span>
+            <span>{SUMMIT_EVENT.venue}</span>
+          </div>
 
-            {/* Centered Display Headline & Lead */}
-            <div className="flex max-w-4xl flex-col items-center gap-3.5 sm:gap-4">
+          {/* 12-Column Asymmetric Hero Header */}
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.45, ease: EASE_OUT }}
+            className="mb-10 grid grid-cols-1 items-end gap-8 sm:mb-12 lg:grid-cols-12 lg:gap-10"
+          >
+            {/* Left 7 Cols: Editorial Headline, Lead & Actions */}
+            <div className="flex flex-col gap-5 lg:col-span-7">
               <h1
                 id="summit-hero-headline"
-                className="font-display text-[32px] leading-[38px] font-bold tracking-[-0.75px] text-balance text-[#1A1C1C] md:text-[56px] md:leading-[62px] md:tracking-[-1.5px]"
+                className="font-display text-[36px] leading-[1.08] font-medium tracking-[-0.025em] text-balance text-[#0B1730] sm:text-[48px] lg:text-[56px]"
               >
                 {SUMMIT_EVENT.headlineLead}
-                <span className="text-[#0453CD]">{SUMMIT_EVENT.headlineAccent}</span>
+                <em className="italic text-[#0052CC]">{SUMMIT_EVENT.headlineAccent}</em>
               </h1>
 
-              <p className="max-w-2xl text-base leading-6 text-pretty text-[#434654] sm:text-lg sm:leading-7">
+              <p className="max-w-[56ch] text-[15px] leading-[1.65] text-pretty text-[#4B5568] sm:text-[17px]">
                 Join Business Doctor{" "}
-                <strong className="font-semibold text-[#1A1C1C]">Lokesh Rohilla</strong> live at{" "}
-                <strong className="font-semibold text-[#1A1C1C]">
+                <strong className="font-semibold text-[#0B1730]">Lokesh Rohilla</strong> live at{" "}
+                <strong className="font-semibold text-[#0B1730]">
                   Kathmandu Marriott Hotel
                 </strong>{" "}
-                on <strong className="font-semibold text-[#1A1C1C]">Magh 15, 16 &amp; 17</strong>{" "}
-                for three intensive days of operational diagnosis, systems architecture, and leadership alignment.
+                on <strong className="font-semibold text-[#0B1730]">Magh 15, 16 &amp; 17</strong>{" "}
+                for three intensive days of operational diagnosis, systems architecture, and
+                leadership alignment.
               </p>
-            </div>
 
-            {/* Centered Live Summit Countdown Timer */}
-            <div className="inline-flex max-w-full items-center justify-center rounded-xl border border-[#D0D7E2]/20 bg-[#0B0F17] px-5 py-4 shadow-lg sm:px-8 sm:py-6">
-              <div
-                id="summit-countdown"
-                className="flex items-center justify-center gap-3 text-center sm:gap-4 md:gap-6"
-                aria-label="Countdown to 3-Day Business Summit"
-              >
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.days}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    days
-                  </span>
-                </div>
-                <span className="mb-4 font-display text-xl text-[#788296] sm:mb-5 sm:text-2xl" aria-hidden="true">
-                  :
-                </span>
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.hours}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    hours
-                  </span>
-                </div>
-                <span className="mb-4 font-display text-xl text-[#788296] sm:mb-5 sm:text-2xl" aria-hidden="true">
-                  :
-                </span>
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.mins}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    minutes
-                  </span>
-                </div>
-                <span className="mb-4 font-display text-xl text-[#788296] sm:mb-5 sm:text-2xl" aria-hidden="true">
-                  :
-                </span>
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.secs}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    seconds
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Primary Hero CTA + Direct WhatsApp Contact */}
-            <div className="flex flex-col items-center gap-2.5">
-              <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   data-open-register=""
                   onClick={() => setModalOpen(true)}
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-8 py-3.5 text-sm font-semibold text-white shadow-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#003D9B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] focus-visible:ring-offset-2 sm:py-4"
+                  className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0052CC] px-7 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#003D9B] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
                 >
                   <span>Book Now</span>
                   <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
@@ -361,27 +293,97 @@ export function SummitLandingPage({
                   href={WHATSAPP_CONTACT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D0D7E2] bg-white px-6 py-3.5 text-sm font-semibold text-[#1A1C1C] shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-[#0052CC] hover:text-[#0052CC] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] focus-visible:ring-offset-2 sm:py-4"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-[#0B1730]/18 bg-white px-5 text-sm font-semibold text-[#0B1730] transition-colors duration-150 hover:border-[#0B1730]/45 hover:bg-[#F6F8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
                 >
-                  <WhatsappLogo weight="fill" className="size-4 text-[#16A34A]" aria-hidden="true" />
+                  <WhatsappLogo weight="fill" className="size-4 text-[#15803D]" aria-hidden="true" />
                   <span>WhatsApp Us</span>
                 </a>
               </div>
-              <p className="text-[13px] leading-5 text-[#434654]">
-                Reserve with Rs. 9,999 &bull; Early-bird Rs. 44,999 + VAT (first 25 participants).
+
+              <p className="text-[13px] leading-5 text-[#4B5568]">
+                Reserve with <strong className="font-semibold text-[#0B1730]">Rs. 9,999</strong>{" "}
+                &middot; Early-bird{" "}
+                <strong className="font-semibold text-[#0B1730]">Rs. 44,999 + VAT</strong> (first 25
+                participants).
               </p>
+            </div>
+
+            {/* Right 5 Cols: Architectural Countdown & Cohort Briefing Ledger */}
+            <div className="rounded-lg border border-[#0B1730]/12 bg-[#F6F8FB] p-5 sm:p-6 lg:col-span-5">
+              <div className="flex items-center justify-between border-b border-[#0B1730]/10 pb-3">
+                <span className="text-[11px] font-semibold tracking-[0.14em] text-[#4B5568] uppercase">
+                  Summit Countdown
+                </span>
+                <span className="text-[11px] font-semibold text-[#0052CC]">
+                  Magh 15&ndash;17
+                </span>
+              </div>
+
+              <div
+                id="summit-countdown"
+                aria-label="Countdown to 3-Day Business Summit"
+                className="grid grid-cols-4 divide-x divide-[#0B1730]/10 py-5 text-center"
+              >
+                <div className="px-1">
+                  <span className="block font-display text-[30px] leading-none font-medium tabular-nums text-[#0B1730] sm:text-[36px]">
+                    {countdown.days}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-medium tracking-wider text-[#4B5568] uppercase">
+                    Days
+                  </span>
+                </div>
+                <div className="px-1">
+                  <span className="block font-display text-[30px] leading-none font-medium tabular-nums text-[#0B1730] sm:text-[36px]">
+                    {countdown.hours}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-medium tracking-wider text-[#4B5568] uppercase">
+                    Hours
+                  </span>
+                </div>
+                <div className="px-1">
+                  <span className="block font-display text-[30px] leading-none font-medium tabular-nums text-[#0B1730] sm:text-[36px]">
+                    {countdown.mins}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-medium tracking-wider text-[#4B5568] uppercase">
+                    Mins
+                  </span>
+                </div>
+                <div className="px-1">
+                  <span className="block font-display text-[30px] leading-none font-medium tabular-nums text-[#0B1730] sm:text-[36px]">
+                    {countdown.secs}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] font-medium tracking-wider text-[#4B5568] uppercase">
+                    Secs
+                  </span>
+                </div>
+              </div>
+
+              <dl className="divide-y divide-[#0B1730]/10 border-t border-[#0B1730]/10 text-[13px]">
+                <div className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-[#4B5568]">Seat Reservation</dt>
+                  <dd className="font-semibold tabular-nums text-[#0B1730]">Rs. 9,999</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 py-2.5">
+                  <dt className="text-[#4B5568]">Early-Bird (First 25)</dt>
+                  <dd className="font-semibold tabular-nums text-[#0052CC]">Rs. 44,999 + VAT</dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-4 pt-2.5">
+                  <dt className="text-[#4B5568]">Demo Guarantee</dt>
+                  <dd className="text-right font-semibold text-[#0B1730]">100% Refundable</dd>
+                </div>
+              </dl>
             </div>
           </motion.div>
 
-          {/* Full-Width 16:9 1080p Full HD Client Transformation Video */}
+          {/* Clean Unobstructed 16:9 1080p Client Transformation Film */}
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={
-              reduceMotion ? { duration: 0 } : { duration: 0.52, delay: 0.08, ease: EASE_OUT }
+              reduceMotion ? { duration: 0 } : { duration: 0.48, delay: 0.06, ease: EASE_OUT }
             }
             data-asset-slot="Hero artwork"
-            className="relative w-full overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-xl"
+            className="overflow-hidden rounded-lg border border-[#0B1730]/12 bg-[#0B1730]"
           >
             <div
               className={`relative aspect-video w-full ${!heroPlaying ? "cursor-pointer" : ""}`}
@@ -396,7 +398,7 @@ export function SummitLandingPage({
                     autoPlay
                     playsInline
                     preload="metadata"
-                    className="absolute inset-0 h-full w-full bg-[#0B0F17] object-contain"
+                    className="absolute inset-0 h-full w-full bg-[#0B1730] object-contain"
                   />
                 ) : (
                   <iframe
@@ -410,115 +412,83 @@ export function SummitLandingPage({
                 )
               ) : (
                 <>
-                  {/* Full-bleed real video cover frame */}
-                  <div className="absolute inset-0">
-                    <Image
-                      src={heroCoverSrc}
-                      alt="Transforming a 21-Year-Old Brand — Business Doctor client case study"
-                      fill
-                      priority
-                      sizes="(min-width: 1024px) 1080px, 100vw"
-                      className="object-cover object-center transition-transform duration-500 hover:scale-[1.01]"
-                    />
-                  </div>
+                  <Image
+                    src={heroCoverSrc}
+                    alt="Transforming a 21-Year-Old Brand — Business Doctor client case study"
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 1152px, 100vw"
+                    className="object-cover object-center transition-transform duration-500 hover:scale-[1.01]"
+                  />
 
-                  {/* Editorial Overlay Copy — solid dark panels behind text for deterministic WCAG contrast */}
-                  <div className="relative z-10 flex h-full flex-col justify-between p-3 text-left sm:p-8">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#003D9B] px-3 py-1 text-[10px] font-semibold tracking-wider text-white uppercase sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs">
-                        <MonitorPlay weight="regular" className="size-3.5 sm:size-4" aria-hidden="true" />
-                        <span>Client Transformation &bull; {SUMMIT_EVENT.briefingDuration}</span>
-                      </span>
-                    </div>
+                  {/* Minimal unobstructed play affordance */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1730]/55 via-transparent to-transparent" />
 
-                    <div className="flex items-end justify-end gap-3 sm:justify-between sm:gap-4">
-                      <div className="hidden rounded-lg bg-[#0B0F17] p-5 sm:block sm:max-w-lg">
-                        <p className="mb-1 text-sm font-medium text-[#B2C5FF]">
-                          Client Case Study &bull; Mandip Bhusal, Managing Director
-                        </p>
-                        <p className="mb-2.5 font-display text-[26px] leading-[32px] font-bold tracking-tight text-[#F0F1F1] md:text-[32px] md:leading-[38px]">
-                          Transforming a 21-Year-Old Brand
-                        </p>
-                        <div className="inline-block rounded bg-white px-3 py-1 text-[#1A1C1C]">
-                          <span className="font-headline text-xs font-semibold tracking-wider uppercase">
-                            Systems &bull; Leadership &bull; Business Doctor
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        id="hero-play-btn"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setHeroPlaying((v) => !v);
-                        }}
-                        aria-label={
-                          heroPlaying
-                            ? "Pause Transforming a 21-Year-Old Brand video"
-                            : "Play Transforming a 21-Year-Old Brand video"
-                        }
-                        className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-16 sm:w-16"
-                      >
-                        {heroPlaying ? (
-                          <Pause weight="fill" className="size-5 sm:size-7" aria-hidden="true" />
-                        ) : (
-                          <Play weight="fill" className="ml-0.5 size-5 sm:size-7" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
+                  <div className="absolute right-4 bottom-4 z-10 sm:right-6 sm:bottom-6">
+                    <button
+                      id="hero-play-btn"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHeroPlaying((v) => !v);
+                      }}
+                      aria-label={
+                        heroPlaying
+                          ? "Pause Transforming a 21-Year-Old Brand video"
+                          : "Play Transforming a 21-Year-Old Brand video"
+                      }
+                      className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg bg-[#0B1730] px-4 py-3 text-xs font-semibold text-white shadow-lg ring-1 ring-white/20 transition-colors duration-150 hover:bg-[#0052CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:px-5 sm:py-3.5 sm:text-sm"
+                    >
+                      {heroPlaying ? (
+                        <Pause weight="fill" className="size-4" aria-hidden="true" />
+                      ) : (
+                        <Play weight="fill" className="size-4" aria-hidden="true" />
+                      )}
+                      <span>Watch Case Study &middot; {SUMMIT_EVENT.briefingDuration}</span>
+                    </button>
                   </div>
                 </>
               )}
             </div>
 
-            {!heroPlaying ? (
-              <div
-                onClick={() => setHeroPlaying(true)}
-                className="cursor-pointer border-t border-white/10 bg-[#0B0F17] px-4 py-3 text-left sm:hidden"
-              >
-                <p className="text-[11px] font-medium text-[#B2C5FF]">
-                  Client Case Study &bull; Mandip Bhusal, Managing Director
+            {/* Architectural Editorial Caption Bar (Cleanly Separated From Media) */}
+            <div className="flex flex-col justify-between gap-2 border-t border-white/10 bg-[#0B1730] px-5 py-4 text-[#F4F6FA] sm:flex-row sm:items-center sm:px-6">
+              <div>
+                <p className="text-[11px] font-semibold tracking-[0.12em] text-[#9DB8FF] uppercase">
+                  Client Case Study &middot; Mandip Bhusal, Managing Director
                 </p>
-                <p className="mt-0.5 font-display text-lg leading-snug font-bold text-[#F0F1F1]">
+                <p className="mt-0.5 font-headline text-base font-semibold text-white sm:text-lg">
                   Transforming a 21-Year-Old Brand
                 </p>
-                <span className="mt-1.5 inline-block rounded bg-white px-2 py-0.5 font-headline text-[10px] font-semibold tracking-wider text-[#1A1C1C] uppercase">
-                  Systems &bull; Leadership &bull; Business Doctor
-                </span>
               </div>
-            ) : null}
-
-            {heroPlaying ? (
-              <div
-                id="hero-video-status"
-                className="flex items-center justify-between border-t border-[#D0D7E2]/30 bg-[#003D9B] px-4 py-2.5 text-white sm:px-6"
-              >
-                <span className="text-xs font-semibold tracking-wider uppercase">
-                  Playing: Transforming a 21-Year-Old Brand ({SUMMIT_EVENT.briefingDuration})
-                </span>
+              {heroPlaying ? (
                 <button
+                  id="hero-video-status"
                   type="button"
                   onClick={() => setHeroPlaying(false)}
-                  className="cursor-pointer text-xs font-semibold underline underline-offset-4 hover:opacity-80"
+                  className="self-start cursor-pointer text-xs font-semibold text-[#9DB8FF] underline underline-offset-4 hover:text-white sm:self-auto"
                 >
                   Close Video
                 </button>
-              </div>
-            ) : null}
+              ) : (
+                <span className="text-xs font-medium text-[#B6C2D6]">
+                  Systems &middot; Leadership &middot; Business Doctor
+                </span>
+              )}
+            </div>
           </motion.div>
         </div>
       </section>
 
       {/* ===================================================================
-          BAND 2: ANIMATED LOGO MARQUEE STRIP
+          BAND 2: CLIENT ORGANIZATIONS MARQUEE STRIP
          =================================================================== */}
       <section
         aria-label="Organizations Lokesh Has Worked With"
-        className="border-y border-[#D0D7E2] bg-[#F5F7FA] py-6"
+        className="border-y border-[#0B1730]/10 bg-[#F6F8FB] py-7"
       >
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-8">
-          <p className="text-xs font-semibold tracking-widest text-[#434654] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.16em] text-[#4B5568] uppercase">
             Organizations Lokesh Has Worked With
           </p>
 
@@ -558,7 +528,7 @@ export function SummitLandingPage({
                               className="h-auto max-h-12 w-auto max-w-full object-contain"
                             />
                           ) : (
-                            <span className="text-xs font-bold tracking-tight text-[#434654]">
+                            <span className="text-xs font-bold tracking-tight text-[#4B5568]">
                               {logo.name}
                             </span>
                           )}
@@ -574,37 +544,34 @@ export function SummitLandingPage({
       </section>
 
       {/* ===================================================================
-          BAND 3: SWIPEABLE HIGH-QUALITY DIAGNOSTIC REELS CAROUSEL
+          BAND 3: DIAGNOSTIC REELS (MEDIA SEPARATED FROM METADATA)
          =================================================================== */}
-      <section
-        id="reels"
-        aria-labelledby="reels-headline"
-        data-a11y-rest="strip-gradients"
-        className="subtle-dot-bg bg-white py-12 sm:py-16"
-      >
+      <section id="reels" aria-labelledby="reels-headline" className="bg-white py-14 sm:py-20">
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="mb-7 flex flex-col justify-between gap-5 border-b border-[#D0D7E2] pb-6 md:mb-8 md:flex-row md:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-6 border-b border-[#0B1730]/10 pb-6 md:flex-row md:items-end">
             <div>
-              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
+              <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-[#0052CC] uppercase">
                 Field Notes In Motion
               </p>
               <h2
                 id="reels-headline"
-                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+                className="font-display text-[32px] leading-[1.12] font-medium tracking-[-0.02em] text-[#0B1730] md:text-[42px]"
               >
                 Diagnostic Reels
               </h2>
             </div>
+
             <div className="flex flex-col gap-4 md:items-end">
-              <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654] md:text-right">
-                Real client breakthroughs from Business Doctor transformations—swipe left or right and tap any reel to watch in HD.
+              <p className="max-w-md text-[15px] leading-relaxed text-pretty text-[#4B5568] md:text-right">
+                Real client breakthroughs from Business Doctor transformations—swipe left or right
+                and tap any reel to watch full screen in HD.
               </p>
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => scrollReels(-1)}
                   aria-label="Swipe reels left"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors duration-150 hover:bg-[#EEF2F6] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#0B1730]/15 bg-white text-[#0B1730] transition-colors duration-150 hover:border-[#0B1730]/40 hover:bg-[#F6F8FB] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
                 >
                   <CaretLeft weight="bold" className="size-4" aria-hidden="true" />
                 </button>
@@ -612,7 +579,7 @@ export function SummitLandingPage({
                   type="button"
                   onClick={() => scrollReels(1)}
                   aria-label="Swipe reels right"
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors duration-150 hover:bg-[#EEF2F6] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD]"
+                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#0B1730]/15 bg-white text-[#0B1730] transition-colors duration-150 hover:border-[#0B1730]/40 hover:bg-[#F6F8FB] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
                 >
                   <CaretRight weight="bold" className="size-4" aria-hidden="true" />
                 </button>
@@ -620,119 +587,111 @@ export function SummitLandingPage({
             </div>
           </div>
 
-          {/* Pill Category Tabs */}
-          <div>
-            <div
-              role="tablist"
-              aria-label="Reel categories"
-              className="mb-6 flex flex-wrap items-center gap-2 sm:mb-8"
-            >
-              {REEL_TABS.map((tab) => {
-                const selected = activeTab === tab.id;
-                return (
+          {/* Understated Editorial Underline Tabs (Zero Pill Clutter) */}
+          <div
+            role="tablist"
+            aria-label="Reel categories"
+            className="mb-8 flex flex-wrap items-center gap-6 border-b border-[#0B1730]/10"
+          >
+            {REEL_TABS.map((tab) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${tab.id}`}
+                  aria-selected={selected}
+                  aria-controls="reel-player-stage"
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`relative -mb-px cursor-pointer border-b-2 pb-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] ${
+                    selected
+                      ? "border-[#0052CC] text-[#0052CC]"
+                      : "border-transparent text-[#4B5568] hover:text-[#0B1730]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Horizontal Swipeable 9:16 HD Reels — Clean Unobstructed Frame + Editorial Caption Below */}
+          <div
+            ref={reelsTrackRef}
+            id="reel-player-stage"
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+            tabIndex={0}
+            onMouseDown={onReelsMouseDown}
+            onMouseMove={onReelsMouseMove}
+            onMouseUp={onReelsMouseEnd}
+            onMouseLeave={onReelsMouseEnd}
+            className="flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto pb-2 scroll-smooth select-none cursor-grab active:cursor-grabbing sm:gap-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {visibleReels.map((reel) => (
+              <article
+                key={reel.id}
+                data-reel-item=""
+                className="flex w-[78%] max-w-[290px] shrink-0 snap-start flex-col sm:w-[272px] sm:max-w-none md:w-[282px]"
+              >
+                <div
+                  onClick={() => setPlayingReelId(reel.id)}
+                  className="group relative aspect-[9/16] w-full cursor-pointer overflow-hidden rounded-lg border border-[#0B1730]/12 bg-[#0B1730]"
+                >
+                  <Image
+                    src={reel.imageSrc}
+                    alt={`${reel.speakerName} (${reel.speakerRole}) — ${reel.title}`}
+                    fill
+                    loading="eager"
+                    draggable={false}
+                    sizes="(min-width: 768px) 282px, 78vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+
+                  <span className="absolute top-3 right-3 z-10 rounded bg-[#0B1730] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                    {reel.duration}
+                  </span>
+
                   <button
-                    key={tab.id}
                     type="button"
-                    role="tab"
-                    id={`tab-${tab.id}`}
-                    aria-selected={selected}
-                    aria-controls="reel-player-stage"
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => handleSelectTab(tab.id)}
-                    className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] sm:px-5 sm:py-2.5 ${
-                      selected
-                        ? "bg-[#0052CC] text-white"
-                        : "border border-[#D0D7E2] bg-white text-[#1A1C1C] hover:bg-[#F5F7FA]"
-                    }`}
+                    data-reel-play=""
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPlayingReelId(reel.id);
+                    }}
+                    aria-label={`Play ${reel.title} by ${reel.speakerName}`}
+                    className="absolute right-3 bottom-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#0B1730] text-white shadow-lg ring-1 ring-white/25 transition-all duration-150 group-hover:bg-[#0052CC] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
-                    {tab.label}
+                    <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
                   </button>
-                );
-              })}
-            </div>
+                </div>
 
-            {/* Horizontal Left-to-Right Swipeable 9:16 HD Reels Track */}
-            <div
-              ref={reelsTrackRef}
-              id="reel-player-stage"
-              role="tabpanel"
-              aria-labelledby={`tab-${activeTab}`}
-              tabIndex={0}
-              onMouseDown={onReelsMouseDown}
-              onMouseMove={onReelsMouseMove}
-              onMouseUp={onReelsMouseEnd}
-              onMouseLeave={onReelsMouseEnd}
-              className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-3 scroll-smooth select-none cursor-grab active:cursor-grabbing sm:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {visibleReels.map((reel) => {
-                return (
-                  <article
-                    key={reel.id}
-                    data-reel-item=""
-                    className="w-[80%] max-w-[295px] shrink-0 snap-start sm:w-[285px] sm:max-w-none md:w-[300px]"
-                  >
-                    <div
+                {/* Editorial Speaker Attribution & Title Cleanly Below the Frame */}
+                <div className="pt-3.5">
+                  <p className="text-[11px] font-semibold tracking-[0.12em] text-[#0052CC] uppercase">
+                    {reel.categoryLabel}
+                  </p>
+                  <h3 className="mt-1 font-headline text-[16px] leading-snug font-semibold text-[#0B1730]">
+                    <button
+                      type="button"
                       onClick={() => setPlayingReelId(reel.id)}
-                      className="group relative cursor-pointer overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                      className="cursor-pointer text-left transition-colors hover:text-[#0052CC] focus-visible:outline-none focus-visible:underline"
                     >
-                      <div className="relative flex aspect-[9/16] w-full flex-col justify-between">
-                        <Image
-                          src={reel.imageSrc}
-                          alt={`${reel.speakerName} (${reel.speakerRole}) — ${reel.title}`}
-                          fill
-                          loading="eager"
-                          draggable={false}
-                          sizes="(min-width: 768px) 300px, 80vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                        />
-
-                        {/* Top Metadata Pills */}
-                        <div className="relative z-10 flex items-center justify-between p-3.5">
-                          <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                            {reel.categoryLabel}
-                          </span>
-                          <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F0F1F1]">
-                            {reel.duration}
-                          </span>
-                        </div>
-
-                        {/* Bottom Solid Plate with Speaker Name, Role & Title */}
-                        <div className="relative z-10 mt-auto bg-[#0B0F17] p-4 text-[#F0F1F1]">
-                          <div className="flex items-end justify-between gap-3">
-                            <div className="min-w-0">
-                              <p
-                                data-reel-speaker=""
-                                className="truncate text-xs font-bold tracking-wide text-[#B2C5FF] uppercase"
-                              >
-                                {reel.speakerName}
-                              </p>
-                              <p className="mb-1.5 truncate text-[11px] font-medium text-[#D0D7E2]">
-                                {reel.speakerRole}
-                              </p>
-                              <h3 className="font-headline text-base leading-snug font-semibold text-[#F0F1F1]">
-                                {reel.title}
-                              </h3>
-                            </div>
-                            <button
-                              type="button"
-                              data-reel-play=""
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setPlayingReelId(reel.id);
-                              }}
-                              aria-label={`Play ${reel.title} by ${reel.speakerName}`}
-                              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+                      {reel.title}
+                    </button>
+                  </h3>
+                  <p
+                    data-reel-speaker=""
+                    className="mt-1.5 text-[13px] font-semibold text-[#0B1730]"
+                  >
+                    {reel.speakerName}
+                  </p>
+                  <p className="text-xs text-[#4B5568]">{reel.speakerRole}</p>
+                </div>
+              </article>
+            ))}
           </div>
         </motion.div>
       </section>
@@ -743,17 +702,17 @@ export function SummitLandingPage({
       <section
         id="reviews"
         aria-labelledby="reviews-headline"
-        className="border-t border-[#D0D7E2] bg-[#F5F7FA] py-12 sm:py-16"
+        className="border-t border-[#0B1730]/10 bg-[#F6F8FB] py-14 sm:py-20"
       >
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="mb-7 flex flex-col justify-between gap-5 md:mb-8 md:flex-row md:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
-                Video Stories &amp; Client Outcomes &bull; {VIDEO_STORIES.length} Videos
+              <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-[#0052CC] uppercase">
+                Video Stories &amp; Client Outcomes &middot; {VIDEO_STORIES.length} Videos
               </p>
               <h2
                 id="reviews-headline"
-                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-balance text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+                className="font-display text-[32px] leading-[1.12] font-medium tracking-[-0.02em] text-balance text-[#0B1730] md:text-[42px]"
               >
                 Stories From People &amp; Organizations I&apos;ve Worked With
               </h2>
@@ -764,7 +723,7 @@ export function SummitLandingPage({
                 type="button"
                 onClick={() => scrollReviews(-1)}
                 aria-label="Scroll videos left"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors duration-150 hover:bg-[#EEF2F6] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD]"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#0B1730]/15 bg-white text-[#0B1730] transition-colors duration-150 hover:border-[#0B1730]/40 hover:bg-[#EDF1F7] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
               >
                 <CaretLeft weight="bold" className="size-4" aria-hidden="true" />
               </button>
@@ -772,7 +731,7 @@ export function SummitLandingPage({
                 type="button"
                 onClick={() => scrollReviews(1)}
                 aria-label="Scroll videos right"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#D0D7E2] bg-white text-[#1A1C1C] transition-colors duration-150 hover:bg-[#EEF2F6] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD]"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#0B1730]/15 bg-white text-[#0B1730] transition-colors duration-150 hover:border-[#0B1730]/40 hover:bg-[#EDF1F7] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
               >
                 <CaretRight weight="bold" className="size-4" aria-hidden="true" />
               </button>
@@ -796,10 +755,10 @@ export function SummitLandingPage({
                 <article
                   key={story.id}
                   data-story-card=""
-                  className="flex w-[85%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-xl border border-[#D0D7E2] bg-white shadow-xs transition-shadow duration-200 hover:shadow-md sm:w-[66%] md:w-[44%] lg:w-[38%]"
+                  className="flex w-[85%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-lg border border-[#0B1730]/10 bg-white sm:w-[66%] md:w-[44%] lg:w-[37%]"
                 >
                   <div>
-                    <div className="relative aspect-video w-full overflow-hidden bg-[#0B0F17]">
+                    <div className="relative aspect-video w-full overflow-hidden bg-[#0B1730]">
                       {isPlaying && embed ? (
                         embed.isDirectVideo ? (
                           <video
@@ -816,7 +775,7 @@ export function SummitLandingPage({
                             allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                             referrerPolicy="strict-origin-when-cross-origin"
                             allowFullScreen
-                            className="absolute inset-0 h-full w-full border-0 bg-[#0B0F17]"
+                            className="absolute inset-0 h-full w-full border-0 bg-[#0B1730]"
                           />
                         )
                       ) : (
@@ -829,26 +788,16 @@ export function SummitLandingPage({
                             sizes="(min-width: 1024px) 420px, (min-width: 768px) 44vw, 85vw"
                             className="object-cover object-center"
                           />
-                          <div className="relative z-10 flex items-center justify-between p-3">
-                            <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                              {story.badge}
-                            </span>
-                            <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold text-[#F0F1F1]">
-                              Facebook Video
-                            </span>
-                          </div>
                           <button
                             type="button"
-                            onClick={() =>
-                              setActiveStoryId(isPlaying ? null : story.id)
-                            }
+                            onClick={() => setActiveStoryId(isPlaying ? null : story.id)}
                             aria-label={`${isPlaying ? "Close" : "Play"} video story: ${story.title}`}
-                            className="absolute right-3 bottom-3 z-10 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                            className="absolute right-3 bottom-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#0B1730] text-white shadow-lg ring-1 ring-white/25 transition-colors duration-150 hover:bg-[#0052CC] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                           >
                             {isPlaying ? (
-                              <Pause weight="fill" className="size-5" aria-hidden="true" />
+                              <Pause weight="fill" className="size-4" aria-hidden="true" />
                             ) : (
-                              <Play weight="fill" className="ml-0.5 size-5" aria-hidden="true" />
+                              <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
                             )}
                           </button>
                         </>
@@ -856,33 +805,33 @@ export function SummitLandingPage({
                     </div>
 
                     <div className="p-5 sm:p-6">
-                      <h3 className="mb-1 font-headline text-lg leading-6 font-semibold text-[#1A1C1C]">
+                      <p className="text-[11px] font-semibold tracking-[0.12em] text-[#0052CC] uppercase">
+                        {story.badge}
+                      </p>
+                      <h3 className="mt-1.5 font-headline text-[17px] leading-snug font-semibold text-[#0B1730]">
                         {story.title}
                       </h3>
-                      <p className="mb-2 text-[13px] font-medium text-[#0453CD]">
-                        {story.orgLabel}
-                      </p>
-                      <p className="line-clamp-3 text-[13px] leading-5 text-pretty text-[#434654]">
+                      <p className="mt-2 line-clamp-3 text-[13.5px] leading-[1.6] text-pretty text-[#4B5568]">
                         {story.summary}
                       </p>
                     </div>
                   </div>
 
-                  {/* Deep Navy Architectural Card Footer */}
-                  <div className="flex items-center justify-between gap-3 bg-[#0D2B45] px-5 py-3.5 text-[#E9F1FF] sm:px-6 sm:py-4">
+                  {/* Clean Hairline Editorial Action Row (No Heavy Dark Slab) */}
+                  <div className="flex items-center justify-between gap-3 border-t border-[#0B1730]/10 px-5 py-3.5 sm:px-6">
                     <button
                       type="button"
                       onClick={() => setActiveStoryId(isPlaying ? null : story.id)}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#E9F1FF] hover:opacity-80"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-[#0B1730] transition-colors hover:text-[#0052CC]"
                     >
-                      <PlayCircle weight="fill" className="size-4" aria-hidden="true" />
+                      <Play weight="fill" className="size-3.5 text-[#0052CC]" aria-hidden="true" />
                       <span>{isPlaying ? "Close Player" : "Play Here"}</span>
                     </button>
                     <a
                       href={story.shareUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#B2C5FF] underline underline-offset-4 hover:text-white"
+                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#4B5568] transition-colors hover:text-[#0052CC]"
                     >
                       <span>Facebook</span>
                       <ArrowSquareOut weight="bold" className="size-3.5" aria-hidden="true" />
@@ -896,52 +845,60 @@ export function SummitLandingPage({
       </section>
 
       {/* ===================================================================
-          BAND 5: MID-PAGE ROYAL-BLUE DIAGNOSTIC CTA BAND
+          BAND 5: QUIET ARCHITECTURAL DIAGNOSTIC ASSESSMENT BAND
          =================================================================== */}
       <section
         id="diagnostic"
         aria-labelledby="diagnostic-headline"
-        data-a11y-rest="strip-gradients"
-        className="relative overflow-hidden border-y border-[#003D9B] bg-[#0052CC] bg-gradient-to-r from-[#003D9B] via-[#0052CC] to-[#0D2B45] py-9 text-white sm:py-10"
+        className="border-t border-[#0B1730]/10 bg-white py-12 sm:py-16"
       >
-        <div className="vip-dark-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-        <motion.div
-          {...revealProps}
-          className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 text-center sm:px-8"
-        >
-          <h2
-            id="diagnostic-headline"
-            className="font-headline text-2xl leading-[30px] font-semibold tracking-[-0.25px] text-balance text-white"
-          >
-            Find out what is actually slowing your organization down.
-          </h2>
-          <button
-            type="button"
-            onClick={() => setQuizOpen(true)}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0052CC] shadow-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#F5F7FA] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <span>Take a Quiz</span>
-            <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
-          </button>
-          <p className="text-[13px] leading-5 text-[#E9F1FF]">
-            Start with a diagnostic conversation or take the 3-minute Business Health Check.
-          </p>
+        <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="flex flex-col justify-between gap-6 rounded-lg border border-[#0B1730]/12 border-l-[3px] border-l-[#0052CC] bg-[#F6F8FB] p-6 sm:p-9 lg:flex-row lg:items-center lg:gap-10">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#0052CC] uppercase">
+                Diagnostic Assessment &middot; 3 Minutes
+              </p>
+              <h2
+                id="diagnostic-headline"
+                className="mt-2 font-display text-[26px] leading-[1.18] font-medium tracking-[-0.02em] text-balance text-[#0B1730] sm:text-[34px]"
+              >
+                Find out what is actually slowing your organization down.
+              </h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#4B5568]">
+                Answer 10 focused operational questions to score your systems, delegation, and
+                leadership clarity out of 40.
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-start gap-2 lg:items-end">
+              <button
+                type="button"
+                onClick={() => setQuizOpen(true)}
+                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0B1730] px-7 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#0052CC] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
+              >
+                <span>Take a Quiz</span>
+                <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
+              </button>
+              <span className="text-xs font-medium text-[#4B5568]">
+                Complimentary &middot; Instant score out of 40
+              </span>
+            </div>
+          </div>
         </motion.div>
       </section>
 
       {/* ===================================================================
-          BAND 6: ABOUT / BIO SPLIT SECTION (INTRODUCING LOKESH SIR)
+          BAND 6: MEET LOKESH ROHILLA (#about — EDITORIAL PROFILE)
          =================================================================== */}
       <section
         id="about"
         aria-labelledby="founder-headline"
-        data-a11y-rest="strip-gradients"
-        className="subtle-dot-bg bg-white py-12 sm:py-16"
+        className="border-t border-[#0B1730]/10 bg-white py-14 sm:py-20"
       >
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+          <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 lg:gap-12">
             <div className="md:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] shadow-md">
+              <div className="overflow-hidden rounded-lg border border-[#0B1730]/12 bg-[#F6F8FB]">
                 <div className="relative aspect-[4/3] w-full sm:aspect-[4/4]">
                   <Image
                     src={meetPortraitSrc || "/lokesh-about.jpg"}
@@ -955,52 +912,50 @@ export function SummitLandingPage({
               </div>
             </div>
 
-            <div className="flex flex-col gap-5 sm:gap-6 md:col-span-7">
+            <div className="flex flex-col gap-6 md:col-span-7">
               <div>
-                <p className="mb-2 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
+                <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-[#0052CC] uppercase">
                   {FOUNDER_SECTION.eyebrow}
                 </p>
                 <h2
                   id="founder-headline"
-                  className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-balance text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+                  className="font-display text-[32px] leading-[1.12] font-medium tracking-[-0.02em] text-balance text-[#0B1730] md:text-[42px]"
                 >
                   {FOUNDER_SECTION.headlineLead}
-                  <span className="text-[#0453CD]">{FOUNDER_SECTION.headlineAccent}</span>
+                  <em className="italic text-[#0052CC]">{FOUNDER_SECTION.headlineAccent}</em>
                 </h2>
               </div>
 
-              <p className="text-[15px] leading-6 text-pretty text-[#434654]">
+              <p className="max-w-[60ch] text-[15.5px] leading-[1.7] text-pretty text-[#4B5568]">
                 {FOUNDER_SECTION.bio}
               </p>
 
-              <blockquote className="rounded-r border-l-2 border-[#0453CD] bg-[#F5F7FA] px-5 py-4 sm:px-6">
-                <p className="font-headline text-base leading-6 font-semibold text-pretty text-[#1A1C1C] sm:text-lg">
-                  {FOUNDER_SECTION.quoteLead}
-                  <span className="text-[#0453CD]">{FOUNDER_SECTION.quoteAccent}</span>
+              {/* Editorial Pull-Quote (No Heavy Box) */}
+              <blockquote className="border-l-2 border-[#0052CC] pl-5">
+                <p className="font-display text-[20px] leading-[1.4] font-normal italic text-pretty text-[#0B1730] sm:text-[22px]">
+                  &ldquo;{FOUNDER_SECTION.quoteLead}
+                  <span className="not-italic font-medium text-[#0052CC]">
+                    {FOUNDER_SECTION.quoteAccent}
+                  </span>
+                  &rdquo;
                 </p>
               </blockquote>
 
-              <div className="grid grid-cols-2 gap-3 pt-1 sm:gap-4">
-                <div className="rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] p-4">
-                  <span className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded bg-[#DAE2FF] text-[#0052CC]">
-                    <Medal weight="regular" className="size-5" aria-hidden="true" />
-                  </span>
-                  <p className="mb-1 font-display text-xl font-semibold text-[#0052CC] sm:text-2xl">
+              {/* Hairline-Divided Editorial Stat Ledger (Zero Nested Boxes / Icon Tiles) */}
+              <div className="grid grid-cols-2 divide-x divide-[#0B1730]/12 border-y border-[#0B1730]/12 py-5">
+                <div className="pr-5">
+                  <p className="font-display text-[32px] leading-none font-medium tabular-nums text-[#0B1730] sm:text-[38px]">
                     {FOUNDER_SECTION.stats[0].value}
                   </p>
-                  <p className="text-xs font-semibold text-[#434654]">
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-[#4B5568] sm:text-[13px]">
                     {FOUNDER_SECTION.stats[0].label}
                   </p>
                 </div>
-
-                <div className="rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] p-4">
-                  <span className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded bg-[#DAE2FF] text-[#0052CC]">
-                    <Buildings weight="regular" className="size-5" aria-hidden="true" />
-                  </span>
-                  <p className="mb-1 font-display text-xl font-semibold text-[#0052CC] sm:text-2xl">
+                <div className="pl-5 sm:pl-7">
+                  <p className="font-display text-[32px] leading-none font-medium tabular-nums text-[#0B1730] sm:text-[38px]">
                     {FOUNDER_SECTION.stats[1].value}
                   </p>
-                  <p className="text-xs font-semibold text-[#434654]">
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-[#4B5568] sm:text-[13px]">
                     {FOUNDER_SECTION.stats[1].label}
                   </p>
                 </div>
@@ -1011,119 +966,183 @@ export function SummitLandingPage({
       </section>
 
       {/* ===================================================================
-          BAND 7: BOTTOM CONVERSION BAND (DARK ROUNDED CARD)
+          BAND 7: FULL-BLEED DEEP-INK SUMMIT INVITATION & INVESTMENT LEDGER
          =================================================================== */}
       <section
         id="contact"
         aria-labelledby="closing-summit-headline"
-        className="border-t border-[#D0D7E2] bg-[#F5F7FA] px-4 py-12 sm:px-8 sm:py-16"
+        className="bg-[#0B1730] py-16 text-[#F4F6FA] sm:py-20"
       >
-        <motion.div
-          {...revealProps}
-          data-a11y-rest="strip-gradients"
-          className="relative mx-auto flex max-w-4xl flex-col items-center gap-5 overflow-hidden rounded-xl bg-[#0B0F17] px-5 py-10 text-center text-[#F0F1F1] shadow-lg sm:gap-6 sm:px-8 sm:py-12"
-        >
-          <div className="vip-dark-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-          <p className="relative z-10 text-xs font-semibold tracking-widest text-[#B2C5FF] uppercase">
-            Kathmandu Marriott Hotel &bull; Magh 15, 16 &amp; 17
-          </p>
-          <h2
-            id="closing-summit-headline"
-            className="relative z-10 font-display text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-balance text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
-          >
-            Reserve your seat for the 3-Day Business Summit.
-          </h2>
-          <p className="relative z-10 max-w-2xl text-base leading-6 text-pretty text-[#D0D7E2] sm:text-lg sm:leading-7">
-            Three days in person with Lokesh Rohilla&mdash;diagnostic frameworks, systems architecture, and executive alignment you can take straight back to your team.
-          </p>
-          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              data-open-register=""
-              onClick={() => setModalOpen(true)}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#B2C5FF] px-8 py-3.5 text-sm font-semibold text-[#1A1C1C] transition-all duration-150 hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF] sm:py-4"
-            >
-              <span>Book Now</span>
-              <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
-            </button>
-            <a
-              href={WHATSAPP_CONTACT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:bg-white/20 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:py-4"
-            >
-              <WhatsappLogo weight="fill" className="size-4 text-[#4ADE80]" aria-hidden="true" />
-              <span>Chat on WhatsApp</span>
-            </a>
+        <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left 6 Cols: Editorial Invitation & Direct Actions */}
+            <div className="flex flex-col gap-5 lg:col-span-6">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#9DB8FF] uppercase">
+                Kathmandu Marriott Hotel &middot; Magh 15, 16 &amp; 17
+              </p>
+              <h2
+                id="closing-summit-headline"
+                className="font-display text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-balance text-white sm:text-[42px]"
+              >
+                Reserve your seat for the{" "}
+                <em className="italic text-[#9DB8FF]">3-Day Business Summit.</em>
+              </h2>
+              <p className="max-w-[52ch] text-[15.5px] leading-[1.65] text-pretty text-[#C7D2E4]">
+                Three days in person with Lokesh Rohilla—diagnostic frameworks, systems
+                architecture, and executive alignment you can take straight back to your team.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  data-open-register=""
+                  onClick={() => setModalOpen(true)}
+                  className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-7 text-sm font-semibold text-[#0B1730] transition-colors duration-150 hover:bg-[#E8EEFC] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9DB8FF]"
+                >
+                  <span>Book Now</span>
+                  <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+                <a
+                  href={WHATSAPP_CONTACT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/25 bg-[#122242] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:border-white/50 hover:bg-[#192D56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <WhatsappLogo weight="fill" className="size-4 text-[#4ADE80]" aria-hidden="true" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Right 6 Cols: Transparent Programme Investment & Refund Ledger */}
+            <div className="rounded-lg border border-white/15 bg-[#122242] p-6 sm:p-8 lg:col-span-6">
+              <p className="border-b border-white/15 pb-3.5 text-[11px] font-semibold tracking-[0.16em] text-[#9DB8FF] uppercase">
+                Programme Investment &amp; Seat Policy
+              </p>
+              <dl className="divide-y divide-white/10 text-sm">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+                  <div>
+                    <dt className="font-semibold text-white">Seat Reservation</dt>
+                    <dd className="mt-0.5 text-xs text-[#C7D2E4]">
+                      Locks your seat &amp; scheduled Saturday demo invite
+                    </dd>
+                  </div>
+                  <dd className="font-display text-2xl font-medium tabular-nums text-white">
+                    Rs. 9,999
+                  </dd>
+                </div>
+
+                <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+                  <div>
+                    <dt className="font-semibold text-white">Early-Bird Investment</dt>
+                    <dd className="mt-0.5 text-xs text-[#C7D2E4]">
+                      Exclusive to the first 25 participants
+                    </dd>
+                  </div>
+                  <dd className="font-display text-2xl font-medium tabular-nums text-[#9DB8FF]">
+                    Rs. 44,999 + VAT
+                  </dd>
+                </div>
+
+                <div className="flex flex-wrap items-baseline justify-between gap-2 py-4">
+                  <div>
+                    <dt className="font-semibold text-white">Regular Investment</dt>
+                    <dd className="mt-0.5 text-xs text-[#C7D2E4]">
+                      Full 3-day Kathmandu Marriott cohort
+                    </dd>
+                  </div>
+                  <dd className="font-display text-xl font-medium tabular-nums text-[#E2E8F5]">
+                    Rs. 59,999 + VAT
+                  </dd>
+                </div>
+
+                <div className="pt-4">
+                  <dt className="text-xs font-semibold tracking-wider text-[#9DB8FF] uppercase">
+                    100% Full Refund Guarantee
+                  </dt>
+                  <dd className="mt-1 text-[13px] leading-relaxed text-[#C7D2E4]">
+                    Attend your complimentary 45-minute demo session at our office on a scheduled
+                    Saturday. If you choose not to continue, we refund your Rs. 9,999 in full—no
+                    questions asked.
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </motion.div>
       </section>
 
       {/* ===================================================================
-          BAND 8: FREQUENTLY ASKED QUESTIONS (8 ITEMS)
+          BAND 8: FREQUENTLY ASKED QUESTIONS (2-COLUMN EDITORIAL ACCORDION)
          =================================================================== */}
       <section
         id="faq"
         aria-labelledby="faq-headline"
-        className="border-t border-[#D0D7E2] bg-white py-12 sm:py-16"
+        className="border-t border-[#0B1730]/10 bg-white py-14 sm:py-20"
       >
-        <motion.div {...revealProps} className="mx-auto max-w-4xl px-4 sm:px-8">
-          <div className="mb-7 flex flex-col justify-between gap-4 md:mb-8 md:flex-row md:items-end">
-            <div>
-              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
-                Questions &amp; Answers
-              </p>
-              <h2
-                id="faq-headline"
-                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
-              >
-                Frequently Asked Questions
-              </h2>
-            </div>
-            <p className="max-w-sm text-[15px] leading-6 text-pretty text-[#434654]">
-              Everything you need to know about programme investment, complimentary demo sessions, and seat reservation.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:gap-4">
-            {FAQ_ITEMS.map((item) => {
-              const isOpen = openFaqId === item.id;
-              return (
-                <div
-                  key={item.id}
-                  className={`rounded-xl border transition-colors duration-150 ${
-                    isOpen
-                      ? "border-[#0052CC] bg-[#F5F7FA]"
-                      : "border-[#D0D7E2] bg-white hover:border-[#0052CC]/50"
-                  }`}
+        <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left 4 Cols: Sticky Editorial Title & Fallback */}
+            <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-24">
+                <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-[#0052CC] uppercase">
+                  Questions &amp; Answers
+                </p>
+                <h2
+                  id="faq-headline"
+                  className="font-display text-[32px] leading-[1.12] font-medium tracking-[-0.02em] text-[#0B1730] md:text-[40px]"
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] sm:px-6"
-                  >
-                    <span className="font-headline text-base leading-6 font-semibold text-[#1A1C1C] sm:text-lg">
-                      {item.question}
-                    </span>
-                    <CaretDown
-                      weight="bold"
-                      aria-hidden="true"
-                      className={`size-4 shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#0453CD]" : "text-[#434654]"
-                      }`}
-                    />
-                  </button>
-                  {isOpen ? (
-                    <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-                      <p className="text-[15px] leading-6 text-pretty text-[#434654]">
-                        {item.answer}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
+                  Frequently Asked Questions
+                </h2>
+                <p className="mt-3 text-[15px] leading-relaxed text-pretty text-[#4B5568]">
+                  Everything you need to know about programme investment, scheduled demo sessions,
+                  and seat reservation.
+                </p>
+                <a
+                  href={WHATSAPP_CONTACT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0052CC] underline underline-offset-4 transition-colors hover:text-[#003D9B]"
+                >
+                  <span>Have another question? Message us</span>
+                  <ArrowRight weight="bold" className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right 8 Cols: Clean Hairline-Divided Editorial Accordion */}
+            <div className="divide-y divide-[#0B1730]/12 border-y border-[#0B1730]/12 lg:col-span-8">
+              {FAQ_ITEMS.map((item) => {
+                const isOpen = openFaqId === item.id;
+                return (
+                  <div key={item.id}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors hover:text-[#0052CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
+                    >
+                      <span className="font-headline text-[16px] leading-snug font-semibold text-[#0B1730] sm:text-[17px]">
+                        {item.question}
+                      </span>
+                      <CaretDown
+                        weight="bold"
+                        aria-hidden="true"
+                        className={`size-4 shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-[#0052CC]" : "text-[#4B5568]"
+                        }`}
+                      />
+                    </button>
+                    {isOpen ? (
+                      <div className="pb-5 pr-8">
+                        <p className="text-[15px] leading-[1.68] text-pretty text-[#4B5568]">
+                          {item.answer}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </motion.div>
       </section>
@@ -1134,131 +1153,115 @@ export function SummitLandingPage({
       <section
         id="location"
         aria-labelledby="location-headline"
-        className="border-t border-[#D0D7E2] bg-[#F5F7FA] py-12 sm:py-16"
+        className="border-t border-[#0B1730]/10 bg-[#F6F8FB] py-14 sm:py-20"
       >
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
+              <p className="mb-2 text-[11px] font-semibold tracking-[0.16em] text-[#0052CC] uppercase">
                 Visit Or Reach Our Team
               </p>
               <h2
                 id="location-headline"
-                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+                className="font-display text-[32px] leading-[1.12] font-medium tracking-[-0.02em] text-[#0B1730] md:text-[42px]"
               >
                 Office Location &amp; Contact Details
               </h2>
             </div>
-            <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654] md:text-right">
-              Complimentary 45-minute demo sessions are hosted on scheduled Saturdays at the Business Doctor office after reserving your seat.
+            <p className="max-w-md text-[15px] leading-relaxed text-pretty text-[#4B5568] md:text-right">
+              Complimentary 45-minute demo sessions are hosted on scheduled Saturdays at the
+              Business Doctor office after reserving your seat.
             </p>
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-            {/* Left: Office & Direct Contact Card */}
-            <div className="flex flex-col justify-between gap-6 rounded-xl border border-[#D0D7E2] bg-white p-6 shadow-xs sm:p-8 lg:col-span-5">
-              <div className="flex flex-col gap-5">
-                <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
-                    <MapPin weight="fill" className="size-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
-                      Office Address
-                    </p>
-                    <p className="mt-0.5 font-headline text-base font-semibold text-[#1A1C1C]">
-                      {OFFICE_DETAILS.officeName}
-                    </p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[#434654]">
-                      {OFFICE_DETAILS.address}
-                    </p>
-                  </div>
+            {/* Left 5 Cols: Clean Hairline-Divided Contact Directory (Zero Icon-Tile Costume) */}
+            <div className="flex flex-col justify-between rounded-lg border border-[#0B1730]/12 bg-white p-6 sm:p-8 lg:col-span-5">
+              <dl className="divide-y divide-[#0B1730]/10">
+                <div className="pb-4">
+                  <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#0052CC] uppercase">
+                    Office Address
+                  </dt>
+                  <dd className="mt-1 font-headline text-[15px] font-semibold text-[#0B1730]">
+                    {OFFICE_DETAILS.officeName}
+                  </dd>
+                  <dd className="mt-0.5 text-sm leading-relaxed text-[#4B5568]">
+                    {OFFICE_DETAILS.address}
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
-                    <Buildings weight="fill" className="size-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
-                      3-Day Summit Venue
-                    </p>
-                    <p className="mt-0.5 font-headline text-base font-semibold text-[#1A1C1C]">
-                      {OFFICE_DETAILS.summitVenue}
-                    </p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[#434654]">
-                      {SUMMIT_EVENT.dates} &bull; 9:00 AM &ndash; 5:30 PM NST
-                    </p>
-                  </div>
+                <div className="py-4">
+                  <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#0052CC] uppercase">
+                    3-Day Summit Venue
+                  </dt>
+                  <dd className="mt-1 font-headline text-[15px] font-semibold text-[#0B1730]">
+                    {OFFICE_DETAILS.summitVenue}
+                  </dd>
+                  <dd className="mt-0.5 text-sm text-[#4B5568]">
+                    {SUMMIT_EVENT.dates} &middot; 9:00 AM &ndash; 5:30 PM NST
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
-                    <Phone weight="fill" className="size-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
-                      Phone &amp; WhatsApp
-                    </p>
+                <div className="py-4">
+                  <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#0052CC] uppercase">
+                    Phone &amp; WhatsApp
+                  </dt>
+                  <dd className="mt-1">
                     <a
                       href={OFFICE_DETAILS.phoneHref}
-                      className="mt-0.5 block font-headline text-base font-semibold text-[#1A1C1C] transition-colors hover:text-[#0052CC]"
+                      className="font-headline text-[15px] font-semibold text-[#0B1730] transition-colors hover:text-[#0052CC]"
                     >
                       {OFFICE_DETAILS.phoneDisplay}
                     </a>
-                    <p className="mt-0.5 text-xs text-[#434654]">
-                      Direct inquiries, seat reservations &amp; group bookings
-                    </p>
-                  </div>
+                  </dd>
+                  <dd className="mt-0.5 text-xs text-[#4B5568]">
+                    Direct inquiries, seat reservations &amp; group bookings
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
-                    <EnvelopeSimple weight="fill" className="size-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
-                      Email
-                    </p>
+                <div className="py-4">
+                  <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#0052CC] uppercase">
+                    Email
+                  </dt>
+                  <dd className="mt-1">
                     <a
                       href={`mailto:${OFFICE_DETAILS.email}`}
-                      className="mt-0.5 block font-headline text-base font-semibold text-[#1A1C1C] transition-colors hover:text-[#0052CC]"
+                      className="font-headline text-[15px] font-semibold text-[#0B1730] transition-colors hover:text-[#0052CC]"
                     >
                       {OFFICE_DETAILS.email}
                     </a>
-                  </div>
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
-                    <Clock weight="fill" className="size-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
-                      Office Hours
-                    </p>
-                    <p className="mt-0.5 text-sm font-medium text-[#1A1C1C]">
-                      {OFFICE_DETAILS.hours}
-                    </p>
-                  </div>
+                <div className="pt-4">
+                  <dt className="text-[11px] font-semibold tracking-[0.14em] text-[#0052CC] uppercase">
+                    Office Hours
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-[#0B1730]">
+                    {OFFICE_DETAILS.hours}
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
-              <div className="flex flex-wrap items-center gap-3 border-t border-[#D0D7E2] pt-5">
+              <div className="mt-6 flex items-center gap-3 border-t border-[#0B1730]/10 pt-5">
                 <a
                   href={WHATSAPP_CONTACT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0052CC] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 sm:px-5"
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#0052CC] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
                 >
-                  <WhatsappLogo weight="fill" className="size-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                  <WhatsappLogo
+                    weight="fill"
+                    className="size-4 shrink-0 text-[#4ADE80]"
+                    aria-hidden="true"
+                  />
                   <span>WhatsApp Us</span>
                 </a>
                 <a
                   href={OFFICE_DETAILS.mapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D0D7E2] bg-white px-4 py-3 text-sm font-semibold text-[#1A1C1C] transition-colors hover:border-[#0052CC] hover:text-[#0052CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] sm:px-5"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#0B1730]/18 bg-white px-4 text-sm font-semibold text-[#0B1730] transition-colors hover:border-[#0B1730]/45 hover:bg-[#F6F8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
                 >
                   <span>Directions</span>
                   <ArrowSquareOut weight="bold" className="size-4 shrink-0" aria-hidden="true" />
@@ -1266,9 +1269,9 @@ export function SummitLandingPage({
               </div>
             </div>
 
-            {/* Right: Interactive Google Map */}
-            <div className="flex flex-col overflow-hidden rounded-xl border border-[#D0D7E2] bg-white shadow-xs lg:col-span-7">
-              <div className="relative min-h-[320px] flex-1 bg-[#E5EAF2] sm:min-h-[420px]">
+            {/* Right 7 Cols: Interactive Google Map */}
+            <div className="flex flex-col overflow-hidden rounded-lg border border-[#0B1730]/12 bg-white lg:col-span-7">
+              <div className="relative min-h-[340px] flex-1 bg-[#E5EAF2] sm:min-h-[440px]">
                 <iframe
                   src={OFFICE_DETAILS.mapsEmbedUrl}
                   title="Business Doctor Office Location Map — Mahalaxmisthan, Lalitpur"
@@ -1278,15 +1281,15 @@ export function SummitLandingPage({
                   className="absolute inset-0 h-full w-full border-0"
                 />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0B0F17] px-5 py-3.5 text-[#F0F1F1]">
-                <span className="text-xs font-semibold tracking-wide text-[#D0D7E2]">
-                  {OFFICE_DETAILS.officeName} &bull; {OFFICE_DETAILS.address}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0B1730]/10 bg-white px-5 py-3.5 text-[#0B1730]">
+                <span className="text-xs font-medium text-[#4B5568]">
+                  {OFFICE_DETAILS.officeName} &middot; {OFFICE_DETAILS.address}
                 </span>
                 <a
                   href={OFFICE_DETAILS.mapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#B2C5FF] underline underline-offset-4 hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#0052CC] underline underline-offset-4 hover:text-[#003D9B]"
                 >
                   <span>Open in Google Maps</span>
                   <ArrowSquareOut weight="bold" className="size-3.5" aria-hidden="true" />
@@ -1306,19 +1309,18 @@ export function SummitLandingPage({
           role="dialog"
           aria-modal="true"
           aria-label={`${activeLightboxReel.title} — ${activeLightboxReel.speakerName}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/90 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1730]/92 p-3 backdrop-blur-sm sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) setPlayingReelId(null);
           }}
         >
-          <div className="relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0B0F17] shadow-2xl">
-            {/* Lightbox Header with Speaker Name, Role & Fullscreen/Close Controls */}
+          <div className="relative flex w-full max-w-md flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0B1730] shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-white">
+                <p className="truncate text-sm font-semibold text-white">
                   {activeLightboxReel.speakerName}
                 </p>
-                <p className="truncate text-xs text-[#B2C5FF]">
+                <p className="truncate text-xs text-[#9DB8FF]">
                   {activeLightboxReel.speakerRole}
                 </p>
               </div>
@@ -1328,7 +1330,7 @@ export function SummitLandingPage({
                   data-reel-fullscreen=""
                   onClick={handleReelFullscreen}
                   aria-label="Watch reel in full screen"
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9DB8FF]"
                 >
                   <CornersOut weight="bold" className="size-4" aria-hidden="true" />
                   <span>Full Screen</span>
@@ -1337,14 +1339,13 @@ export function SummitLandingPage({
                   type="button"
                   onClick={() => setPlayingReelId(null)}
                   aria-label="Close reel player"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9DB8FF]"
                 >
                   <X weight="bold" className="size-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* Tall 9:16 Video Container — plenty of space for native controls + fullscreen */}
             <div className="relative mx-auto flex h-[66dvh] w-full items-center justify-center bg-black sm:h-[74dvh]">
               <video
                 ref={lightboxVideoRef}
@@ -1359,14 +1360,13 @@ export function SummitLandingPage({
               />
             </div>
 
-            {/* Footer Navigation between Reels */}
-            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0B0F17] px-4 py-3 text-white">
+            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0B1730] px-4 py-3 text-white">
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-white">
                   {activeLightboxReel.title}
                 </p>
-                <p className="text-[11px] text-[#94A3B8]">
-                  Reel {activeLightboxIndex + 1} of {visibleReels.length} &bull;{" "}
+                <p className="text-[11px] text-[#B6C2D6]">
+                  Reel {activeLightboxIndex + 1} of {visibleReels.length} &middot;{" "}
                   {activeLightboxReel.duration}
                 </p>
               </div>
@@ -1377,13 +1377,12 @@ export function SummitLandingPage({
                     onClick={() =>
                       setPlayingReelId(
                         visibleReels[
-                          (activeLightboxIndex - 1 + visibleReels.length) %
-                            visibleReels.length
+                          (activeLightboxIndex - 1 + visibleReels.length) % visibleReels.length
                         ].id,
                       )
                     }
                     aria-label="Previous reel"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20"
                   >
                     <CaretLeft weight="bold" className="size-4" aria-hidden="true" />
                   </button>
@@ -1395,7 +1394,7 @@ export function SummitLandingPage({
                       )
                     }
                     aria-label="Next reel"
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20"
                   >
                     <CaretRight weight="bold" className="size-4" aria-hidden="true" />
                   </button>
@@ -1412,12 +1411,12 @@ export function SummitLandingPage({
           role="dialog"
           aria-modal="true"
           aria-label="3-Minute Business Health Check"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/65 p-3 backdrop-blur-[2px] sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1730]/70 p-3 backdrop-blur-[2px] sm:p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setQuizOpen(false);
           }}
         >
-          <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-xl">
+          <div className="max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-lg">
             <BusinessHealthChecker
               onClose={() => setQuizOpen(false)}
               onBookNow={() => {

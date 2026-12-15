@@ -73,7 +73,7 @@ for (const vp of VIEWPORTS) {
       h1Present: Boolean(h1),
       h1FontSize: h1Style ? Math.round(parseFloat(h1Style.fontSize)) : null,
       h1FontWeight: h1Style ? parseInt(h1Style.fontWeight, 10) : null,
-      h1IsJakarta: h1Style ? /plus[\s_]*jakarta/i.test(h1Style.fontFamily) : false,
+      h1IsEditorial: h1Style ? /newsreader/i.test(h1Style.fontFamily) : false,
       heroSlotPresent: Boolean(slot),
       countdownPresent: Boolean(countdown),
       reelTabCount: reelTabs.length,
@@ -230,8 +230,10 @@ await browser.close();
 for (const [label, r] of Object.entries(report)) {
   if (r.sectionCount !== 9) failures.push(`${label}: expected 9 landing sections, found ${r.sectionCount}`);
   if (!r.h1Present) failures.push(`${label}: missing h1`);
-  if (!r.h1IsJakarta) failures.push(`${label}: h1 should use Plus Jakarta Sans`);
-  if ((r.h1FontWeight ?? 0) < 700) failures.push(`${label}: h1 should be bold (700), got ${r.h1FontWeight}`);
+  if (!r.h1IsEditorial) failures.push(`${label}: h1 should use Newsreader editorial serif`);
+  if ((r.h1FontWeight ?? 0) < 400 || (r.h1FontWeight ?? 999) > 600) {
+    failures.push(`${label}: h1 should use refined editorial weight (400-600), got ${r.h1FontWeight}`);
+  }
   if (!r.heroSlotPresent) failures.push(`${label}: missing Hero artwork slot`);
   if (!r.countdownPresent) failures.push(`${label}: missing live countdown`);
   if (r.reelTabCount !== 3) failures.push(`${label}: expected 3 reel tabs, found ${r.reelTabCount}`);

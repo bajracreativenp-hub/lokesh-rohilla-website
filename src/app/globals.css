@@ -917,55 +917,41 @@ p {
   */
 }
 
-/* Unlayered scoped design tokens for the remodeled Summit landing page so
-   Plus Jakarta Sans & Inter override global serif rules and CMS <style> injection. */
+/* Scoped editorial design system for the Summit landing page.
+   Pairs Newsreader optical serif display headings with Plus Jakarta Sans UI
+   labels and Inter body copy on crisp architectural surfaces (zero wallpaper
+   grids or decorative gradients). */
 .summit-landing {
   --sl-primary: #0052cc;
   --sl-primary-hover: #003d9b;
-  --sl-secondary-container: #dae2ff;
+  --sl-secondary-container: #e8eefc;
   --sl-surface: #ffffff;
-  --sl-surface-low: #f5f7fa;
-  --sl-surface-mid: #eef2f6;
-  --sl-ink: #1a1c1c;
-  --sl-ink-variant: #434654;
+  --sl-surface-low: #f6f8fb;
+  --sl-surface-mid: #edf1f7;
+  --sl-ink: #0b1730;
+  --sl-ink-variant: #4b5568;
   --sl-ink-subtle: #5d6679;
-  --sl-border: #d0d7e2;
-  --sl-dark: #0b0f17;
-  --sl-dark-ink: #f0f1f1;
-  --sl-dark-accent: #b2c5ff;
+  --sl-border: rgba(11, 23, 48, 0.11);
+  --sl-border-strong: rgba(11, 23, 48, 0.22);
+  --sl-dark: #0b1730;
+  --sl-dark-ink: #f4f6fa;
+  --sl-dark-muted: #b6c2d6;
+  --sl-dark-accent: #9db8ff;
   font-family: var(--font-inter), "Inter", var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   background-color: var(--sl-surface);
   color: var(--sl-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-.summit-landing :is(h1, h2, h3, h4, .font-display, .font-headline) {
+.summit-landing :is(h1, h2, .font-display) {
+  font-family: var(--font-newsreader), "Newsreader", Georgia, serif !important;
+  font-weight: 500;
+  font-optical-sizing: auto;
+}
+
+.summit-landing :is(h3, h4, .font-headline) {
   font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
-  font-weight: 700;
-}
-
-.summit-landing :is(h3, h4) {
   font-weight: 600;
-}
-
-.summit-landing .hero-arch-grid {
-  background-image:
-    linear-gradient(to right, rgba(0, 82, 204, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 82, 204, 0.055) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
-}
-
-.summit-landing .subtle-dot-bg {
-  background-image: radial-gradient(rgba(0, 82, 204, 0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-.summit-landing .vip-dark-grid {
-  background-image:
-    linear-gradient(to right, rgba(178, 197, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(178, 197, 255, 0.06) 1px, transparent 1px);
-  background-size: 36px 36px;
 }
 
 @media (prefers-reduced-motion: reduce) {
