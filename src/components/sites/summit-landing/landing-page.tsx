@@ -923,14 +923,15 @@ export function SummitLandingPage({
           <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
             <div className="md:col-span-5">
               <div className="overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#F5F7FA] shadow-md">
-                <div className="relative aspect-[4/3] w-full sm:aspect-[4/4]">
+                <div className="relative aspect-square w-full">
                   <Image
                     src={meetPortraitSrc || "/lokesh-about.jpg"}
                     alt="Lokesh Rohilla — Business Doctor"
                     fill
+                    unoptimized
                     loading="eager"
-                    sizes="(min-width: 768px) 440px, 100vw"
-                    className="object-cover object-[50%_20%]"
+                    sizes="(min-width: 768px) 520px, 100vw"
+                    className="object-cover object-center"
                   />
                 </div>
               </div>
