@@ -75,10 +75,9 @@ export const OFFICE_DETAILS = {
   phoneHref: "tel:+9779714639963",
   email: "connect@lokeshrohilla.com",
   hours: "Mon – Sat • 10:00 AM – 6:00 PM NST",
-  mapsDirectionsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Civil+Homes+Khumaltar+Height+Lalitpur+Nepal",
+  mapsDirectionsUrl: "https://share.google/MNnpINkRvgzdZAJTH",
   mapsEmbedUrl:
-    "https://maps.google.com/maps?q=Civil+Homes+Khumaltar+Height+Lalitpur+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    "https://maps.google.com/maps?q=The+Bookwishes+Club+Mahalaxmisthan+Lalitpur+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed",
 } as const;
 
 export const REEL_ITEMS: ReelItem[] = [
