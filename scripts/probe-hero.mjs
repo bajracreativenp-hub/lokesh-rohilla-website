@@ -59,11 +59,13 @@ for (const vp of VIEWPORTS) {
     const registerBtns = document.querySelectorAll('[data-open-register]');
     const founderSection = document.querySelector("#about");
     const locationMapIframe = document.querySelector("#location iframe");
-    const reelSpeakersCount = document.querySelectorAll("[data-reel-speaker]").length;
     const faqBtns = document.querySelectorAll('#faq button[aria-expanded]');
     const waLink = document.querySelector('a[data-whatsapp-contact]');
     const h1Style = h1 ? getComputedStyle(h1) : null;
     const reelTrack = document.querySelector("#reel-player-stage");
+    const reelsFitOneFrame = reelTrack
+      ? reelTrack.scrollWidth <= reelTrack.clientWidth + 2
+      : false;
     const reelTrackScrollable = reelTrack
       ? reelTrack.scrollWidth > reelTrack.clientWidth + 4
       : false;
@@ -78,12 +80,12 @@ for (const vp of VIEWPORTS) {
       countdownPresent: Boolean(countdown),
       reelTabCount: reelTabs.length,
       reelItemCount: reelItems.length,
+      reelsFitOneFrame,
       reelTrackScrollable,
       storyCardCount: storyCards.length,
       registerButtonCount: registerBtns.length,
       founderSectionPresent: Boolean(founderSection),
       locationMapPresent: Boolean(locationMapIframe),
-      reelSpeakersCount,
       faqCount: faqBtns.length,
       whatsappContactValid: Boolean(waLink && waLink.getAttribute("href")?.includes("wa.me/9779714639963")),
       overflowX:
@@ -117,16 +119,8 @@ for (const vp of VIEWPORTS) {
       fullPage: true,
     });
 
-    // Test interactive controls on 1280 & 390: swipe reels, tab filtering, chatbot, modal
+    // Test interactive controls on 1280: tab filtering, chatbot, modal
     if (vp.w === 1280) {
-      await page.evaluate(() => {
-        document.querySelector('button[aria-label="Swipe reels right"]')?.click();
-      });
-      await new Promise((r) => setTimeout(r, 450));
-      report[label].reelsScrolledRight = await page.evaluate(
-        () => (document.querySelector("#reel-player-stage")?.scrollLeft ?? 0) > 0,
-      );
-
       await page.click("#tab-systems");
       await new Promise((r) => setTimeout(r, 100));
       report[label].systemsTabFilteredCount = await page.evaluate(
@@ -236,15 +230,15 @@ for (const [label, r] of Object.entries(report)) {
   if (!r.countdownPresent) failures.push(`${label}: missing live countdown`);
   if (r.reelTabCount !== 3) failures.push(`${label}: expected 3 reel tabs, found ${r.reelTabCount}`);
   if (r.reelItemCount !== 4) failures.push(`${label}: expected 4 reel queue items, found ${r.reelItemCount}`);
-  if (!r.reelTrackScrollable) failures.push(`${label}: reels track is not horizontally scrollable`);
-  if ("reelsScrolledRight" in r && !r.reelsScrolledRight) {
-    failures.push(`${label}: clicking Swipe reels right did not scroll the reels track`);
+  if (label.startsWith("390")) {
+    if (!r.reelTrackScrollable) failures.push(`${label}: mobile reels track should be horizontally scrollable`);
+  } else {
+    if (!r.reelsFitOneFrame) failures.push(`${label}: all 4 reels should fit in one desktop frame`);
   }
   if (r.storyCardCount !== 11) failures.push(`${label}: expected 11 Facebook video story cards, found ${r.storyCardCount}`);
   if (r.registerButtonCount < 2) failures.push(`${label}: expected >=2 register CTA buttons, found ${r.registerButtonCount}`);
   if (!r.founderSectionPresent) failures.push(`${label}: missing #about founder section`);
   if (!r.locationMapPresent) failures.push(`${label}: missing #location Google Maps iframe`);
-  if (r.reelSpeakersCount !== 4) failures.push(`${label}: expected 4 reel speaker labels, found ${r.reelSpeakersCount}`);
   if (r.faqCount !== 8) failures.push(`${label}: expected 8 FAQ items, found ${r.faqCount}`);
   if (!r.whatsappContactValid) failures.push(`${label}: missing WhatsApp Contact Us link (+977 971-4639963)`);
   if (r.overflowX) failures.push(`${label}: horizontal overflow detected`);

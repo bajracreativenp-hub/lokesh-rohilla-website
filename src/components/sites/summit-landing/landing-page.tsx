@@ -633,9 +633,9 @@ export function SummitLandingPage({
             </div>
             <div className="flex flex-col gap-4 md:items-end">
               <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654] md:text-right">
-                Real client breakthroughs from Business Doctor transformations—swipe left or right and tap any reel to watch in HD.
+                Real client breakthroughs from Business Doctor transformations—tap any reel to watch full screen in HD.
               </p>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2 md:hidden">
                 <button
                   type="button"
                   onClick={() => scrollReels(-1)}
@@ -687,7 +687,7 @@ export function SummitLandingPage({
               })}
             </div>
 
-            {/* Horizontal Left-to-Right Swipeable 9:16 HD Reels Track */}
+            {/* 4-Column Single-Frame Grid on Desktop; Swipeable Carousel on Mobile */}
             <div
               ref={reelsTrackRef}
               id="reel-player-stage"
@@ -698,71 +698,42 @@ export function SummitLandingPage({
               onMouseMove={onReelsMouseMove}
               onMouseUp={onReelsMouseEnd}
               onMouseLeave={onReelsMouseEnd}
-              className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-3 scroll-smooth select-none cursor-grab active:cursor-grabbing sm:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 scroll-smooth select-none cursor-grab active:cursor-grabbing md:grid md:cursor-default md:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             >
               {visibleReels.map((reel) => {
                 return (
                   <article
                     key={reel.id}
                     data-reel-item=""
-                    className="w-[80%] max-w-[295px] shrink-0 snap-start sm:w-[285px] sm:max-w-none md:w-[300px]"
+                    className="w-[78%] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none"
                   >
                     <div
                       onClick={() => setPlayingReelId(reel.id)}
                       className="group relative cursor-pointer overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                     >
-                      <div className="relative flex aspect-[9/16] w-full flex-col justify-between">
+                      <div className="relative aspect-[9/16] w-full">
                         <Image
                           src={reel.imageSrc}
                           alt={`${reel.speakerName} (${reel.speakerRole}) — ${reel.title}`}
                           fill
                           loading="eager"
                           draggable={false}
-                          sizes="(min-width: 768px) 300px, 80vw"
+                          sizes="(min-width: 1024px) 260px, (min-width: 768px) 24vw, 78vw"
                           className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                         />
 
-                        {/* Top Metadata Pills */}
-                        <div className="relative z-10 flex items-center justify-between p-3.5">
-                          <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                            {reel.categoryLabel}
-                          </span>
-                          <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F0F1F1]">
-                            {reel.duration}
-                          </span>
-                        </div>
-
-                        {/* Bottom Solid Plate with Speaker Name, Role & Title */}
-                        <div className="relative z-10 mt-auto bg-[#0B0F17] p-4 text-[#F0F1F1]">
-                          <div className="flex items-end justify-between gap-3">
-                            <div className="min-w-0">
-                              <p
-                                data-reel-speaker=""
-                                className="truncate text-xs font-bold tracking-wide text-[#B2C5FF] uppercase"
-                              >
-                                {reel.speakerName}
-                              </p>
-                              <p className="mb-1.5 truncate text-[11px] font-medium text-[#D0D7E2]">
-                                {reel.speakerRole}
-                              </p>
-                              <h3 className="font-headline text-base leading-snug font-semibold text-[#F0F1F1]">
-                                {reel.title}
-                              </h3>
-                            </div>
-                            <button
-                              type="button"
-                              data-reel-play=""
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setPlayingReelId(reel.id);
-                              }}
-                              aria-label={`Play ${reel.title} by ${reel.speakerName}`}
-                              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                            >
-                              <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
+                        <button
+                          type="button"
+                          data-reel-play=""
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPlayingReelId(reel.id);
+                          }}
+                          aria-label={`Play ${reel.title} by ${reel.speakerName}`}
+                          className="absolute right-3 bottom-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg ring-2 ring-white/30 transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        >
+                          <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
                   </article>
