@@ -5,6 +5,8 @@ export type SendEmailOptions = {
   subject: string
   html: string
   text?: string
+  from?: string
+  replyTo?: string
 }
 
 export type SendEmailResult = {
@@ -38,16 +40,19 @@ export async function sendEmail({
   subject,
   html,
   text,
+  from: customFrom,
+  replyTo,
 }: SendEmailOptions): Promise<SendEmailResult> {
   const plainText = text || html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
   const resend = getResend()
   if (resend) {
     try {
-      const from = process.env.EMAIL_FROM || 'Lokesh Rohilla Studio <login@lokeshrohilla.com>'
+      const from = customFrom || process.env.EMAIL_FROM || 'Lokesh Rohilla Studio <login@lokeshrohilla.com>'
       const { data, error } = await resend.emails.send({
         from,
         to: [to],
+        ...(replyTo ? { replyTo } : {}),
         subject,
         html,
         text: plainText,

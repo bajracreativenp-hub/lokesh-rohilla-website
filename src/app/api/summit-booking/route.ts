@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { getPayload } from "payload";
 
 import configPromise from "@payload-config";
-import { normalizeNepaliPhone } from "@/components/sites/summit-landing/data";
+import { normalizeNepaliPhone, OFFICE_DETAILS, WHATSAPP_CONTACT_URL } from "@/components/sites/summit-landing/data";
+import { sendEmail } from "@/lib/email-service";
 import {
   checkRateLimit,
+  escapeHtml,
   getClientIp,
   isAllowedOrigin,
   isIpBlocked,
@@ -117,6 +119,111 @@ async function saveToPayloadCms(booking: BookingPayload): Promise<boolean> {
   return true;
 }
 
+async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<boolean> {
+  const safeName = escapeHtml(booking.name);
+  const safePhone = escapeHtml(booking.phone);
+  const safeEmail = escapeHtml(booking.email);
+  const safeCompany = escapeHtml(booking.company);
+  const safePass = escapeHtml(booking.seatPass);
+
+  const subject = `Booking Confirmed — 3-Day Business Summit (${booking.seatPass})`;
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1A1C1C; background: #F5F7FA;">
+      <div style="background: #FFFFFF; border: 1px solid #D0D7E2; border-radius: 12px; overflow: hidden;">
+        <div style="background: #0B1730; padding: 24px 28px; color: #FFFFFF;">
+          <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #9DB8FF;">
+            3-Day Business Summit &bull; Magh 15, 16 &amp; 17
+          </p>
+          <h1 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; color: #FFFFFF;">
+            Your Seat Request Is Received
+          </h1>
+        </div>
+
+        <div style="padding: 28px;">
+          <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #1A1C1C;">
+            Namaste <strong>${safeName}</strong>,
+          </p>
+          <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #434654;">
+            Thank you for registering for the <strong>3-Day Business Summit</strong> with Business Doctor <strong>Lokesh Rohilla</strong>. Our team has logged your booking and will reach out on WhatsApp/phone with your next steps and scheduled Saturday demo details.
+          </p>
+
+          <table style="width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14px; background: #F5F7FA; border: 1px solid #D0D7E2; border-radius: 8px;">
+            <tr>
+              <td style="padding: 10px 14px; color: #434654; border-bottom: 1px solid #D0D7E2;"><strong>Full Name</strong></td>
+              <td style="padding: 10px 14px; color: #1A1C1C; border-bottom: 1px solid #D0D7E2;">${safeName}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 14px; color: #434654; border-bottom: 1px solid #D0D7E2;"><strong>Phone / WhatsApp</strong></td>
+              <td style="padding: 10px 14px; color: #1A1C1C; border-bottom: 1px solid #D0D7E2;">${safePhone}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 14px; color: #434654; border-bottom: 1px solid #D0D7E2;"><strong>Email</strong></td>
+              <td style="padding: 10px 14px; color: #1A1C1C; border-bottom: 1px solid #D0D7E2;">${safeEmail}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 14px; color: #434654; border-bottom: 1px solid #D0D7E2;"><strong>Company &amp; Role</strong></td>
+              <td style="padding: 10px 14px; color: #1A1C1C; border-bottom: 1px solid #D0D7E2;">${safeCompany}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 14px; color: #434654; border-bottom: 1px solid #D0D7E2;"><strong>Seat Option</strong></td>
+              <td style="padding: 10px 14px; color: #0052CC; font-weight: 700; border-bottom: 1px solid #D0D7E2;">${safePass}</td>
+            </tr>
+            <tr>
+              <td style="padding: 10px 14px; color: #434654;"><strong>Summit Venue</strong></td>
+              <td style="padding: 10px 14px; color: #1A1C1C;">${escapeHtml(OFFICE_DETAILS.summitVenue)} (9:00 AM &ndash; 5:30 PM NST)</td>
+            </tr>
+          </table>
+
+          <div style="background: #EEF4FF; border: 1px solid #B2C5FF; border-radius: 8px; padding: 14px 16px; margin: 0 0 22px; font-size: 13px; line-height: 1.6; color: #1A1C1C;">
+            <strong>Investment &amp; Demo Guarantee:</strong> Reserve your seat with <strong>Rs. 9,999</strong> (Early-bird investment Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute physical demo session with Lokesh Rohilla on a scheduled Saturday at our office (<strong>${escapeHtml(OFFICE_DETAILS.address)}</strong>) with a <strong>100% full refund guarantee, no questions asked</strong> if you choose not to continue.
+          </div>
+
+          <div style="text-align: center; margin: 0 0 20px;">
+            <a href="${WHATSAPP_CONTACT_URL}" style="display: inline-block; background: #0052CC; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 12px 24px; border-radius: 999px;">
+              Message Us on WhatsApp (${escapeHtml(OFFICE_DETAILS.phoneDisplay)})
+            </a>
+          </div>
+
+          <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #5D6679; border-top: 1px solid #D0D7E2; padding-top: 16px;">
+            Business Doctor Office &bull; ${escapeHtml(OFFICE_DETAILS.address)}<br/>
+            Phone / WhatsApp: ${escapeHtml(OFFICE_DETAILS.phoneDisplay)} &bull; Email: ${escapeHtml(OFFICE_DETAILS.email)}
+          </p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const text = [
+    `Namaste ${booking.name},`,
+    "",
+    `Your ${booking.seatPass} seat request for the 3-Day Business Summit with Lokesh Rohilla has been received.`,
+    "",
+    `Booking Details:`,
+    `- Full Name: ${booking.name}`,
+    `- Phone / WhatsApp: ${booking.phone}`,
+    `- Email: ${booking.email}`,
+    `- Company & Role: ${booking.company}`,
+    `- Seat Option: ${booking.seatPass}`,
+    `- Venue: ${OFFICE_DETAILS.summitVenue} (Magh 15, 16 & 17 • 9:00 AM – 5:30 PM NST)`,
+    "",
+    `Investment & Guarantee: Reserve with Rs. 9,999 (Early-bird Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute demo session on a scheduled Saturday at Business Doctor Office (${OFFICE_DETAILS.address}) with a 100% full refund guarantee, no questions asked.`,
+    "",
+    `Questions? Reply to ${OFFICE_DETAILS.email} or WhatsApp ${OFFICE_DETAILS.phoneDisplay}.`,
+  ].join("\n");
+
+  const result = await sendEmail({
+    to: booking.email,
+    from: "Lokesh Rohilla — Business Doctor <connect@lokeshrohilla.com>",
+    replyTo: OFFICE_DETAILS.email,
+    subject,
+    html,
+    text,
+  });
+
+  return result.sent;
+}
+
 export async function POST(request: Request) {
   const ip = getClientIp(request);
 
@@ -184,13 +291,21 @@ export async function POST(request: Request) {
     );
   }
 
-  logSecurityEvent("booking_created", { ip, savedToCms, syncedToSheet });
+  let emailSent = false;
+  try {
+    emailSent = await sendBookingConfirmationEmail(booking);
+  } catch (err) {
+    console.error("[summit-booking] Confirmation email failed:", err instanceof Error ? err.message : "unknown");
+  }
+
+  logSecurityEvent("booking_created", { ip, savedToCms, syncedToSheet, emailSent });
 
   return NextResponse.json(
     {
       ok: true,
       savedToCms,
       syncedToSheet,
+      emailSent,
     },
     { status: 201 },
   );

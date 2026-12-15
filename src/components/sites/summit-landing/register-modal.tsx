@@ -111,8 +111,12 @@ export function SummitRegisterModal({
         throw new Error(body?.error || "Failed");
       }
 
+      const data = (await res.json().catch(() => null)) as { emailSent?: boolean } | null;
+
       setSubmittedMsg(
-        `Thank you, ${submittedName}! Your ${submittedPass} booking has been logged. We will send your Kathmandu Marriott Hotel confirmation to ${submittedEmail}.`,
+        data?.emailSent
+          ? `Thank you, ${submittedName}! Your ${submittedPass} booking is confirmed and a confirmation email has been sent to ${submittedEmail}.`
+          : `Thank you, ${submittedName}! Your ${submittedPass} booking has been logged. Our team will follow up at ${submittedEmail} and on WhatsApp.`,
       );
       setName("");
       setPhone("+977 ");
