@@ -22,6 +22,7 @@ export type VideoStoryItem = {
   title: string;
   summary: string;
   imageSrc: string;
+  videoSrc: string;
   alt: string;
   facebookUrl: string;
   shareUrl: string;
@@ -152,6 +153,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"We usually have a mindset that we need to be always present in the business. Now I understood the foundational requirements to build systems that run without me.\"",
     imageSrc: "/videos/fb-story-1.jpg",
+    videoSrc: "/videos/stories/fb-story-1.mp4",
     alt: "Client testimonial on moving beyond founder dependence",
     facebookUrl:
       "https://www.facebook.com/business.doctor22/videos/-we-usually-have-a-mindset-that-we-need-to-be-always-present-in-the-business-now/1360068762796170/",
@@ -165,6 +167,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"Despite knowing I have to take action, I used to procrastinate creating systems in my business. Now I have a clear roadmap to implement immediately.\"",
     imageSrc: "/videos/fb-story-2.jpg",
+    videoSrc: "/videos/stories/fb-story-2.mp4",
     alt: "Client testimonial on taking decisive action to build business systems",
     facebookUrl:
       "https://www.facebook.com/business.doctor22/videos/-despite-knowing-i-have-to-take-action-i-used-to-procrastinate-creating-the-syst/1153053643156722/",
@@ -178,6 +181,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"Now I have understood the power of having a system in business and I know the exact pathway to building a systematic organization.\"",
     imageSrc: "/videos/fb-story-3.jpg",
+    videoSrc: "/videos/stories/fb-story-3.mp4",
     alt: "Client testimonial on building a systematic business",
     facebookUrl:
       "https://www.facebook.com/business.doctor22/videos/-now-i-have-understood-the-power-of-having-a-system-in-business-and-also-i-know-/1229832382524778/",
@@ -191,6 +195,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"It was the best training that I have attended in my life so far\" — Rajendra Thanju shares why practical frameworks outperform generic seminars.",
     imageSrc: "/videos/fb-story-4.jpg",
+    videoSrc: "/videos/stories/fb-story-4.mp4",
     alt: "Rajendra Thanju testimonial on Business Doctor training",
     facebookUrl:
       "https://www.facebook.com/business.doctor22/videos/-it-was-the-best-training-that-i-have-attended-in-my-life-so-far-rajendra-thanju/1201556158559917/",
@@ -204,6 +209,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"Entrepreneurs need guidance, booster classes, and coaching to grow consistently over the next 5 to 10 years.\"",
     imageSrc: "/videos/fb-story-5.jpg",
+    videoSrc: "/videos/stories/fb-story-5.mp4",
     alt: "Santosh Chettri testimonial on long-term entrepreneurial coaching",
     facebookUrl:
       "https://www.facebook.com/business.doctor22/videos/-entrepreneurs-need-guidance-booster-classes-and-coaching-to-grow-in-the-next-51/1489041309217268/",
@@ -217,6 +223,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"I always knew the concepts, but didn't know how to implement them. Now I have crystal-clear clarity to take action!\"",
     imageSrc: "/videos/fb-story-6.jpg",
+    videoSrc: "/videos/stories/fb-story-6.mp4",
     alt: "Participant testimonial on turning concepts into implementation clarity",
     facebookUrl: "https://www.facebook.com/reel/793294376489227/",
     shareUrl: "https://www.facebook.com/share/v/1dkwGh6M8e/",
@@ -229,6 +236,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"I realized how many wrong practices I had been following, and now I'm transforming my business the right way.\"",
     imageSrc: "/videos/fb-story-7.jpg",
+    videoSrc: "/videos/stories/fb-story-7.mp4",
     alt: "Business owner testimonial on fixing operational habits",
     facebookUrl: "https://www.facebook.com/reel/1131134472303045/",
     shareUrl: "https://www.facebook.com/share/v/1AHL8CepHj/",
@@ -241,6 +249,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"He's guiding us in the operational and management departments — still consulting us every step of the way.\"",
     imageSrc: "/videos/fb-story-8.jpg",
+    videoSrc: "/videos/stories/fb-story-8.mp4",
     alt: "Client testimonial on hands-on operational and management consulting",
     facebookUrl: "https://www.facebook.com/reel/1504821554223057/",
     shareUrl: "https://www.facebook.com/share/v/1TSKV7MHZF/",
@@ -253,6 +262,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"We didn't know anything about business\" — how structured mentorship turned uncertainty into disciplined execution.",
     imageSrc: "/videos/fb-story-9.jpg",
+    videoSrc: "/videos/stories/fb-story-9.mp4",
     alt: "Founder testimonial on turning learning into business action",
     facebookUrl: "https://www.facebook.com/reel/3136326826532692/",
     shareUrl: "https://www.facebook.com/share/v/1FJ6zD9kV6/",
@@ -265,6 +275,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "\"We came from zero. No background. No experience. Just a dream.\" Building durable systems from the ground up.",
     imageSrc: "/videos/fb-story-10.jpg",
+    videoSrc: "/videos/stories/fb-story-10.mp4",
     alt: "Entrepreneur testimonial on building a business from zero",
     facebookUrl: "https://www.facebook.com/reel/1243496810891733/",
     shareUrl: "https://www.facebook.com/share/v/1ASxEdd4Li/",
@@ -277,6 +288,7 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
     summary:
       "Bhuwal Paudel, CEO of Kalpa Internet Venture, shares how Business Doctor transformed leadership clarity and execution.",
     imageSrc: "/videos/fb-story-11.jpg",
+    videoSrc: "/videos/stories/fb-story-11.mp4",
     alt: "Bhuwal Paudel CEO of Kalpa Internet Venture testimonial",
     facebookUrl: "https://www.facebook.com/reel/1930403191029481/",
     shareUrl: "https://www.facebook.com/share/v/1KbFdFPpgX/",

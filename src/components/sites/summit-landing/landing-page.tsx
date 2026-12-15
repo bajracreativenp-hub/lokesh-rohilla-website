@@ -37,6 +37,7 @@ import {
   VIDEO_STORIES,
   WHATSAPP_CONTACT_URL,
   type ReelCategory,
+  type VideoStoryItem,
 } from "@/components/sites/summit-landing/data";
 import { SummitRegisterModal } from "@/components/sites/summit-landing/register-modal";
 import { SummitAssistant } from "@/components/sites/summit-landing/summit-assistant";
@@ -236,9 +237,63 @@ export function SummitLandingPage({
     reelDragRef.current.dragging = false;
   }
 
-  // Video Stories carousel & active Facebook video playback
+  // Video Stories carousel — freshly shuffled on every page load + 1-click native MP4 Lightbox
   const reviewsTrackRef = useRef<HTMLDivElement>(null);
+  const storyVideoRef = useRef<HTMLVideoElement>(null);
+  const [shuffledStories, setShuffledStories] = useState<VideoStoryItem[]>(VIDEO_STORIES);
   const [activeStoryId, setActiveStoryId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const items = [...VIDEO_STORIES];
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    setShuffledStories(items);
+  }, []);
+
+  const activeStoryIndex = activeStoryId
+    ? shuffledStories.findIndex((item) => item.id === activeStoryId)
+    : -1;
+  const activeStoryItem = activeStoryIndex >= 0 ? shuffledStories[activeStoryIndex] : null;
+
+  useEffect(() => {
+    if (!activeStoryId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveStoryId(null);
+      } else if (e.key === "ArrowRight" && shuffledStories.length > 1) {
+        const idx = shuffledStories.findIndex((s) => s.id === activeStoryId);
+        if (idx >= 0) setActiveStoryId(shuffledStories[(idx + 1) % shuffledStories.length].id);
+      } else if (e.key === "ArrowLeft" && shuffledStories.length > 1) {
+        const idx = shuffledStories.findIndex((s) => s.id === activeStoryId);
+        if (idx >= 0) {
+          setActiveStoryId(
+            shuffledStories[(idx - 1 + shuffledStories.length) % shuffledStories.length].id,
+          );
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeStoryId, shuffledStories]);
+
+  function handleStoryFullscreen() {
+    const video = storyVideoRef.current as
+      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+      | null;
+    if (!video) return;
+    if (video.requestFullscreen) {
+      video.requestFullscreen().catch(() => {});
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  }
 
   function scrollReviews(direction: number) {
     const track = reviewsTrackRef.current;
@@ -792,81 +847,43 @@ export function SummitLandingPage({
             tabIndex={0}
             className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-2 scroll-smooth md:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {VIDEO_STORIES.map((story) => {
+            {shuffledStories.map((story) => {
               const override =
                 story.videoIndex !== undefined ? videoOverrides[story.videoIndex] : undefined;
-              const embed = resolveYouTubeEmbed(override?.videoUrl || story.facebookUrl);
-              const isPlaying = activeStoryId === story.id;
 
               return (
                 <article
                   key={story.id}
                   data-story-card=""
+                  data-story-id={story.id}
                   className="w-[78%] max-w-[290px] shrink-0 snap-start md:w-[calc((100%-3.75rem)/4)] md:max-w-none"
                 >
                   <div
-                    onClick={!isPlaying ? () => setActiveStoryId(story.id) : undefined}
-                    className={`group relative overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-all duration-200 ${
-                      !isPlaying ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-lg" : ""
-                    }`}
+                    onClick={() => setActiveStoryId(story.id)}
+                    className="group relative cursor-pointer overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                   >
                     <div className="relative aspect-square w-full bg-[#0B0F17]">
-                      {isPlaying && embed ? (
-                        <>
-                          {embed.isDirectVideo ? (
-                            <video
-                              src={embed.embedUrl}
-                              controls
-                              autoPlay
-                              playsInline
-                              className="absolute inset-0 h-full w-full object-contain"
-                            />
-                          ) : (
-                            <iframe
-                              src={embed.embedUrl}
-                              title={story.title}
-                              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                              referrerPolicy="strict-origin-when-cross-origin"
-                              allowFullScreen
-                              className="absolute inset-0 h-full w-full border-0 bg-[#0B0F17]"
-                            />
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveStoryId(null);
-                            }}
-                            aria-label={`Close video story: ${story.title}`}
-                            className="absolute top-2.5 right-2.5 z-20 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#0B0F17]/90 text-white ring-1 ring-white/25 transition-colors hover:bg-[#0453CD]"
-                          >
-                            <X weight="bold" className="size-4" aria-hidden="true" />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <Image
-                            src={override?.src || story.imageSrc}
-                            alt={story.alt}
-                            fill
-                            loading="eager"
-                            draggable={false}
-                            sizes="(min-width: 1024px) 260px, (min-width: 768px) 24vw, 78vw"
-                            className="object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
-                          />
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveStoryId(story.id);
-                            }}
-                            aria-label={`Play video story: ${story.title}`}
-                            className="absolute top-1/2 left-1/2 z-10 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#0B0F17]/75 text-white shadow-lg ring-2 ring-white/40 backdrop-blur-[2px] transition-all duration-150 group-hover:scale-105 group-hover:bg-[#0453CD] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                          >
-                            <Play weight="fill" className="ml-0.5 size-5" aria-hidden="true" />
-                          </button>
-                        </>
-                      )}
+                      <Image
+                        src={override?.src || story.imageSrc}
+                        alt={story.alt}
+                        fill
+                        loading="eager"
+                        draggable={false}
+                        sizes="(min-width: 1024px) 260px, (min-width: 768px) 24vw, 78vw"
+                        className="object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                      <button
+                        type="button"
+                        data-story-play=""
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setActiveStoryId(story.id);
+                        }}
+                        aria-label={`Play video story: ${story.title}`}
+                        className="absolute right-3 bottom-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-lg ring-2 ring-white/30 transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 </article>
@@ -1383,6 +1400,102 @@ export function SummitLandingPage({
                   </button>
                 </div>
               ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* ===================================================================
+          1-CLICK FULLSCREEN CLIENT VIDEO STORY LIGHTBOX MODAL
+         =================================================================== */}
+      {activeStoryItem ? (
+        <div
+          id="story-lightbox-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeStoryItem.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/90 p-3 backdrop-blur-sm sm:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveStoryId(null);
+          }}
+        >
+          <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0B0F17] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-white">{activeStoryItem.title}</p>
+                <p className="truncate text-xs text-[#B2C5FF]">{activeStoryItem.orgLabel}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  data-story-fullscreen=""
+                  onClick={handleStoryFullscreen}
+                  aria-label="Watch video story in full screen"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                >
+                  <CornersOut weight="bold" className="size-4" aria-hidden="true" />
+                  <span>Full Screen</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveStoryId(null)}
+                  aria-label="Close video story player"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                >
+                  <X weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="relative mx-auto flex h-[64dvh] w-full items-center justify-center bg-black sm:h-[72dvh]">
+              <video
+                ref={storyVideoRef}
+                key={activeStoryItem.id}
+                src={activeStoryItem.videoSrc}
+                poster={activeStoryItem.imageSrc}
+                controls
+                autoPlay
+                playsInline
+                preload="auto"
+                className="h-full w-full bg-black object-contain"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0B0F17] px-4 py-3 text-white">
+              <div className="min-w-0">
+                <p className="text-[11px] text-[#94A3B8]">
+                  Story {activeStoryIndex + 1} of {shuffledStories.length}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveStoryId(
+                      shuffledStories[
+                        (activeStoryIndex - 1 + shuffledStories.length) %
+                          shuffledStories.length
+                      ].id,
+                    )
+                  }
+                  aria-label="Previous video story"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                >
+                  <CaretLeft weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveStoryId(
+                      shuffledStories[(activeStoryIndex + 1) % shuffledStories.length].id,
+                    )
+                  }
+                  aria-label="Next video story"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                >
+                  <CaretRight weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
