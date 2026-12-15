@@ -295,7 +295,7 @@ export function SummitLandingPage({
                 <span
                   aria-hidden="true"
                   data-hero-rotator=""
-                  className="mt-0.5 grid overflow-hidden text-[#0453CD]"
+                  className="grid overflow-hidden pt-1 pb-2.5 text-[#0453CD]"
                 >
                   {/* Reserve exact height of widest phrase so rotation causes zero layout shift */}
                   <span className="invisible col-start-1 row-start-1 select-none">
