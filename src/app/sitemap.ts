@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (LANDING_ONLY_MODE) {
     return [
       {
-        url: `${SITE_ORIGIN}/`,
+        url: `${SITE_ORIGIN}/businessdoctor`,
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 1.0,

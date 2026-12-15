@@ -35,7 +35,7 @@ export default function Error({
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <Button onClick={reset}>Try again</Button>
-          <ButtonLink href="/" variant="outline">
+          <ButtonLink href="/businessdoctor" variant="outline">
             Back to Lokesh Rohilla
           </ButtonLink>
         </div>

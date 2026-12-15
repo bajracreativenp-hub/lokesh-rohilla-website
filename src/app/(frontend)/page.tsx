@@ -1,51 +1,30 @@
-import { HERO_VIDEO_1080P_URL } from "@/components/sites/summit-landing/data";
-import { SummitLandingPage } from "@/components/sites/summit-landing/landing-page";
-import { getSiteSettings, resolveMediaUrl } from "@/lib/cms";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
+
+type RootSearchParams = Record<string, string | string[] | undefined>;
 
 /**
- * HOMEPAGE
- * Remodeled 3-Day Business Summit editorial landing page for Lokesh Rohilla
- * with live countdown, interactive diagnostic reels, video stories carousel,
- * Summit Q&A accordion, registration modal wired to Payload leads, and assistant.
+ * Root route fallback: primary 307 redirect is handled in next.config.ts and
+ * src/proxy.ts; this guarantees `/` never renders stale content and always
+ * preserves query parameters (UTM, fbclid, etc.) when redirecting to /businessdoctor.
  */
-export default async function HomePage() {
-  const settings = await getSiteSettings();
+export default async function RootRedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<RootSearchParams>;
+}) {
+  const resolved = await searchParams;
+  const params = new URLSearchParams();
 
-  const heroArtworkSrc = resolveMediaUrl(
-    settings.heroPortrait,
-    settings.heroArtworkUrl,
-    "/videos/summit-testimonial-cover.jpg",
-  );
+  for (const [key, value] of Object.entries(resolved)) {
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(key, item);
+    } else if (typeof value === "string") {
+      params.append(key, value);
+    }
+  }
 
-  const meetPortraitSrc = "/lokesh-about.jpg";
-
-  const videoOverrides = [
-    {
-      label: settings.testimonialOneTitle || undefined,
-      src: resolveMediaUrl(settings.testimonialOneThumb, undefined, "") || undefined,
-      videoUrl: settings.testimonialOneUrl || undefined,
-    },
-    {
-      label: settings.testimonialTwoTitle || undefined,
-      src: resolveMediaUrl(settings.testimonialTwoThumb, undefined, "") || undefined,
-      videoUrl: settings.testimonialTwoUrl || undefined,
-    },
-    {
-      label: settings.testimonialThreeTitle || undefined,
-      src: resolveMediaUrl(settings.testimonialThreeThumb, undefined, "") || undefined,
-      videoUrl: settings.testimonialThreeUrl || undefined,
-    },
-  ];
-
-  return (
-    <SummitLandingPage
-      heroArtworkSrc={heroArtworkSrc}
-      heroVideoUrl={settings.hungerVideoUrl || HERO_VIDEO_1080P_URL}
-      meetPortraitSrc={meetPortraitSrc}
-      videoOverrides={videoOverrides}
-    />
-  );
+  const qs = params.toString();
+  redirect(qs ? `/businessdoctor?${qs}` : "/businessdoctor");
 }

@@ -69,6 +69,11 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      {
+        source: "/",
+        destination: "/businessdoctor",
+        permanent: false,
+      },
       ...routeData.legacyRedirects.map(({ from, to }: { from: string; to: string }) => ({
         source: from,
         destination: to,

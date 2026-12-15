@@ -17,7 +17,7 @@ export function Nav() {
     <header className="sticky top-0 z-40 border-b border-[#D0D7E2] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
         <Link
-          href="/"
+          href="/businessdoctor"
           aria-label="Lokesh Rohilla home"
           className="inline-flex shrink-0 items-center text-[#1A1C1C] transition-opacity duration-150 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
         >

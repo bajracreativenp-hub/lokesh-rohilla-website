@@ -49,7 +49,7 @@ export default function RootNotFound() {
                     sections below to continue.
                   </p>
                   <div className="flex flex-wrap items-center gap-4">
-                    <ButtonLink href="/">Back to Home</ButtonLink>
+                    <ButtonLink href="/businessdoctor">Back to Home</ButtonLink>
                     <TextLink href="/services/business-consultation">Explore Services</TextLink>
                     <TextLink href="/shop">Browse the Shop</TextLink>
                     <TextLink href="/contact">Contact Office</TextLink>

@@ -12,7 +12,8 @@ const BLOCKED_PROBE_RE =
  * 1. Blocks malicious path-traversal & credential scanner probes.
  * 2. Enforces configurable IP blocklists and optional admin IP allowlist.
  * 3. Rate-limits public lead/GraphQL POST abuse.
- * 4. Redirects hidden public subpages to `/` while `LANDING_ONLY_MODE` is true.
+ * 4. Redirects `/` (and hidden public subpages while `LANDING_ONLY_MODE` is true)
+ *    to `/businessdoctor` with a 307 temporary redirect preserving query params.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -47,10 +48,16 @@ export function proxy(request: NextRequest) {
     }
   }
 
+  if (pathname === "/") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/businessdoctor";
+    return NextResponse.redirect(target, 307);
+  }
+
   if (!LANDING_ONLY_MODE) return NextResponse.next();
 
   if (
-    pathname === "/" ||
+    pathname === "/businessdoctor" ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/_next") ||
@@ -62,7 +69,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  return NextResponse.redirect(new URL("/", request.url), 307);
+  const fallbackTarget = request.nextUrl.clone();
+  fallbackTarget.pathname = "/businessdoctor";
+  return NextResponse.redirect(fallbackTarget, 307);
 }
 
 export const config = {
