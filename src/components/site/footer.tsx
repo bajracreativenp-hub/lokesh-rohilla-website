@@ -86,7 +86,7 @@ export function Footer() {
                     connect@lokeshrohilla.com
                   </a>
                 </li>
-                <li>Mahalaxmisthan, Lalitpur, Kathmandu</li>
+                <li>Khumaltar Height, Civil Homes, Phase IV, Lalitpur</li>
                 <li>Mon&ndash;Sat &middot; 10:00 AM &ndash; 6:00 PM</li>
               </ul>
             </div>

@@ -68,16 +68,17 @@ export const REEL_TABS: { id: ReelCategory; label: string }[] = [
 ];
 
 export const OFFICE_DETAILS = {
-  officeName: "Business Doctor & The Bookwishes Club Office",
-  address: "Mahalaxmisthan, Lalitpur, Kathmandu Valley, Nepal",
+  officeName: "Business Doctor Office",
+  address: "Khumaltar Height, Civil Homes, Phase IV, Lalitpur",
   summitVenue: "Kathmandu Marriott Hotel, Naxal, Kathmandu",
   phoneDisplay: "+977 971-4639963",
   phoneHref: "tel:+9779714639963",
   email: "connect@lokeshrohilla.com",
   hours: "Mon – Sat • 10:00 AM – 6:00 PM NST",
-  mapsDirectionsUrl: "https://share.google/MNnpINkRvgzdZAJTH",
+  mapsDirectionsUrl:
+    "https://www.google.com/maps/search/?api=1&query=Civil+Homes+Khumaltar+Height+Lalitpur+Nepal",
   mapsEmbedUrl:
-    "https://maps.google.com/maps?q=The+Bookwishes+Club+Mahalaxmisthan+Lalitpur+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    "https://maps.google.com/maps?q=Civil+Homes+Khumaltar+Height+Lalitpur+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed",
 } as const;
 
 export const REEL_ITEMS: ReelItem[] = [
@@ -354,7 +355,7 @@ export const CHAT_QUICK_ANSWERS: Record<string, string> = {
   "Complimentary Demo":
     "After reserving your seat with Rs. 9,999, attend a complimentary 45-minute demo session with Lokesh Rohilla on a scheduled demo Saturday. 100% full refund guarantee, no questions asked, if you choose not to continue.",
   "Office & WhatsApp":
-    "Business Doctor Office: Mahalaxmisthan, Lalitpur. WhatsApp or call us directly at +977 971-4639963.",
+    "Business Doctor Office: Khumaltar Height, Civil Homes, Phase IV, Lalitpur. WhatsApp or call us directly at +977 971-4639963.",
 };
 
 export function resolveYouTubeEmbed(rawUrl?: string): {

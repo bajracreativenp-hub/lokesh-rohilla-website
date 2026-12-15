@@ -1252,7 +1252,7 @@ export function SummitLandingPage({
               <div className="relative min-h-[320px] flex-1 bg-[#E5EAF2] sm:min-h-[420px]">
                 <iframe
                   src={OFFICE_DETAILS.mapsEmbedUrl}
-                  title="Business Doctor Office Location Map — Mahalaxmisthan, Lalitpur"
+                  title="Business Doctor Office Location Map — Khumaltar Height, Civil Homes, Phase IV, Lalitpur"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   allowFullScreen
