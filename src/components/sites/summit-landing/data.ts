@@ -6,6 +6,8 @@ export type ReelItem = {
   category: Exclude<ReelCategory, "all">;
   categoryLabel: string;
   duration: string;
+  speakerName: string;
+  speakerRole: string;
   title: string;
   desc: string;
   queueSummary: string;
@@ -58,6 +60,19 @@ export const REEL_TABS: { id: ReelCategory; label: string }[] = [
   { id: "leadership", label: "Leadership (2)" },
 ];
 
+export const OFFICE_DETAILS = {
+  officeName: "Business Doctor & The Bookwishes Club Office",
+  address: "Mahalaxmisthan, Lalitpur, Kathmandu Valley, Nepal",
+  summitVenue: "Kathmandu Marriott Hotel, Naxal, Kathmandu",
+  phoneDisplay: "+977 971-4639963",
+  phoneHref: "tel:+9779714639963",
+  email: "connect@lokeshrohilla.com",
+  hours: "Mon – Sat • 10:00 AM – 6:00 PM NST",
+  mapsDirectionsUrl: "https://share.google/MNnpINkRvgzdZAJTH",
+  mapsEmbedUrl:
+    "https://maps.google.com/maps?q=The+Bookwishes+Club+Mahalaxmisthan+Lalitpur+Nepal&t=&z=16&ie=UTF8&iwloc=&output=embed",
+} as const;
+
 export const REEL_ITEMS: ReelItem[] = [
   {
     id: "reel-360-transformation",
@@ -65,8 +80,10 @@ export const REEL_ITEMS: ReelItem[] = [
     category: "systems",
     categoryLabel: "Systems & Ops",
     duration: "01:00",
+    speakerName: "Mandip Bhusal",
+    speakerRole: "Managing Director, Healthy Home",
     title: "360° Business Transformation (20x Growth)",
-    desc: "Mandip Bhusal, Managing Director at Healthy Home, on driving 20x sales growth in 6 months.",
+    desc: "How Healthy Home achieved 20x sales growth in 6 months through complete operational transformation.",
     queueSummary: "Healthy Home's 20x sales growth through 360-degree business transformation.",
     imageSrc: "/videos/reel-1-cover.jpg",
     videoSrc:
@@ -78,8 +95,10 @@ export const REEL_ITEMS: ReelItem[] = [
     category: "leadership",
     categoryLabel: "Leadership",
     duration: "00:53",
+    speakerName: "Christine Gyawali",
+    speakerRole: "Digital Marketing Manager",
     title: "Marketing That Drives Growth",
-    desc: "Christine Gyawali, Digital Marketing Manager, on aligning team effort to 100% execution.",
+    desc: "Aligning the marketing team at 100% effort with clear execution metrics and ownership.",
     queueSummary: "Building focused marketing execution with complete team ownership.",
     imageSrc: "/videos/reel-2-cover.jpg",
     videoSrc:
@@ -91,8 +110,10 @@ export const REEL_ITEMS: ReelItem[] = [
     category: "systems",
     categoryLabel: "Systems & Ops",
     duration: "01:28",
+    speakerName: "Laxmi Rokaya",
+    speakerRole: "Operation Manager & Franchise Head",
     title: "Structured Operations. Zero Chaos.",
-    desc: "Laxmi Rokaya, Operation Manager & Franchise Head, on replacing centralization with clear SOPs.",
+    desc: "Replacing centralized bottlenecks with documented, scalable franchise SOPs.",
     queueSummary: "Decentralizing franchise workflows into repeatable daily operations.",
     imageSrc: "/videos/reel-3-cover.jpg",
     videoSrc:
@@ -104,8 +125,10 @@ export const REEL_ITEMS: ReelItem[] = [
     category: "leadership",
     categoryLabel: "Leadership",
     duration: "00:59",
+    speakerName: "Mandip Bhusal",
+    speakerRole: "Managing Director, Healthy Home",
     title: "From Owner-Dependent To Team-Led",
-    desc: "Mandip Bhusal on overcoming doubts about consulting and building a self-sustaining team.",
+    desc: "Overcoming hesitation about hiring a business consultant and building an autonomous leadership team.",
     queueSummary: "Shifting from owner-dependent firefighting to team-led accountability.",
     imageSrc: "/videos/reel-4-cover.jpg",
     videoSrc:
@@ -255,15 +278,15 @@ export const VIDEO_STORIES: VideoStoryItem[] = [
 
 export const FOUNDER_SECTION = {
   eyebrow: "Meet Lokesh Rohilla • Business Doctor",
-  headlineLead: "More than eighteen years of experience. ",
+  headlineLead: "More than nineteen years of experience. ",
   headlineAccent: "A perspective built inside real operations.",
   bio: "Lokesh Rohilla started in international aviation and luxury hospitality with Hyatt International and Qatar Airways in Dubai—an industry that does not tolerate ambiguity. He went on to lead pre-opening systems for Hard Rock Hotel India, CityMall, Quick Service Restaurants, a meat processing facility, and SCI International Hospital in Delhi. Since 2021, he has led Business Doctor—helping founders and leadership teams replace guesswork with durable operating systems.",
   quoteLead:
     "Organizations rarely stall from lack of effort. They stall because solutions get chosen before anyone agrees on the problem. ",
   quoteAccent: "Clarity before prescription, every time.",
   stats: [
-    { value: "18+ Years", label: "Aviation & luxury hospitality leadership" },
-    { value: "5+ Sectors", label: "Pre-opening & turnaround SOPs" },
+    { value: "19+ Years", label: "Aviation, hospitality & consulting leadership" },
+    { value: "10+ Sectors", label: "Pre-opening, turnaround & scaling SOPs" },
   ],
 } as const;
 
@@ -294,21 +317,21 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: "faq-5",
-    question: "5. What is the programme fee?",
+    question: "5. What is the investment for the programme?",
     answer:
-      "The regular investment is NPR 59,999 + VAT. An exclusive early-bird offer of NPR 49,999 + VAT is available for the first 50 applicants.",
+      "The regular investment is Rs. 59,999 + VAT. An exclusive early-bird investment of Rs. 44,999 + VAT is available for the first 25 participants.",
   },
   {
     id: "faq-6",
-    question: "6. Do I need to pay the full amount upfront?",
+    question: "6. Do I need to pay the full investment upfront?",
     answer:
-      "No. You can reserve your seat with NPR 5,000 and pay the remaining balance while joining the programme. The booking amount is refundable as per our refund policy.",
+      "No. You can reserve your seat with Rs. 9,999 and pay the remaining balance when joining the programme. If you choose not to continue after your complimentary demo session, your reservation is covered by our 100% full refund guarantee—no questions asked.",
   },
   {
     id: "faq-7",
-    question: "7. Can I experience the programme before registering?",
+    question: "7. Can I experience the programme before committing fully?",
     answer:
-      "Yes! You can attend a complimentary 45-minute physical demo session with Lokesh Rohilla every Saturday at the Business Doctor office before making your decision.",
+      "Yes. Once you reserve your seat with Rs. 9,999, you gain access to a complimentary 45-minute physical demo session with Lokesh Rohilla at the Business Doctor office on scheduled demo Saturdays (demo sessions are hosted on select Saturdays, not every Saturday). If you choose not to continue after the demo, you receive a 100% full refund of your reservation amount—no questions asked.",
   },
   {
     id: "faq-8",
@@ -319,12 +342,12 @@ export const FAQ_ITEMS: FaqItem[] = [
 ];
 
 export const CHAT_QUICK_ANSWERS: Record<string, string> = {
-  "Programme Fee":
-    "Regular investment is NPR 59,999 + VAT. Early-bird offer is NPR 49,999 + VAT for the first 50 applicants — reserve with NPR 5,000.",
-  "Saturday Demo":
-    "Attend a complimentary 45-minute physical demo session with Lokesh Rohilla every Saturday at the Business Doctor office.",
-  "WhatsApp Support":
-    "Message us directly on WhatsApp at +977 971-4639963 or click Book Now to lock your seat.",
+  "Programme Investment":
+    "Regular investment is Rs. 59,999 + VAT. Early-bird offer is Rs. 44,999 + VAT for the first 25 participants — reserve your seat with Rs. 9,999.",
+  "Complimentary Demo":
+    "After reserving your seat with Rs. 9,999, attend a complimentary 45-minute demo session with Lokesh Rohilla on a scheduled demo Saturday. 100% full refund guarantee, no questions asked, if you choose not to continue.",
+  "Office & WhatsApp":
+    "Business Doctor Office: Mahalaxmisthan, Lalitpur. WhatsApp or call us directly at +977 971-4639963.",
 };
 
 export function resolveYouTubeEmbed(rawUrl?: string): {

@@ -37,7 +37,7 @@ const FRONTEND_CSP = [
   "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://use.typekit.net https://api.fontshare.com",
   "img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com",
   "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
-  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://web.facebook.com",
+  "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://web.facebook.com https://www.google.com https://maps.google.com",
   "connect-src 'self' https://*.public.blob.vercel-storage.com",
   "object-src 'none'",
   "base-uri 'self'",

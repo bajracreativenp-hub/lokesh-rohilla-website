@@ -58,6 +58,8 @@ for (const vp of VIEWPORTS) {
     const storyCards = document.querySelectorAll('[data-story-card]');
     const registerBtns = document.querySelectorAll('[data-open-register]');
     const founderSection = document.querySelector("#about");
+    const locationMapIframe = document.querySelector("#location iframe");
+    const reelSpeakersCount = document.querySelectorAll("[data-reel-speaker]").length;
     const faqBtns = document.querySelectorAll('#faq button[aria-expanded]');
     const waLink = document.querySelector('a[data-whatsapp-contact]');
     const h1Style = h1 ? getComputedStyle(h1) : null;
@@ -80,6 +82,8 @@ for (const vp of VIEWPORTS) {
       storyCardCount: storyCards.length,
       registerButtonCount: registerBtns.length,
       founderSectionPresent: Boolean(founderSection),
+      locationMapPresent: Boolean(locationMapIframe),
+      reelSpeakersCount,
       faqCount: faqBtns.length,
       whatsappContactValid: Boolean(waLink && waLink.getAttribute("href")?.includes("wa.me/9779714639963")),
       overflowX:
@@ -206,11 +210,15 @@ for (const vp of VIEWPORTS) {
       });
 
       await page.click("[data-reel-play]");
-      await new Promise((r) => setTimeout(r, 300));
+      await new Promise((r) => setTimeout(r, 350));
       report[label].reelVideoPlays = await page.evaluate(() => {
-        const v = document.querySelector("#reel-player-stage video");
-        return Boolean(v && v.getAttribute("src")?.includes("reel-1-1080p.mp4"));
+        const v = document.querySelector("#reel-lightbox-modal video");
+        const fsBtn = document.querySelector("#reel-lightbox-modal [data-reel-fullscreen]");
+        return Boolean(v && v.getAttribute("src")?.includes("reel-1-1080p.mp4") && fsBtn);
       });
+      await page.screenshot({ path: `${OUT}/reel-lightbox-1280.png` });
+      await page.keyboard.press("Escape");
+      await new Promise((r) => setTimeout(r, 150));
     }
   }
 
@@ -220,7 +228,7 @@ for (const vp of VIEWPORTS) {
 await browser.close();
 
 for (const [label, r] of Object.entries(report)) {
-  if (r.sectionCount !== 8) failures.push(`${label}: expected 8 landing sections, found ${r.sectionCount}`);
+  if (r.sectionCount !== 9) failures.push(`${label}: expected 9 landing sections, found ${r.sectionCount}`);
   if (!r.h1Present) failures.push(`${label}: missing h1`);
   if (!r.h1IsJakarta) failures.push(`${label}: h1 should use Plus Jakarta Sans`);
   if ((r.h1FontWeight ?? 0) < 700) failures.push(`${label}: h1 should be bold (700), got ${r.h1FontWeight}`);
@@ -235,6 +243,8 @@ for (const [label, r] of Object.entries(report)) {
   if (r.storyCardCount !== 11) failures.push(`${label}: expected 11 Facebook video story cards, found ${r.storyCardCount}`);
   if (r.registerButtonCount < 2) failures.push(`${label}: expected >=2 register CTA buttons, found ${r.registerButtonCount}`);
   if (!r.founderSectionPresent) failures.push(`${label}: missing #about founder section`);
+  if (!r.locationMapPresent) failures.push(`${label}: missing #location Google Maps iframe`);
+  if (r.reelSpeakersCount !== 4) failures.push(`${label}: expected 4 reel speaker labels, found ${r.reelSpeakersCount}`);
   if (r.faqCount !== 8) failures.push(`${label}: expected 8 FAQ items, found ${r.faqCount}`);
   if (!r.whatsappContactValid) failures.push(`${label}: missing WhatsApp Contact Us link (+977 971-4639963)`);
   if (r.overflowX) failures.push(`${label}: horizontal overflow detected`);

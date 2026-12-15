@@ -9,6 +9,7 @@ const ON_THIS_PAGE = [
   { label: "Client Video Stories", href: "#reviews" },
   { label: "About Lokesh", href: "#about" },
   { label: "Summit Q&A", href: "#faq" },
+  { label: "Office & Map", href: "#location" },
   { label: "Reserve Your Seat", href: "#contact" },
 ] as const;
 
@@ -85,7 +86,7 @@ export function Footer() {
                     connect@lokeshrohilla.com
                   </a>
                 </li>
-                <li>Executive Consulting</li>
+                <li>Mahalaxmisthan, Lalitpur, Kathmandu</li>
                 <li>Mon&ndash;Sat &middot; 10:00 AM &ndash; 6:00 PM</li>
               </ul>
             </div>

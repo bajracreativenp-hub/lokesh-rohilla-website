@@ -9,13 +9,18 @@ import {
   CaretDown,
   CaretLeft,
   CaretRight,
+  Clock,
+  CornersOut,
+  EnvelopeSimple,
   MapPin,
   Medal,
   MonitorPlay,
   Pause,
+  Phone,
   Play,
   PlayCircle,
   WhatsappLogo,
+  X,
 } from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -25,6 +30,7 @@ import {
   FAQ_ITEMS,
   FOUNDER_SECTION,
   HERO_VIDEO_1080P_URL,
+  OFFICE_DETAILS,
   REEL_ITEMS,
   REEL_TABS,
   resolveYouTubeEmbed,
@@ -119,10 +125,11 @@ export function SummitLandingPage({
       : heroArtworkSrc || "/videos/summit-testimonial-cover.jpg";
   const [heroPlaying, setHeroPlaying] = useState(false);
 
-  // Interactive Reel Tabs & Left-to-Right Swipeable Carousel
+  // Interactive Reel Tabs & Fullscreen Cinema Lightbox Player
   const [activeTab, setActiveTab] = useState<ReelCategory>("all");
   const [playingReelId, setPlayingReelId] = useState<string | null>(null);
   const reelsTrackRef = useRef<HTMLDivElement>(null);
+  const lightboxVideoRef = useRef<HTMLVideoElement>(null);
   const reelDragRef = useRef<{ dragging: boolean; startX: number; scrollLeft: number }>({
     dragging: false,
     startX: 0,
@@ -133,6 +140,50 @@ export function SummitLandingPage({
     activeTab === "all"
       ? REEL_ITEMS
       : REEL_ITEMS.filter((item) => item.category === activeTab);
+
+  const activeLightboxIndex = playingReelId
+    ? visibleReels.findIndex((item) => item.id === playingReelId)
+    : -1;
+  const activeLightboxReel =
+    activeLightboxIndex >= 0 ? visibleReels[activeLightboxIndex] : null;
+
+  useEffect(() => {
+    if (!playingReelId) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPlayingReelId(null);
+      } else if (e.key === "ArrowRight" && visibleReels.length > 1) {
+        const idx = visibleReels.findIndex((r) => r.id === playingReelId);
+        if (idx >= 0) setPlayingReelId(visibleReels[(idx + 1) % visibleReels.length].id);
+      } else if (e.key === "ArrowLeft" && visibleReels.length > 1) {
+        const idx = visibleReels.findIndex((r) => r.id === playingReelId);
+        if (idx >= 0) {
+          setPlayingReelId(
+            visibleReels[(idx - 1 + visibleReels.length) % visibleReels.length].id,
+          );
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [playingReelId, visibleReels]);
+
+  function handleReelFullscreen() {
+    const video = lightboxVideoRef.current as
+      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+      | null;
+    if (!video) return;
+    if (video.requestFullscreen) {
+      video.requestFullscreen().catch(() => {});
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  }
 
   function handleSelectTab(tab: ReelCategory) {
     setActiveTab(tab);
@@ -317,7 +368,7 @@ export function SummitLandingPage({
                 </a>
               </div>
               <p className="text-[13px] leading-5 text-[#434654]">
-                Reserve with NPR 5,000 &bull; Limited seats at Kathmandu Marriott Hotel.
+                Reserve with Rs. 9,999 &bull; Early-bird Rs. 44,999 + VAT (first 25 participants).
               </p>
             </div>
           </motion.div>
@@ -614,82 +665,68 @@ export function SummitLandingPage({
               className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto pb-3 scroll-smooth select-none cursor-grab active:cursor-grabbing sm:gap-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             >
               {visibleReels.map((reel) => {
-                const isPlaying = playingReelId === reel.id;
                 return (
                   <article
                     key={reel.id}
                     data-reel-item=""
                     className="w-[80%] max-w-[295px] shrink-0 snap-start sm:w-[285px] sm:max-w-none md:w-[300px]"
                   >
-                    <div className="relative overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-shadow duration-200 hover:shadow-md">
+                    <div
+                      onClick={() => setPlayingReelId(reel.id)}
+                      className="group relative cursor-pointer overflow-hidden rounded-xl border border-[#D0D7E2] bg-[#0B0F17] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                    >
                       <div className="relative flex aspect-[9/16] w-full flex-col justify-between">
-                        {isPlaying ? (
-                          <>
-                            <video
-                              src={reel.videoSrc}
-                              poster={reel.imageSrc}
-                              controls
-                              autoPlay
-                              playsInline
-                              preload="metadata"
-                              className="absolute inset-0 h-full w-full bg-[#0B0F17] object-cover"
-                            />
+                        <Image
+                          src={reel.imageSrc}
+                          alt={`${reel.speakerName} (${reel.speakerRole}) — ${reel.title}`}
+                          fill
+                          loading="eager"
+                          draggable={false}
+                          sizes="(min-width: 768px) 300px, 80vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+
+                        {/* Top Metadata Pills */}
+                        <div className="relative z-10 flex items-center justify-between p-3.5">
+                          <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
+                            {reel.categoryLabel}
+                          </span>
+                          <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F0F1F1]">
+                            {reel.duration}
+                          </span>
+                        </div>
+
+                        {/* Bottom Solid Plate with Speaker Name, Role & Title */}
+                        <div className="relative z-10 mt-auto bg-[#0B0F17] p-4 text-[#F0F1F1]">
+                          <div className="flex items-end justify-between gap-3">
+                            <div className="min-w-0">
+                              <p
+                                data-reel-speaker=""
+                                className="truncate text-xs font-bold tracking-wide text-[#B2C5FF] uppercase"
+                              >
+                                {reel.speakerName}
+                              </p>
+                              <p className="mb-1.5 truncate text-[11px] font-medium text-[#D0D7E2]">
+                                {reel.speakerRole}
+                              </p>
+                              <h3 className="font-headline text-base leading-snug font-semibold text-[#F0F1F1]">
+                                {reel.title}
+                              </h3>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => setPlayingReelId(null)}
-                              aria-label={`Close ${reel.title}`}
-                              className="absolute top-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#0B0F17]/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B0F17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                              data-reel-play=""
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setPlayingReelId(reel.id);
+                              }}
+                              aria-label={`Play ${reel.title} by ${reel.speakerName}`}
+                              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                             >
-                              <Pause weight="fill" className="size-3.5" aria-hidden="true" />
-                              <span>Close</span>
+                              <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
                             </button>
-                          </>
-                        ) : (
-                          <>
-                            <Image
-                              src={reel.imageSrc}
-                              alt={`Diagnostic Reel: ${reel.title}`}
-                              fill
-                              loading="eager"
-                              draggable={false}
-                              sizes="(min-width: 768px) 300px, 80vw"
-                              className="object-cover"
-                            />
-
-                            {/* Top Metadata Pills */}
-                            <div className="relative z-10 flex items-center justify-between p-3.5">
-                              <span className="rounded-full bg-[#003D9B] px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
-                                {reel.categoryLabel}
-                              </span>
-                              <span className="rounded bg-[#0B0F17] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F0F1F1]">
-                                {reel.duration}
-                              </span>
-                            </div>
-
-                            {/* Bottom Solid Plate */}
-                            <div className="relative z-10 mt-auto bg-[#0B0F17] p-4 text-[#F0F1F1]">
-                              <div className="flex items-end justify-between gap-3">
-                                <div className="min-w-0">
-                                  <h3 className="mb-1 font-headline text-base leading-snug font-semibold text-[#F0F1F1] sm:text-lg sm:leading-6">
-                                    {reel.title}
-                                  </h3>
-                                  <p className="line-clamp-2 text-[13px] leading-5 text-pretty text-[#D0D7E2]">
-                                    {reel.desc}
-                                  </p>
-                                </div>
-                                <button
-                                  type="button"
-                                  data-reel-play=""
-                                  onClick={() => setPlayingReelId(reel.id)}
-                                  aria-label={`Play ${reel.title}`}
-                                  className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0453CD] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                                >
-                                  <Play weight="fill" className="ml-0.5 size-4" aria-hidden="true" />
-                                </button>
-                              </div>
-                            </div>
-                          </>
-                        )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </article>
@@ -1044,7 +1081,7 @@ export function SummitLandingPage({
               </h2>
             </div>
             <p className="max-w-sm text-[15px] leading-6 text-pretty text-[#434654]">
-              Everything you need to know about programme fees, Saturday demo sessions, and seat reservation.
+              Everything you need to know about programme investment, complimentary demo sessions, and seat reservation.
             </p>
           </div>
 
@@ -1090,6 +1127,284 @@ export function SummitLandingPage({
           </div>
         </motion.div>
       </section>
+
+      {/* ===================================================================
+          BAND 9: OFFICE LOCATION, GOOGLE MAPS & CONTACT DETAILS
+         =================================================================== */}
+      <section
+        id="location"
+        aria-labelledby="location-headline"
+        className="border-t border-[#D0D7E2] bg-[#F5F7FA] py-12 sm:py-16"
+      >
+        <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div>
+              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
+                Visit Or Reach Our Team
+              </p>
+              <h2
+                id="location-headline"
+                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+              >
+                Office Location &amp; Contact Details
+              </h2>
+            </div>
+            <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654] md:text-right">
+              Complimentary 45-minute demo sessions are hosted on scheduled Saturdays at the Business Doctor office after reserving your seat.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+            {/* Left: Office & Direct Contact Card */}
+            <div className="flex flex-col justify-between gap-6 rounded-xl border border-[#D0D7E2] bg-white p-6 shadow-xs sm:p-8 lg:col-span-5">
+              <div className="flex flex-col gap-5">
+                <div className="flex items-start gap-3.5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
+                    <MapPin weight="fill" className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
+                      Office Address
+                    </p>
+                    <p className="mt-0.5 font-headline text-base font-semibold text-[#1A1C1C]">
+                      {OFFICE_DETAILS.officeName}
+                    </p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[#434654]">
+                      {OFFICE_DETAILS.address}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
+                    <Buildings weight="fill" className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
+                      3-Day Summit Venue
+                    </p>
+                    <p className="mt-0.5 font-headline text-base font-semibold text-[#1A1C1C]">
+                      {OFFICE_DETAILS.summitVenue}
+                    </p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[#434654]">
+                      {SUMMIT_EVENT.dates} &bull; 9:00 AM &ndash; 5:30 PM NST
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
+                    <Phone weight="fill" className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
+                      Phone &amp; WhatsApp
+                    </p>
+                    <a
+                      href={OFFICE_DETAILS.phoneHref}
+                      className="mt-0.5 block font-headline text-base font-semibold text-[#1A1C1C] transition-colors hover:text-[#0052CC]"
+                    >
+                      {OFFICE_DETAILS.phoneDisplay}
+                    </a>
+                    <p className="mt-0.5 text-xs text-[#434654]">
+                      Direct inquiries, seat reservations &amp; group bookings
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
+                    <EnvelopeSimple weight="fill" className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
+                      Email
+                    </p>
+                    <a
+                      href={`mailto:${OFFICE_DETAILS.email}`}
+                      className="mt-0.5 block font-headline text-base font-semibold text-[#1A1C1C] transition-colors hover:text-[#0052CC]"
+                    >
+                      {OFFICE_DETAILS.email}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#0052CC]">
+                    <Clock weight="fill" className="size-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold tracking-wider text-[#0453CD] uppercase">
+                      Office Hours
+                    </p>
+                    <p className="mt-0.5 text-sm font-medium text-[#1A1C1C]">
+                      {OFFICE_DETAILS.hours}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 border-t border-[#D0D7E2] pt-5">
+                <a
+                  href={WHATSAPP_CONTACT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0052CC] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 sm:px-5"
+                >
+                  <WhatsappLogo weight="fill" className="size-4 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+                  <span>WhatsApp Us</span>
+                </a>
+                <a
+                  href={OFFICE_DETAILS.mapsDirectionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#D0D7E2] bg-white px-4 py-3 text-sm font-semibold text-[#1A1C1C] transition-colors hover:border-[#0052CC] hover:text-[#0052CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] sm:px-5"
+                >
+                  <span>Directions</span>
+                  <ArrowSquareOut weight="bold" className="size-4 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Right: Interactive Google Map */}
+            <div className="flex flex-col overflow-hidden rounded-xl border border-[#D0D7E2] bg-white shadow-xs lg:col-span-7">
+              <div className="relative min-h-[320px] flex-1 bg-[#E5EAF2] sm:min-h-[420px]">
+                <iframe
+                  src={OFFICE_DETAILS.mapsEmbedUrl}
+                  title="Business Doctor Office Location Map — Mahalaxmisthan, Lalitpur"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="absolute inset-0 h-full w-full border-0"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0B0F17] px-5 py-3.5 text-[#F0F1F1]">
+                <span className="text-xs font-semibold tracking-wide text-[#D0D7E2]">
+                  {OFFICE_DETAILS.officeName} &bull; {OFFICE_DETAILS.address}
+                </span>
+                <a
+                  href={OFFICE_DETAILS.mapsDirectionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-[#B2C5FF] underline underline-offset-4 hover:text-white"
+                >
+                  <span>Open in Google Maps</span>
+                  <ArrowSquareOut weight="bold" className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ===================================================================
+          FULLSCREEN-CAPABLE CINEMA REEL LIGHTBOX MODAL
+         =================================================================== */}
+      {activeLightboxReel ? (
+        <div
+          id="reel-lightbox-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeLightboxReel.title} — ${activeLightboxReel.speakerName}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0F17]/90 p-3 backdrop-blur-sm sm:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPlayingReelId(null);
+          }}
+        >
+          <div className="relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0B0F17] shadow-2xl">
+            {/* Lightbox Header with Speaker Name, Role & Fullscreen/Close Controls */}
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-white">
+                  {activeLightboxReel.speakerName}
+                </p>
+                <p className="truncate text-xs text-[#B2C5FF]">
+                  {activeLightboxReel.speakerRole}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  data-reel-fullscreen=""
+                  onClick={handleReelFullscreen}
+                  aria-label="Watch reel in full screen"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                >
+                  <CornersOut weight="bold" className="size-4" aria-hidden="true" />
+                  <span>Full Screen</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlayingReelId(null)}
+                  aria-label="Close reel player"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                >
+                  <X weight="bold" className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Tall 9:16 Video Container — plenty of space for native controls + fullscreen */}
+            <div className="relative mx-auto flex h-[66dvh] w-full items-center justify-center bg-black sm:h-[74dvh]">
+              <video
+                ref={lightboxVideoRef}
+                key={activeLightboxReel.id}
+                src={activeLightboxReel.videoSrc}
+                poster={activeLightboxReel.imageSrc}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="h-full w-full bg-black object-contain"
+              />
+            </div>
+
+            {/* Footer Navigation between Reels */}
+            <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#0B0F17] px-4 py-3 text-white">
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-white">
+                  {activeLightboxReel.title}
+                </p>
+                <p className="text-[11px] text-[#94A3B8]">
+                  Reel {activeLightboxIndex + 1} of {visibleReels.length} &bull;{" "}
+                  {activeLightboxReel.duration}
+                </p>
+              </div>
+              {visibleReels.length > 1 ? (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPlayingReelId(
+                        visibleReels[
+                          (activeLightboxIndex - 1 + visibleReels.length) %
+                            visibleReels.length
+                        ].id,
+                      )
+                    }
+                    aria-label="Previous reel"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  >
+                    <CaretLeft weight="bold" className="size-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPlayingReelId(
+                        visibleReels[(activeLightboxIndex + 1) % visibleReels.length].id,
+                      )
+                    }
+                    aria-label="Next reel"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  >
+                    <CaretRight weight="bold" className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {quizOpen ? (
         <div

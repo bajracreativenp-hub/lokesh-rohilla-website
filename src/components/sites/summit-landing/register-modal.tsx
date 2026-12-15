@@ -284,12 +284,13 @@ export function SummitRegisterModal({
               className="hidden"
             />
 
-            {/* Deposit & Demo Session Notice */}
+            {/* Seat Reservation & Demo Guarantee Notice */}
             <div className="flex items-start gap-2 rounded border border-[#0052CC]/30 bg-[#EEF4FF] px-4 py-2.5 text-[#1A1C1C]">
               <Info weight="regular" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
               <p className="text-[13px] leading-5">
-                <strong className="font-semibold">Reserve with NPR 5,000</strong> (early-bird NPR 49,999 + VAT for the first 50 applicants; regular NPR 59,999 + VAT) &mdash; includes a{" "}
-                <strong className="font-semibold">complimentary 45-minute Saturday demo session</strong> with Lokesh Rohilla.
+                <strong className="font-semibold">Reserve with Rs. 9,999</strong> (Early-bird investment Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT) &mdash; includes a{" "}
+                <strong className="font-semibold">complimentary 45-minute demo session</strong> on a scheduled Saturday with a{" "}
+                <strong className="font-semibold">100% full refund guarantee, no questions asked</strong>.
               </p>
             </div>
 

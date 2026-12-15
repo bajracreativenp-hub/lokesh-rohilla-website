@@ -103,7 +103,7 @@ async function saveToPayloadCms(booking: BookingPayload): Promise<boolean> {
       email: booking.email,
       phone: booking.phone,
       company: booking.company || undefined,
-      message: `${EVENT_LABEL}\n[Seat Option]: ${booking.seatPass}\n[Company & Role]: ${booking.company || "Not provided"}\n[Note]: NPR 5,000 refundable reservation + complimentary 45-minute Saturday demo session`,
+      message: `${EVENT_LABEL}\n[Seat Option]: ${booking.seatPass}\n[Company & Role]: ${booking.company || "Not provided"}\n[Note]: Rs. 9,999 reservation (Early-bird Rs. 44,999 + VAT / Regular Rs. 59,999 + VAT) + complimentary 45-minute scheduled demo session (100% full refund guarantee)`,
     },
   });
   return true;
