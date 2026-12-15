@@ -285,13 +285,14 @@ export function SummitLandingPage({
             </div>
 
             {/* Centered Display Headline & Lead */}
-            <div className="flex max-w-4xl flex-col items-center gap-3.5 sm:gap-4">
+            <div className="flex max-w-5xl flex-col items-center gap-3.5 sm:gap-4">
               <h1
                 id="summit-hero-headline"
-                className="font-display text-[32px] leading-[38px] font-bold tracking-[-0.75px] text-balance text-[#1A1C1C] md:text-[56px] md:leading-[62px] md:tracking-[-1.5px]"
+                className="font-display text-[32px] leading-[38px] font-bold tracking-[-0.75px] text-[#1A1C1C] md:text-[56px] md:leading-[64px] md:tracking-[-1.5px]"
               >
-                <span>{SUMMIT_EVENT.headlineLead}</span>
-                <span className="sr-only">{SUMMIT_EVENT.rotatingPhrases[0]}</span>
+                <span className="block">{SUMMIT_EVENT.headlineLine1}</span>
+                <span className="block">{SUMMIT_EVENT.headlineLine2}</span>
+                <span className="sr-only"> {SUMMIT_EVENT.rotatingPhrases[0]}</span>
                 <span
                   aria-hidden="true"
                   data-hero-rotator=""
