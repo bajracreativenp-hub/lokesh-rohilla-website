@@ -45,8 +45,14 @@ export const SUMMIT_EVENT = {
   dates: "Magh 15, 16 & 17",
   venue: "Kathmandu Marriott Hotel",
   targetIso: "2027-01-29T09:00:00+05:45",
-  headlineLead: "3-Day Business Summit: build systems that scale ",
-  headlineAccent: "without heroics or founder bottlenecks.",
+  headlineLead: "3-Day Business Summit: Build systems that scale without ",
+  rotatingPhrases: [
+    "Founder Dependency.",
+    "Daily Firefighting.",
+    "Constant Micromanagement.",
+    "Operational Chaos.",
+    "Owner Burnout.",
+  ],
   ledePrefix: "Join Business Doctor ",
   ledeStrong: "Lokesh Rohilla",
   ledeSuffix:

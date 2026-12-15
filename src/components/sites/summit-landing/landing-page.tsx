@@ -22,7 +22,7 @@ import {
   WhatsappLogo,
   X,
 } from "@phosphor-icons/react/dist/ssr";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { BusinessHealthChecker } from "@/components/pages/health-checker";
 import type { TestimonialVideoOverride } from "@/components/sections/testimonials";
@@ -116,6 +116,17 @@ export function SummitLandingPage({
     const id = setInterval(() => setCountdown(computeCountdown()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Rotating hero pain-point phrases (2.5s interval, paused under reduced motion)
+  const [phraseIndex, setPhraseIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const id = setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % SUMMIT_EVENT.rotatingPhrases.length);
+    }, 2500);
+    return () => clearInterval(id);
+  }, [reduceMotion]);
 
   // Hero 1080p Testimonial video state
   const heroEmbed = resolveYouTubeEmbed(heroVideoUrl);
@@ -279,8 +290,32 @@ export function SummitLandingPage({
                 id="summit-hero-headline"
                 className="font-display text-[32px] leading-[38px] font-bold tracking-[-0.75px] text-balance text-[#1A1C1C] md:text-[56px] md:leading-[62px] md:tracking-[-1.5px]"
               >
-                {SUMMIT_EVENT.headlineLead}
-                <span className="text-[#0453CD]">{SUMMIT_EVENT.headlineAccent}</span>
+                <span>{SUMMIT_EVENT.headlineLead}</span>
+                <span className="sr-only">{SUMMIT_EVENT.rotatingPhrases[0]}</span>
+                <span
+                  aria-hidden="true"
+                  data-hero-rotator=""
+                  className="mt-0.5 grid overflow-hidden text-[#0453CD]"
+                >
+                  {/* Reserve exact height of widest phrase so rotation causes zero layout shift */}
+                  <span className="invisible col-start-1 row-start-1 select-none">
+                    Constant Micromanagement.
+                  </span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={SUMMIT_EVENT.rotatingPhrases[phraseIndex]}
+                      initial={reduceMotion ? false : { y: "55%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={reduceMotion ? undefined : { y: "-55%", opacity: 0 }}
+                      transition={
+                        reduceMotion ? { duration: 0 } : { duration: 0.36, ease: EASE_OUT }
+                      }
+                      className="col-start-1 row-start-1 block"
+                    >
+                      {SUMMIT_EVENT.rotatingPhrases[phraseIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
               </h1>
 
               <p className="max-w-2xl text-base leading-6 text-pretty text-[#434654] sm:text-lg sm:leading-7">
