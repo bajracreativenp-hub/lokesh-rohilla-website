@@ -32,13 +32,13 @@ const COMMON_SECURITY_HEADERS = [
 
 const FRONTEND_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://scripts.clarity.ms",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://use.typekit.net https://api.fontshare.com",
   "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://use.typekit.net https://api.fontshare.com",
-  "img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com",
+  "img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com https://*.clarity.ms https://c.bing.com",
   "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
   "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://web.facebook.com https://www.google.com https://maps.google.com",
-  "connect-src 'self' https://*.public.blob.vercel-storage.com",
+  "connect-src 'self' https://*.public.blob.vercel-storage.com https://*.clarity.ms https://c.bing.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
