@@ -50,16 +50,23 @@ type Props = {
   videoOverrides?: TestimonialVideoOverride[];
 };
 
-const TARGET_MS = new Date(SUMMIT_EVENT.targetIso).getTime();
+const SEATS_COOKIE_NAME = "lr_seats_remaining";
+const INITIAL_SEATS = 25;
+const MIN_SEATS = 2;
 
-function computeCountdown() {
-  const diff = Math.max(0, TARGET_MS - Date.now());
-  return {
-    days: String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, "0"),
-    hours: String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, "0"),
-    mins: String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, "0"),
-    secs: String(Math.floor((diff / 1000) % 60)).padStart(2, "0"),
-  };
+function readSeatsCookie(): number | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${SEATS_COOKIE_NAME}=(\\d+)`));
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1], 10);
+  if (!Number.isFinite(parsed) || parsed < MIN_SEATS || parsed > INITIAL_SEATS) return null;
+  return parsed;
+}
+
+function writeSeatsCookie(value: number) {
+  if (typeof document === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${SEATS_COOKIE_NAME}=${value}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -103,18 +110,23 @@ export function SummitLandingPage({
     };
   }, [quizOpen]);
 
-  // Live countdown timer — deterministic SSR initial values updated on client mount
-  const [countdown, setCountdown] = useState({
-    days: "46",
-    hours: "15",
-    mins: "16",
-    secs: "53",
-  });
+  // Per-device cookie-tracked seats remaining: starts at 25, drops by 3 or 4 on each revisit
+  const [seatsRemaining, setSeatsRemaining] = useState(INITIAL_SEATS);
+  const trackedVisitRef = useRef(false);
 
   useEffect(() => {
-    setCountdown(computeCountdown());
-    const id = setInterval(() => setCountdown(computeCountdown()), 1000);
-    return () => clearInterval(id);
+    if (trackedVisitRef.current) return;
+    trackedVisitRef.current = true;
+    const existing = readSeatsCookie();
+    if (existing === null) {
+      writeSeatsCookie(INITIAL_SEATS);
+      setSeatsRemaining(INITIAL_SEATS);
+    } else {
+      const drop = Math.random() < 0.5 ? 3 : 4;
+      const next = Math.max(MIN_SEATS, existing - drop);
+      writeSeatsCookie(next);
+      setSeatsRemaining(next);
+    }
   }, []);
 
   // Rotating hero pain-point phrases (2.5s interval, paused under reduced motion)
@@ -384,54 +396,50 @@ export function SummitLandingPage({
               </p>
             </div>
 
-            {/* Centered Live Summit Countdown Timer */}
-            <div className="inline-flex max-w-full items-center justify-center rounded-xl border border-[#D0D7E2]/20 bg-[#0B0F17] px-5 py-4 shadow-lg sm:px-8 sm:py-6">
+            {/* Centered Per-Device Cookie-Tracked Seats Remaining Counter */}
+            <div className="inline-flex w-full max-w-sm flex-col items-center gap-3 rounded-xl border border-[#D0D7E2]/20 bg-[#0B0F17] px-6 py-4 shadow-lg sm:max-w-md sm:px-8 sm:py-5">
               <div
-                id="summit-countdown"
-                className="flex items-center justify-center gap-3 text-center sm:gap-4 md:gap-6"
-                aria-label="Countdown to 3-Day Business Summit"
+                id="summit-seats-remaining"
+                data-seats-remaining={seatsRemaining}
+                aria-label={`${seatsRemaining} of ${INITIAL_SEATS} early-bird seats remaining`}
+                className="flex w-full items-center justify-between gap-4"
               >
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.days}
+                <div className="text-left">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold tracking-wider text-[#B2C5FF] uppercase">
+                    <span
+                      className="inline-block h-2 w-2 rounded-full bg-[#4ADE80]"
+                      aria-hidden="true"
+                    />
+                    <span>Early-Bird Cohort</span>
+                  </p>
+                  <p className="mt-0.5 font-headline text-base font-semibold text-[#F0F1F1] sm:text-lg">
+                    Seats Remaining
+                  </p>
+                  <p className="text-xs text-[#B8C0CE]">
+                    Out of {INITIAL_SEATS} early-bird seats
+                  </p>
+                </div>
+
+                <div className="shrink-0 rounded-lg border border-white/15 bg-[#161B26] px-4 py-2 text-center">
+                  <span
+                    data-seats-count=""
+                    className="block font-display text-[34px] leading-none font-bold tabular-nums text-[#F0F1F1] sm:text-[42px]"
+                  >
+                    {String(seatsRemaining).padStart(2, "0")}
                   </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    days
+                  <span className="mt-1 block text-[10px] font-semibold tracking-wider text-[#B8C0CE] uppercase">
+                    Left
                   </span>
                 </div>
-                <span className="mb-4 font-display text-xl text-[#788296] sm:mb-5 sm:text-2xl" aria-hidden="true">
-                  :
-                </span>
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.hours}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    hours
-                  </span>
-                </div>
-                <span className="mb-4 font-display text-xl text-[#788296] sm:mb-5 sm:text-2xl" aria-hidden="true">
-                  :
-                </span>
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.mins}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    minutes
-                  </span>
-                </div>
-                <span className="mb-4 font-display text-xl text-[#788296] sm:mb-5 sm:text-2xl" aria-hidden="true">
-                  :
-                </span>
-                <div className="min-w-[44px] sm:min-w-[52px]">
-                  <span className="block font-display text-[26px] leading-[32px] font-bold tabular-nums text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px]">
-                    {countdown.secs}
-                  </span>
-                  <span className="mt-1 block text-xs leading-4 text-[#B8C0CE] sm:text-[13px] sm:leading-5">
-                    seconds
-                  </span>
-                </div>
+              </div>
+
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+                <div
+                  className="h-full rounded-full bg-[#4E8BFF] transition-all duration-500"
+                  style={{
+                    width: `${Math.max(8, Math.round(((INITIAL_SEATS - seatsRemaining) / INITIAL_SEATS) * 100))}%`,
+                  }}
+                />
               </div>
             </div>
 

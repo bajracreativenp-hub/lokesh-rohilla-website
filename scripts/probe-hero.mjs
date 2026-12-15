@@ -52,7 +52,7 @@ for (const vp of VIEWPORTS) {
     const hero = sections[0];
     const h1 = hero?.querySelector("h1") ?? null;
     const slot = hero?.querySelector('[data-asset-slot="Hero artwork"]') ?? null;
-    const countdown = document.querySelector("#summit-countdown");
+    const seatsRemaining = document.querySelector("#summit-seats-remaining");
     const reelTabs = document.querySelectorAll('[role="tab"]');
     const reelItems = document.querySelectorAll('[data-reel-item]');
     const storyCards = document.querySelectorAll('[data-story-card]');
@@ -77,7 +77,7 @@ for (const vp of VIEWPORTS) {
       h1FontWeight: h1Style ? parseInt(h1Style.fontWeight, 10) : null,
       h1IsJakarta: h1Style ? /plus[\s_]*jakarta/i.test(h1Style.fontFamily) : false,
       heroSlotPresent: Boolean(slot),
-      countdownPresent: Boolean(countdown),
+      seatsRemainingPresent: Boolean(seatsRemaining),
       reelTabCount: reelTabs.length,
       reelItemCount: reelItems.length,
       reelsFitOneFrame,
@@ -227,7 +227,7 @@ for (const [label, r] of Object.entries(report)) {
   if (!r.h1IsJakarta) failures.push(`${label}: h1 should use Plus Jakarta Sans`);
   if ((r.h1FontWeight ?? 0) < 700) failures.push(`${label}: h1 should be bold (700), got ${r.h1FontWeight}`);
   if (!r.heroSlotPresent) failures.push(`${label}: missing Hero artwork slot`);
-  if (!r.countdownPresent) failures.push(`${label}: missing live countdown`);
+  if (!r.seatsRemainingPresent) failures.push(`${label}: missing #summit-seats-remaining counter`);
   if (r.reelTabCount !== 3) failures.push(`${label}: expected 3 reel tabs, found ${r.reelTabCount}`);
   if (r.reelItemCount !== 4) failures.push(`${label}: expected 4 reel queue items, found ${r.reelItemCount}`);
   if (label.startsWith("390")) {
