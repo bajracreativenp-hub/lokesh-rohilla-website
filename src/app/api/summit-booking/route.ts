@@ -19,6 +19,72 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ALLOWED_PASSES = new Set(["Executive", "VIP Pass"]);
 const EVENT_LABEL = "3-Day Business Summit (Magh 15, 16 & 17 • Kathmandu Marriott Hotel)";
 
+// In-process concurrency guard so rapid double-clicks cannot race past the DB uniqueness check
+const inFlightEmails = new Set<string>();
+const inFlightPhones = new Set<string>();
+const recentEmails = new Set<string>();
+const recentPhones = new Set<string>();
+
+function phoneLocalDigits(normalizedNepaliPhone: string): string {
+  return normalizedNepaliPhone.replace(/\D+/g, "").replace(/^977/, "");
+}
+
+async function checkDuplicateBooking(booking: BookingPayload): Promise<{
+  duplicateEmail: boolean;
+  duplicatePhone: boolean;
+}> {
+  const emailKey = booking.email.toLowerCase();
+  const localDigits = phoneLocalDigits(booking.phone);
+
+  let duplicateEmail = inFlightEmails.has(emailKey) || recentEmails.has(emailKey);
+  let duplicatePhone = inFlightPhones.has(localDigits) || recentPhones.has(localDigits);
+
+  if (duplicateEmail && duplicatePhone) {
+    return { duplicateEmail, duplicatePhone };
+  }
+
+  try {
+    const payload = await getPayload({ config: configPromise });
+    const existing = await payload.find({
+      collection: "leads",
+      overrideAccess: true,
+      depth: 0,
+      limit: 10,
+      where: {
+        and: [
+          { type: { equals: "workshop_booking" } },
+          {
+            or: [
+              { email: { equals: emailKey } },
+              { phone: { equals: booking.phone } },
+              { phone: { contains: localDigits } },
+            ],
+          },
+        ],
+      },
+    });
+
+    for (const doc of existing.docs as Array<{ email?: string; phone?: string }>) {
+      if (typeof doc.email === "string" && doc.email.trim().toLowerCase() === emailKey) {
+        duplicateEmail = true;
+      }
+      if (typeof doc.phone === "string") {
+        const docDigits = doc.phone.replace(/\D+/g, "");
+        if (docDigits === `977${localDigits}` || docDigits === localDigits || docDigits.endsWith(localDigits)) {
+          duplicatePhone = true;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(
+      "[summit-booking] Duplicate check against CMS failed:",
+      err instanceof Error ? err.message : "unknown",
+    );
+  }
+
+  return { duplicateEmail, duplicatePhone };
+}
+
 type BookingPayload = {
   name: string;
   phone: string;
@@ -267,28 +333,60 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, savedToCms: false, syncedToSheet: false }, { status: 201 });
   }
 
+  // Enforce one booking per email address and per Nepali phone number
+  const emailKey = booking.email.toLowerCase();
+  const localDigits = phoneLocalDigits(booking.phone);
+  const dup = await checkDuplicateBooking(booking);
+  if (dup.duplicateEmail || dup.duplicatePhone) {
+    logSecurityEvent("booking_duplicate_rejected", {
+      ip,
+      duplicateEmail: dup.duplicateEmail,
+      duplicatePhone: dup.duplicatePhone,
+    });
+    const errorMessage =
+      dup.duplicateEmail && dup.duplicatePhone
+        ? "This email address and phone number have already been registered for the 3-Day Business Summit. Please WhatsApp +977 971-4639963 if you need help."
+        : dup.duplicateEmail
+          ? "This email address has already been registered for the 3-Day Business Summit. Each email can only be used once."
+          : "This phone number has already been registered for the 3-Day Business Summit. Each phone number can only be used once.";
+    return NextResponse.json({ error: errorMessage }, { status: 409 });
+  }
+
+  inFlightEmails.add(emailKey);
+  inFlightPhones.add(localDigits);
+
   const webhookConfigured = Boolean(process.env.GOOGLE_SHEETS_WEBHOOK_URL?.trim());
 
-  const [cmsResult, sheetResult] = await Promise.allSettled([
-    saveToPayloadCms(booking),
-    webhookConfigured ? appendToGoogleSheet(booking) : Promise.resolve(false),
-  ]);
+  let savedToCms = false;
+  let syncedToSheet = false;
+  try {
+    const [cmsResult, sheetResult] = await Promise.allSettled([
+      saveToPayloadCms(booking),
+      webhookConfigured ? appendToGoogleSheet(booking) : Promise.resolve(false),
+    ]);
 
-  const savedToCms = cmsResult.status === "fulfilled" && cmsResult.value;
-  const syncedToSheet = sheetResult.status === "fulfilled" && sheetResult.value;
+    savedToCms = cmsResult.status === "fulfilled" && cmsResult.value;
+    syncedToSheet = sheetResult.status === "fulfilled" && sheetResult.value;
 
-  if (cmsResult.status === "rejected") {
-    console.error("[summit-booking] Payload CMS save failed:", cmsResult.reason instanceof Error ? cmsResult.reason.message : "unknown");
-  }
-  if (sheetResult.status === "rejected") {
-    console.error("[summit-booking] Google Sheets sync failed:", sheetResult.reason instanceof Error ? sheetResult.reason.message : "unknown");
-  }
+    if (cmsResult.status === "rejected") {
+      console.error("[summit-booking] Payload CMS save failed:", cmsResult.reason instanceof Error ? cmsResult.reason.message : "unknown");
+    }
+    if (sheetResult.status === "rejected") {
+      console.error("[summit-booking] Google Sheets sync failed:", sheetResult.reason instanceof Error ? sheetResult.reason.message : "unknown");
+    }
 
-  if (!savedToCms && !syncedToSheet) {
-    return NextResponse.json(
-      { error: "Could not save your booking right now. Please message us on WhatsApp or email connect@lokeshrohilla.com." },
-      { status: 502 },
-    );
+    if (!savedToCms && !syncedToSheet) {
+      return NextResponse.json(
+        { error: "Could not save your booking right now. Please message us on WhatsApp or email connect@lokeshrohilla.com." },
+        { status: 502 },
+      );
+    }
+
+    recentEmails.add(emailKey);
+    recentPhones.add(localDigits);
+  } finally {
+    inFlightEmails.delete(emailKey);
+    inFlightPhones.delete(localDigits);
   }
 
   let emailSent = false;
