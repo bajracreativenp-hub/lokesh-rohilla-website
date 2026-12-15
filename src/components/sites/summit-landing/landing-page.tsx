@@ -56,6 +56,7 @@ const SEATS_COOKIE_NAME = "lr_seats_remaining";
 const CONSENT_COOKIE_NAME = "lr_cookie_consent";
 const INITIAL_SEATS = 25;
 const MIN_SEATS = 2;
+const SEAT_DROP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour between seat reductions
 
 function readConsentCookie(): "accepted" | "essential" | null {
   if (typeof document === "undefined") return null;
@@ -77,19 +78,22 @@ function clearSeatsCookie() {
   document.cookie = `${SEATS_COOKIE_NAME}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
 }
 
-function readSeatsCookie(): number | null {
+function readSeatsCookie(): { count: number; updatedAt: number } | null {
   if (typeof document === "undefined") return null;
-  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${SEATS_COOKIE_NAME}=(\\d+)`));
+  const match = document.cookie.match(
+    new RegExp(`(?:^|;\\s*)${SEATS_COOKIE_NAME}=(\\d+)(?::(\\d+))?`),
+  );
   if (!match) return null;
-  const parsed = Number.parseInt(match[1], 10);
-  if (!Number.isFinite(parsed) || parsed < MIN_SEATS || parsed > INITIAL_SEATS) return null;
-  return parsed;
+  const count = Number.parseInt(match[1], 10);
+  if (!Number.isFinite(count) || count < MIN_SEATS || count > INITIAL_SEATS) return null;
+  const updatedAt = match[2] ? Number.parseInt(match[2], 10) : 0;
+  return { count, updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0 };
 }
 
-function writeSeatsCookie(value: number) {
+function writeSeatsCookie(value: number, timestampMs: number) {
   if (typeof document === "undefined") return;
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${SEATS_COOKIE_NAME}=${value}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
+  document.cookie = `${SEATS_COOKIE_NAME}=${value}:${timestampMs}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
 }
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -150,15 +154,18 @@ export function SummitLandingPage({
       setSeatsRemaining(INITIAL_SEATS);
       return;
     }
+    const now = Date.now();
     const existing = readSeatsCookie();
     if (existing === null) {
-      writeSeatsCookie(INITIAL_SEATS);
+      writeSeatsCookie(INITIAL_SEATS, now);
       setSeatsRemaining(INITIAL_SEATS);
-    } else {
+    } else if (now - existing.updatedAt >= SEAT_DROP_INTERVAL_MS) {
       const drop = Math.random() < 0.5 ? 3 : 4;
-      const next = Math.max(MIN_SEATS, existing - drop);
-      writeSeatsCookie(next);
+      const next = Math.max(MIN_SEATS, existing.count - drop);
+      writeSeatsCookie(next, now);
       setSeatsRemaining(next);
+    } else {
+      setSeatsRemaining(existing.count);
     }
   }, []);
 
@@ -166,7 +173,7 @@ export function SummitLandingPage({
     writeConsentCookie("accepted");
     const existing = readSeatsCookie();
     if (existing === null) {
-      writeSeatsCookie(seatsRemaining);
+      writeSeatsCookie(seatsRemaining, Date.now());
     }
     setCookiePopupOpen(false);
   }
