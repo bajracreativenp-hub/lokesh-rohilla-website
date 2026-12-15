@@ -18,7 +18,7 @@ export function Nav() {
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
         <Link
           href="/businessdoctor"
-          aria-label="Lokesh Rohilla home"
+          aria-label="Business Doctor — Lokesh Rohilla home"
           className="inline-flex shrink-0 items-center text-[#1A1C1C] transition-opacity duration-150 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
         >
           <SignatureLogo />
