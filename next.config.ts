@@ -32,16 +32,16 @@ const COMMON_SECURITY_HEADERS = [
 
 const FRONTEND_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://scripts.clarity.ms",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.clarity.ms https://scripts.clarity.ms https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://use.typekit.net https://api.fontshare.com",
   "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://use.typekit.net https://api.fontshare.com",
-  "img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com https://*.clarity.ms https://c.bing.com",
+  "img-src 'self' data: blob: https://images.unsplash.com https://*.public.blob.vercel-storage.com https://*.clarity.ms https://c.bing.com https://www.facebook.com",
   "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
   "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://web.facebook.com https://www.google.com https://maps.google.com",
-  "connect-src 'self' https://*.public.blob.vercel-storage.com https://*.clarity.ms https://c.bing.com",
+  "connect-src 'self' https://*.public.blob.vercel-storage.com https://*.clarity.ms https://c.bing.com https://www.facebook.com https://connect.facebook.net",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  "form-action 'self' https://www.facebook.com",
   "frame-ancestors 'self'",
   "upgrade-insecure-requests",
 ].join("; ");
