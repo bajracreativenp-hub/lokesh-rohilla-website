@@ -5,12 +5,12 @@ const WHATSAPP_URL =
   "https://wa.me/9779714639963?text=Hi%20Lokesh%20Sir%2C%20I%27d%20like%20to%20inquire%20about%20the%203-Day%20Business%20Summit.";
 
 const ON_THIS_PAGE = [
-  { label: "Diagnostic Reels", href: "#reels" },
-  { label: "Client Video Stories", href: "#reviews" },
-  { label: "About Lokesh", href: "#about" },
-  { label: "Summit Q&A", href: "#faq" },
-  { label: "Office & Map", href: "#location" },
-  { label: "Reserve Your Seat", href: "#contact" },
+  { label: "Diagnostic Reels", href: "/businessdoctor#reels" },
+  { label: "Client Video Stories", href: "/businessdoctor#reviews" },
+  { label: "About Lokesh", href: "/businessdoctor#about" },
+  { label: "Summit Q&A", href: "/businessdoctor#faq" },
+  { label: "Office & Map", href: "/businessdoctor#location" },
+  { label: "Reserve Your Seat", href: "/businessdoctor/book" },
 ] as const;
 
 /**

@@ -8,6 +8,7 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 
+import { MetaPixelTracker } from "@/components/analytics/meta-pixel-tracker";
 import { CartProvider } from "@/components/commerce/cart-context";
 import { Footer } from "@/components/site/footer";
 import { Nav } from "@/components/site/nav";
@@ -547,27 +548,18 @@ export default async function RootLayout({
         <script
           id="meta-pixel"
           dangerouslySetInnerHTML={{
-            __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1623016966249506');fbq('trackCustom','Landing Page');`,
+            __html: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq.disablePushState=true;fbq('init','1623016966249506');var p=window.location.pathname;window.__lrMetaLastPath=p;fbq('trackCustom',p.indexOf('/businessdoctor/book')===0?'Booking Page':'Landing Page');`,
           }}
         />
       </head>
       <body suppressHydrationWarning className="min-h-[100dvh] bg-canvas text-ink antialiased">
-        <noscript>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            height={1}
-            width={1}
-            style={{ display: "none" }}
-            alt=""
-            src="https://www.facebook.com/tr?id=1623016966249506&ev=Landing%20Page&noscript=1"
-          />
-        </noscript>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:h-auto focus:w-auto focus:bg-ink focus:px-5 focus:py-3 focus:text-sm font-semibold focus:text-canvas"
         >
           Skip to content
         </a>
+        <MetaPixelTracker />
         <CartProvider>
           <Nav />
           <main id="main" className="scroll-mt-[72px]">

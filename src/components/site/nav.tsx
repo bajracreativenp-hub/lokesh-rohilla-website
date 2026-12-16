@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 
 import { SignatureLogo } from "@/components/site/signature-logo";
@@ -13,6 +14,13 @@ const WHATSAPP_URL =
  * (About, Services, Events, Shop, etc.) are temporarily hidden.
  */
 export function Nav() {
+  const router = useRouter();
+
+  function handleBookNow() {
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    router.push(`/businessdoctor/book${search}`);
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#D0D7E2] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
@@ -39,7 +47,7 @@ export function Nav() {
           <button
             type="button"
             data-open-register=""
-            onClick={() => window.dispatchEvent(new Event("summit:open-booking"))}
+            onClick={handleBookNow}
             className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-[#0052CC] px-4 text-xs font-semibold text-white transition-all duration-150 hover:bg-[#003D9B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2 sm:px-5 sm:text-sm"
           >
             Book Now

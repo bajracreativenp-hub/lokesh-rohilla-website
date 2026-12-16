@@ -16,6 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "weekly",
         priority: 1.0,
       },
+      {
+        url: `${SITE_ORIGIN}/businessdoctor/book`,
+        lastModified: new Date(),
+        changeFrequency: "weekly",
+        priority: 0.9,
+      },
     ];
   }
   const staticEntries: MetadataRoute.Sitemap = ROUTES.filter((route) => !EXCLUDED.has(route)).map(

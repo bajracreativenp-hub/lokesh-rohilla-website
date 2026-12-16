@@ -66,11 +66,23 @@ export default async function BusinessDoctorLandingPage() {
   ];
 
   return (
-    <SummitLandingPage
-      heroArtworkSrc={heroArtworkSrc}
-      heroVideoUrl={settings.hungerVideoUrl || HERO_VIDEO_1080P_URL}
-      meetPortraitSrc={meetPortraitSrc}
-      videoOverrides={videoOverrides}
-    />
+    <>
+      <noscript>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          height={1}
+          width={1}
+          style={{ display: "none" }}
+          alt=""
+          src="https://www.facebook.com/tr?id=1623016966249506&ev=Landing%20Page&noscript=1"
+        />
+      </noscript>
+      <SummitLandingPage
+        heroArtworkSrc={heroArtworkSrc}
+        heroVideoUrl={settings.hungerVideoUrl || HERO_VIDEO_1080P_URL}
+        meetPortraitSrc={meetPortraitSrc}
+        videoOverrides={videoOverrides}
+      />
+    </>
   );
 }
