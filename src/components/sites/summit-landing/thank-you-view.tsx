@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   CalendarBlank,
-  CheckCircle,
   MapPin,
   ShieldCheck,
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
+import { motion, useReducedMotion } from "motion/react";
 
 import {
   WHATSAPP_CONTACT_URL,
@@ -24,6 +24,7 @@ type BookingSummary = {
 };
 
 export function SummitThankYouView() {
+  const reduceMotion = useReducedMotion();
   const [booking, setBooking] = useState<BookingSummary | null>(null);
 
   useEffect(() => {
@@ -40,18 +41,62 @@ export function SummitThankYouView() {
   }, []);
 
   return (
-    <div className="min-h-[calc(100dvh-72px)] bg-[#F7F9FC] text-[#1A1C1C]">
+    <div className="summit-landing min-h-[calc(100dvh-72px)] bg-[#F7F9FC] text-[#1A1C1C]">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-16">
         <div className="overflow-hidden rounded-2xl border border-[#D0D7E2] bg-white shadow-sm">
           {/* Confirmation Header */}
           <div className="flex flex-col items-center border-b border-[#D0D7E2] bg-[#F5F7FA] px-6 py-9 text-center sm:px-10">
-            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#DAE2FF] text-[#0052CC]">
-              <CheckCircle weight="fill" className="size-9" aria-hidden="true" />
-            </span>
+            <div className="relative flex h-20 w-20 items-center justify-center">
+              {!reduceMotion ? (
+                <motion.span
+                  aria-hidden="true"
+                  initial={{ scale: 0.72, opacity: 0.6 }}
+                  animate={{ scale: 1.4, opacity: 0 }}
+                  transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                  className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#0052CC]/40"
+                />
+              ) : null}
+              <motion.span
+                initial={reduceMotion ? false : { scale: 0.55, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 280, damping: 20 }}
+                className="relative inline-flex h-16 w-16 items-center justify-center rounded-full bg-[#DAE2FF] text-[#0052CC] shadow-xs"
+              >
+                <svg
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  className="h-10 w-10"
+                  aria-hidden="true"
+                >
+                  <motion.circle
+                    cx="20"
+                    cy="20"
+                    r="17"
+                    fill="#0052CC"
+                    initial={reduceMotion ? false : { scale: 0.7, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                  <motion.path
+                    d="M12.5 20.5L17.8 25.6L28 14.8"
+                    stroke="#FFFFFF"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{
+                      pathLength: { duration: 0.45, delay: 0.22, ease: [0.16, 1, 0.3, 1] },
+                      opacity: { duration: 0.1, delay: 0.2 },
+                    }}
+                  />
+                </svg>
+              </motion.span>
+            </div>
             <p className="mt-4 text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
               3-Day Business Summit &bull; Magh 15, 16 &amp; 17
             </p>
-            <h1 className="mt-1.5 font-headline text-3xl font-semibold tracking-[-0.4px] text-[#1A1C1C] sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-3xl font-bold tracking-[-0.5px] text-[#1A1C1C] sm:text-4xl">
               {booking?.name ? `Thank You, ${booking.name}!` : "Thank You for Registering!"}
             </h1>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#434654] sm:text-base">
@@ -70,7 +115,7 @@ export function SummitThankYouView() {
                 <WhatsappLogo weight="fill" className="size-4" aria-hidden="true" />
                 <span>Important Next Step</span>
               </span>
-              <h2 className="mt-3 font-headline text-2xl font-semibold text-[#1A1C1C]">
+              <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.35px] text-[#1A1C1C]">
                 Join Our WhatsApp Group for Daily Updates
               </h2>
               <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#434654] sm:text-[15px]">
