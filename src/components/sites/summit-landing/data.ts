@@ -45,11 +45,11 @@ export const HERO_VIDEO_1080P_URL =
   "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/summit-testimonial-1080p.mp4";
 
 export const SUMMIT_EVENT = {
-  eyebrow: "3-Day Business Summit",
+  eyebrow: "3-Days Business Summit",
   dates: "Magh 15, 16 & 17",
   venue: "Kathmandu Marriott Hotel",
   targetIso: "2027-01-29T09:00:00+05:45",
-  headlineLine1: "3-Day Business Summit",
+  headlineLine1: "3-Days Business Summit",
   headlineLine2: "Build systems that scale without",
   rotatingPhrases: [
     "Founder Dependency.",
