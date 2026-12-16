@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft,
   CalendarBlank,
   MapPin,
   ShieldCheck,
@@ -116,7 +114,7 @@ export function SummitThankYouView() {
                 <span>Important Next Step</span>
               </span>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.35px] text-[#1A1C1C]">
-                Join Our WhatsApp Group for Daily Updates
+                Join Our WhatsApp Group
               </h2>
               <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#434654] sm:text-[15px]">
                 Get daily summit updates, Saturday 45-minute demo session dates, preparation
@@ -150,26 +148,14 @@ export function SummitThankYouView() {
                   <p className="text-xs text-[#5D6679]">In-Person Executive Summit</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5 sm:col-span-2">
-                <ShieldCheck weight="fill" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
-                <p className="text-xs leading-5 text-[#434654] sm:text-[13px]">
-                  <strong className="font-semibold text-[#1A1C1C]">Rs. 9,999 Seat Reservation</strong>{" "}
-                  (Early-bird Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT)
-                  with a complimentary 45-minute demo session and{" "}
-                  <strong className="font-semibold text-[#1A1C1C]">100% full refund guarantee</strong>.
-                </p>
+              <div className="flex items-center gap-2.5 sm:col-span-2">
+                <ShieldCheck weight="fill" className="size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
+                <p className="text-sm font-semibold text-[#1A1C1C]">Rs. 9,999 Seat Reservation</p>
               </div>
             </div>
 
-            {/* Secondary Actions */}
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-[#D0D7E2] pt-5 sm:flex-row">
-              <Link
-                href="/businessdoctor"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#434654] transition-colors hover:text-[#0052CC]"
-              >
-                <ArrowLeft weight="bold" className="size-4" aria-hidden="true" />
-                <span>Back to 3-Day Business Summit</span>
-              </Link>
+            {/* Secondary Action */}
+            <div className="flex justify-center border-t border-[#D0D7E2] pt-5">
               <a
                 href={WHATSAPP_CONTACT_URL}
                 target="_blank"
