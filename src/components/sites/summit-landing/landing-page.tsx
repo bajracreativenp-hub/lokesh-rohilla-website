@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -42,6 +41,7 @@ import {
   type ReelCategory,
   type VideoStoryItem,
 } from "@/components/sites/summit-landing/data";
+import { SummitRegisterModal } from "@/components/sites/summit-landing/register-modal";
 import { SummitAssistant } from "@/components/sites/summit-landing/summit-assistant";
 import { clientLogos } from "@/lib/content";
 
@@ -104,14 +104,9 @@ export function SummitLandingPage({
   meetPortraitSrc = "/lokesh-about.jpg",
   videoOverrides = [],
 }: Props) {
-  const router = useRouter();
   const reduceMotion = useReducedMotion();
+  const [modalOpen, setModalOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
-
-  function goToBookingPage() {
-    const search = typeof window !== "undefined" ? window.location.search : "";
-    router.push(`/businessdoctor/book${search}`);
-  }
 
   const revealProps = reduceMotion
     ? {}
@@ -121,6 +116,12 @@ export function SummitLandingPage({
         viewport: { once: true, amount: 0.12 as const },
         transition: { duration: 0.48, ease: EASE_OUT },
       };
+
+  useEffect(() => {
+    const onOpenBooking = () => setModalOpen(true);
+    window.addEventListener("summit:open-booking", onOpenBooking);
+    return () => window.removeEventListener("summit:open-booking", onOpenBooking);
+  }, []);
 
   useEffect(() => {
     if (!quizOpen) return;
@@ -504,7 +505,7 @@ export function SummitLandingPage({
                 <button
                   type="button"
                   data-open-register=""
-                  onClick={goToBookingPage}
+                  onClick={() => setModalOpen(true)}
                   className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-8 py-3.5 text-sm font-semibold text-white shadow-md transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#003D9B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] focus-visible:ring-offset-2 sm:py-4"
                 >
                   <span>Book Now</span>
@@ -1102,7 +1103,7 @@ export function SummitLandingPage({
             <button
               type="button"
               data-open-register=""
-              onClick={goToBookingPage}
+              onClick={() => setModalOpen(true)}
               className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#B2C5FF] px-8 py-3.5 text-sm font-semibold text-[#1A1C1C] transition-all duration-150 hover:-translate-y-0.5 hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF] sm:py-4"
             >
               <span>Book Now</span>
@@ -1580,7 +1581,7 @@ export function SummitLandingPage({
               onClose={() => setQuizOpen(false)}
               onBookNow={() => {
                 setQuizOpen(false);
-                goToBookingPage();
+                setModalOpen(true);
               }}
             />
           </div>
@@ -1646,6 +1647,7 @@ export function SummitLandingPage({
         </aside>
       ) : null}
 
+      <SummitRegisterModal open={modalOpen} onClose={() => setModalOpen(false)} />
       <SummitAssistant />
     </div>
   );

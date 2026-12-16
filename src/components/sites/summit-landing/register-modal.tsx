@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle, Info, MapPin, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Info, MapPin, X } from "@phosphor-icons/react/dist/ssr";
 
 import { normalizeNepaliPhone } from "@/components/sites/summit-landing/data";
 
@@ -14,6 +15,7 @@ export function SummitRegisterModal({
   open: boolean;
   onClose: () => void;
 }) {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("+977 ");
   const [email, setEmail] = useState("");
@@ -22,7 +24,6 @@ export function SummitRegisterModal({
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submittedMsg, setSubmittedMsg] = useState<string | null>(null);
 
   const normalizedPhonePreview = normalizeNepaliPhone(phone);
   const allFieldsValid =
@@ -113,16 +114,28 @@ export function SummitRegisterModal({
 
       const data = (await res.json().catch(() => null)) as { emailSent?: boolean } | null;
 
-      setSubmittedMsg(
-        data?.emailSent
-          ? `Thank you, ${submittedName}! Your ${submittedPass} booking is confirmed and a confirmation email has been sent to ${submittedEmail}.`
-          : `Thank you, ${submittedName}! Your ${submittedPass} booking has been logged. Our team will follow up at ${submittedEmail} and on WhatsApp.`,
-      );
+      try {
+        sessionStorage.setItem(
+          "lr_last_booking",
+          JSON.stringify({
+            name: submittedName,
+            email: submittedEmail,
+            seatPass: submittedPass,
+            emailSent: Boolean(data?.emailSent),
+          }),
+        );
+      } catch {
+        /* ignore storage quota errors */
+      }
+
       setName("");
       setPhone("+977 ");
       setEmail("");
       setCompany("");
       setSeatPass("Executive");
+      onClose();
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      router.push(`/businessdoctor/thank-you${search}`);
     } catch (err) {
       setError(
         err instanceof Error && err.message !== "Failed"
@@ -135,7 +148,6 @@ export function SummitRegisterModal({
   }
 
   function handleClose() {
-    setSubmittedMsg(null);
     setError(null);
     onClose();
   }
@@ -175,27 +187,7 @@ export function SummitRegisterModal({
           </button>
         </div>
 
-        {submittedMsg ? (
-          <div className="flex flex-col items-center gap-4 p-8 text-center">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#DAE2FF] text-[#0052CC]">
-              <CheckCircle weight="fill" className="size-6" aria-hidden="true" />
-            </span>
-            <div className="flex flex-col gap-1">
-              <h3 className="font-headline text-2xl font-semibold text-[#1A1C1C]">
-                Booking Request Received
-              </h3>
-              <p className="text-[15px] leading-relaxed text-[#434654]">{submittedMsg}</p>
-            </div>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#0052CC] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003D9B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC]"
-            >
-              Done
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-6">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-6">
             <div className="flex items-center gap-2 rounded border border-[#D0D7E2] bg-[#F5F7FA] px-4 py-2 text-[#434654]">
               <MapPin weight="regular" className="size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
               <span className="text-[13px] leading-5">
@@ -340,7 +332,6 @@ export function SummitRegisterModal({
               </button>
             </div>
           </form>
-        )}
       </div>
     </div>
   );

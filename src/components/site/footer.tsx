@@ -10,7 +10,7 @@ const ON_THIS_PAGE = [
   { label: "About Lokesh", href: "/businessdoctor#about" },
   { label: "Summit Q&A", href: "/businessdoctor#faq" },
   { label: "Office & Map", href: "/businessdoctor#location" },
-  { label: "Reserve Your Seat", href: "/businessdoctor/book" },
+  { label: "Reserve Your Seat", href: "/businessdoctor#contact" },
 ] as const;
 
 /**

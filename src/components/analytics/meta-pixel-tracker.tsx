@@ -22,7 +22,9 @@ export function MetaPixelTracker() {
     if (!pathname) return;
     if (window.__lrMetaLastPath === pathname) return;
     window.__lrMetaLastPath = pathname;
-    const eventName = pathname.startsWith("/businessdoctor/book") ? "Booking Page" : "Landing Page";
+    const eventName = pathname.startsWith("/businessdoctor/thank-you")
+      ? "Booking Page"
+      : "Landing Page";
     window.fbq?.("trackCustom", eventName);
   }, [pathname]);
 

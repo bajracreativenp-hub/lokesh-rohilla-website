@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 
 import { SignatureLogo } from "@/components/site/signature-logo";
@@ -14,11 +14,15 @@ const WHATSAPP_URL =
  * (About, Services, Events, Shop, etc.) are temporarily hidden.
  */
 export function Nav() {
+  const pathname = usePathname();
   const router = useRouter();
 
   function handleBookNow() {
-    const search = typeof window !== "undefined" ? window.location.search : "";
-    router.push(`/businessdoctor/book${search}`);
+    if (pathname === "/businessdoctor") {
+      window.dispatchEvent(new Event("summit:open-booking"));
+      return;
+    }
+    router.push("/businessdoctor");
   }
 
   return (

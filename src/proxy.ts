@@ -58,7 +58,7 @@ export function proxy(request: NextRequest) {
 
   if (
     pathname === "/businessdoctor" ||
-    pathname === "/businessdoctor/book" ||
+    pathname === "/businessdoctor/thank-you" ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/_next") ||
