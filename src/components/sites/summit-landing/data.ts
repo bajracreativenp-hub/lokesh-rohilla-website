@@ -38,6 +38,9 @@ export type FaqItem = {
 export const WHATSAPP_CONTACT_URL =
   "https://wa.me/9779714639963?text=Hi%20Lokesh%20Sir%2C%20I%27d%20like%20to%20inquire%20about%20the%203-Day%20Business%20Summit.";
 
+export const WHATSAPP_DAILY_UPDATES_GROUP_URL =
+  "https://chat.whatsapp.com/CyLdP3edMCWL8iU4S1f9Ug?s=cl&p=a&iam=2";
+
 export const HERO_VIDEO_1080P_URL =
   "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/summit-testimonial-1080p.mp4";
 

@@ -10,7 +10,10 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 
 import { SummitBookingForm } from "@/components/sites/summit-landing/booking-form";
-import { WHATSAPP_CONTACT_URL } from "@/components/sites/summit-landing/data";
+import {
+  WHATSAPP_CONTACT_URL,
+  WHATSAPP_DAILY_UPDATES_GROUP_URL,
+} from "@/components/sites/summit-landing/data";
 import { SITE_ORIGIN } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -126,6 +129,25 @@ export default function BusinessDoctorBookingPage() {
                 </span>
               </li>
             </ul>
+
+            <div className="rounded-lg border border-[#16A34A]/30 bg-[#F0FDF4] p-4">
+              <p className="text-xs font-semibold tracking-wide text-[#15803D] uppercase">
+                Daily Summit Updates
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-[#1A1C1C]">
+                Join our official WhatsApp group for daily updates, preparation notes, and session
+                announcements.
+              </p>
+              <a
+                href={WHATSAPP_DAILY_UPDATES_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#16A34A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#15803D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]"
+              >
+                <WhatsappLogo weight="fill" className="size-4" aria-hidden="true" />
+                <span>Join WhatsApp Group</span>
+              </a>
+            </div>
 
             <div className="border-t border-[#D0D7E2] pt-4">
               <p className="text-xs text-[#5D6679]">Need assistance before booking?</p>

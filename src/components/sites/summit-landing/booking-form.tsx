@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle, Info, MapPin, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 
-import { normalizeNepaliPhone, WHATSAPP_CONTACT_URL } from "@/components/sites/summit-landing/data";
+import {
+  normalizeNepaliPhone,
+  WHATSAPP_DAILY_UPDATES_GROUP_URL,
+} from "@/components/sites/summit-landing/data";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -126,16 +129,19 @@ export function SummitBookingForm() {
               Booking Request Received
             </h2>
             <p className="text-[15px] leading-relaxed text-[#434654]">{submittedMsg}</p>
+            <p className="pt-1 text-sm leading-relaxed text-[#15803D]">
+              Join our WhatsApp group below for daily updates and summit announcements.
+            </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a
-              href={WHATSAPP_CONTACT_URL}
+              href={WHATSAPP_DAILY_UPDATES_GROUP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#16A34A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#15803D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A]"
             >
               <WhatsappLogo weight="fill" className="size-4" aria-hidden="true" />
-              <span>Chat on WhatsApp</span>
+              <span>Join WhatsApp Group for Daily Updates</span>
             </a>
             <Link
               href="/businessdoctor"
