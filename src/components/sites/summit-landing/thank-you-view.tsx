@@ -92,7 +92,7 @@ export function SummitThankYouView() {
               </motion.span>
             </div>
             <p className="mt-4 text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
-              3-Day Business Summit &bull; Magh 15, 16 &amp; 17
+              3-Days Business Growth Summit &bull; 22, 23 &amp; 24 Magh
             </p>
             <h1 className="mt-1.5 font-display text-3xl font-bold tracking-[-0.5px] text-[#1A1C1C] sm:text-4xl">
               {booking?.name ? `Thank You, ${booking.name}!` : "Thank You for Registering!"}
@@ -102,7 +102,7 @@ export function SummitThankYouView() {
                 ? booking.emailSent
                   ? `Your ${booking.seatPass || "Summit"} seat request is confirmed and a confirmation email has been sent to ${booking.email}.`
                   : `Your ${booking.seatPass || "Summit"} seat request has been logged. Our team will follow up at ${booking.email} and on WhatsApp.`
-                : "Your seat registration for Lokesh Rohilla's 3-Day Business Summit has been received. Our team will reach out shortly via email and WhatsApp."}
+                : "Your seat registration for Lokesh Rohilla's 3-Days Business Growth Summit has been received. Our team will reach out shortly via email and WhatsApp."}
             </p>
           </div>
 
@@ -137,7 +137,7 @@ export function SummitThankYouView() {
               <div className="flex items-start gap-2.5">
                 <CalendarBlank weight="fill" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-[#1A1C1C]">Magh 15, 16 &amp; 17</p>
+                  <p className="font-semibold text-[#1A1C1C]">22, 23 &amp; 24 Magh</p>
                   <p className="text-xs text-[#5D6679]">9:00 AM &ndash; 5:30 PM NST</p>
                 </div>
               </div>

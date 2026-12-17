@@ -168,7 +168,7 @@ export function SummitRegisterModal({
         <div className="flex items-start justify-between gap-4 border-b border-[#D0D7E2] bg-[#F5F7FA] px-6 py-4">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
-              3-Day Business Summit &bull; Magh 15, 16 &amp; 17
+              3-Days Business Growth Summit &bull; 22, 23 &amp; 24 Magh
             </span>
             <h2
               id="register-modal-title"

@@ -17,7 +17,7 @@ import {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ALLOWED_PASSES = new Set(["Executive", "VIP Pass"]);
-const EVENT_LABEL = "3-Day Business Summit (Magh 15, 16 & 17 • Kathmandu Marriott Hotel)";
+const EVENT_LABEL = "3-Days Business Growth Summit (22, 23 & 24 Magh • Kathmandu Marriott Hotel)";
 
 // In-process concurrency guard so rapid double-clicks cannot race past the DB uniqueness check
 const inFlightEmails = new Set<string>();
@@ -192,14 +192,14 @@ async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<bo
   const safeCompany = escapeHtml(booking.company);
   const safePass = escapeHtml(booking.seatPass);
 
-  const subject = `Booking Confirmed — 3-Day Business Summit (${booking.seatPass})`;
+  const subject = `Booking Confirmed — 3-Days Business Growth Summit (${booking.seatPass})`;
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; color: #1A1C1C; background: #F5F7FA;">
       <div style="background: #FFFFFF; border: 1px solid #D0D7E2; border-radius: 12px; overflow: hidden;">
         <div style="background: #0B1730; padding: 24px 28px; color: #FFFFFF;">
           <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #9DB8FF;">
-            3-Day Business Summit &bull; Magh 15, 16 &amp; 17
+            3-Days Business Growth Summit &bull; 22, 23 &amp; 24 Magh
           </p>
           <h1 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; color: #FFFFFF;">
             Your Seat Request Is Received
@@ -211,7 +211,7 @@ async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<bo
             Namaste <strong>${safeName}</strong>,
           </p>
           <p style="margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: #434654;">
-            Thank you for registering for the <strong>3-Day Business Summit</strong> with Business Doctor <strong>Lokesh Rohilla</strong>. Our team has logged your booking and will reach out on WhatsApp/phone with your next steps and scheduled Saturday demo details.
+            Thank you for registering for the <strong>3-Days Business Growth Summit</strong> with Business Doctor <strong>Lokesh Rohilla</strong>. Our team has logged your booking and will reach out on WhatsApp/phone with your next steps and scheduled Saturday demo details.
           </p>
 
           <table style="width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14px; background: #F5F7FA; border: 1px solid #D0D7E2; border-radius: 8px;">
@@ -263,7 +263,7 @@ async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<bo
   const text = [
     `Namaste ${booking.name},`,
     "",
-    `Your ${booking.seatPass} seat request for the 3-Day Business Summit with Lokesh Rohilla has been received.`,
+    `Your ${booking.seatPass} seat request for the 3-Days Business Growth Summit with Lokesh Rohilla has been received.`,
     "",
     `Booking Details:`,
     `- Full Name: ${booking.name}`,
@@ -271,7 +271,7 @@ async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<bo
     `- Email: ${booking.email}`,
     `- Company & Role: ${booking.company}`,
     `- Seat Option: ${booking.seatPass}`,
-    `- Venue: ${OFFICE_DETAILS.summitVenue} (Magh 15, 16 & 17 • 9:00 AM – 5:30 PM NST)`,
+    `- Venue: ${OFFICE_DETAILS.summitVenue} (22, 23 & 24 Magh • 9:00 AM – 5:30 PM NST)`,
     "",
     `Investment & Guarantee: Reserve with Rs. 9,999 (Early-bird Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute demo session on a scheduled Saturday at Business Doctor Office (${OFFICE_DETAILS.address}) with a 100% full refund guarantee, no questions asked.`,
     "",

@@ -45,11 +45,11 @@ export const HERO_VIDEO_1080P_URL =
   "https://8wfwi1opw20nxlru.public.blob.vercel-storage.com/videos/summit-testimonial-1080p.mp4";
 
 export const SUMMIT_EVENT = {
-  eyebrow: "3-Days Business Summit",
-  dates: "Magh 15, 16 & 17",
+  eyebrow: "3-Days Business Growth Summit",
+  dates: "22, 23 & 24 Magh",
   venue: "Kathmandu Marriott Hotel",
   targetIso: "2027-01-29T09:00:00+05:45",
-  headlineLine1: "3-Days Business Summit",
+  headlineLine1: "3-Days Business Growth Summit",
   headlineLine2: "Build systems that scale without",
   rotatingPhrases: [
     "Founder Dependency.",
@@ -61,7 +61,7 @@ export const SUMMIT_EVENT = {
   ledePrefix: "Join Business Doctor ",
   ledeStrong: "Lokesh Rohilla",
   ledeSuffix:
-    " live at Kathmandu Marriott Hotel on Magh 15, 16 & 17 for three intensive days of operational diagnosis, systems architecture, and leadership alignment.",
+    " live at Kathmandu Marriott Hotel on 22, 23 & 24 Magh for three intensive days of operational diagnosis, systems architecture, and leadership alignment.",
   briefingDuration: "06:44",
 } as const;
 

@@ -4,9 +4,9 @@ import { SummitThankYouView } from "@/components/sites/summit-landing/thank-you-
 import { SITE_ORIGIN } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Thank You for Registering — 3-Day Business Summit",
+  title: "Thank You for Registering — 3-Days Business Growth Summit",
   description:
-    "Your seat request for Lokesh Rohilla's 3-Day Business Summit has been received. Join our WhatsApp group for daily updates.",
+    "Your seat request for Lokesh Rohilla's 3-Days Business Growth Summit has been received. Join our WhatsApp group for daily updates.",
   alternates: {
     canonical: `${SITE_ORIGIN}/businessdoctor/thank-you`,
   },

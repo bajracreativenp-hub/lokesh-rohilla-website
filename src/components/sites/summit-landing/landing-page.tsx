@@ -33,12 +33,10 @@ import {
   HERO_VIDEO_1080P_URL,
   OFFICE_DETAILS,
   REEL_ITEMS,
-  REEL_TABS,
   resolveYouTubeEmbed,
   SUMMIT_EVENT,
   VIDEO_STORIES,
   WHATSAPP_CONTACT_URL,
-  type ReelCategory,
   type VideoStoryItem,
 } from "@/components/sites/summit-landing/data";
 import { SummitRegisterModal } from "@/components/sites/summit-landing/register-modal";
@@ -204,8 +202,7 @@ export function SummitLandingPage({
       : heroArtworkSrc || "/videos/summit-testimonial-cover.jpg";
   const [heroPlaying, setHeroPlaying] = useState(false);
 
-  // Interactive Reel Tabs & Fullscreen Cinema Lightbox Player
-  const [activeTab, setActiveTab] = useState<ReelCategory>("all");
+  // Interactive Reels & Fullscreen Cinema Lightbox Player
   const [playingReelId, setPlayingReelId] = useState<string | null>(null);
   const reelsTrackRef = useRef<HTMLDivElement>(null);
   const lightboxVideoRef = useRef<HTMLVideoElement>(null);
@@ -215,10 +212,7 @@ export function SummitLandingPage({
     scrollLeft: 0,
   });
 
-  const visibleReels =
-    activeTab === "all"
-      ? REEL_ITEMS
-      : REEL_ITEMS.filter((item) => item.category === activeTab);
+  const visibleReels = REEL_ITEMS;
 
   const activeLightboxIndex = playingReelId
     ? visibleReels.findIndex((item) => item.id === playingReelId)
@@ -262,12 +256,6 @@ export function SummitLandingPage({
     } else if (video.webkitEnterFullscreen) {
       video.webkitEnterFullscreen();
     }
-  }
-
-  function handleSelectTab(tab: ReelCategory) {
-    setActiveTab(tab);
-    setPlayingReelId(null);
-    reelsTrackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   }
 
   function scrollReels(direction: number) {
@@ -447,7 +435,7 @@ export function SummitLandingPage({
                 <strong className="font-semibold text-[#1A1C1C]">
                   Kathmandu Marriott Hotel
                 </strong>{" "}
-                on <strong className="font-semibold text-[#1A1C1C]">Magh 15, 16 &amp; 17</strong>{" "}
+                on <strong className="font-semibold text-[#1A1C1C]">22, 23 &amp; 24 Magh</strong>{" "}
                 for three intensive days of operational diagnosis, systems architecture, and leadership alignment.
               </p>
             </div>
@@ -739,9 +727,6 @@ export function SummitLandingPage({
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
           <div className="mb-7 flex flex-col justify-between gap-5 border-b border-[#D0D7E2] pb-6 md:mb-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
-                Field Notes In Motion
-              </p>
               <h2
                 id="reels-headline"
                 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
@@ -751,7 +736,7 @@ export function SummitLandingPage({
             </div>
             <div className="flex flex-col gap-4 md:items-end">
               <p className="max-w-md text-[15px] leading-6 text-pretty text-[#434654] md:text-right">
-                Real client breakthroughs from Business Doctor transformations—tap any reel to watch full screen in HD.
+                Real client breakthroughs from Business Doctor transformations.
               </p>
               <div className="flex shrink-0 items-center gap-2 md:hidden">
                 <button
@@ -774,43 +759,11 @@ export function SummitLandingPage({
             </div>
           </div>
 
-          {/* Pill Category Tabs */}
           <div>
-            <div
-              role="tablist"
-              aria-label="Reel categories"
-              className="mb-6 flex flex-wrap items-center gap-2 sm:mb-8"
-            >
-              {REEL_TABS.map((tab) => {
-                const selected = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`tab-${tab.id}`}
-                    aria-selected={selected}
-                    aria-controls="reel-player-stage"
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => handleSelectTab(tab.id)}
-                    className={`cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] sm:px-5 sm:py-2.5 ${
-                      selected
-                        ? "bg-[#0052CC] text-white"
-                        : "border border-[#D0D7E2] bg-white text-[#1A1C1C] hover:bg-[#F5F7FA]"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* 4-Column Single-Frame Grid on Desktop; Swipeable Carousel on Mobile */}
             <div
               ref={reelsTrackRef}
               id="reel-player-stage"
-              role="tabpanel"
-              aria-labelledby={`tab-${activeTab}`}
               tabIndex={0}
               onMouseDown={onReelsMouseDown}
               onMouseMove={onReelsMouseMove}
@@ -873,9 +826,6 @@ export function SummitLandingPage({
         <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-8">
           <div className="mb-7 flex flex-col justify-between gap-5 md:mb-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-1 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
-                Video Stories &amp; Client Outcomes &bull; {VIDEO_STORIES.length} Videos
-              </p>
               <h2
                 id="reviews-headline"
                 className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-balance text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
@@ -1088,13 +1038,13 @@ export function SummitLandingPage({
         >
           <div className="vip-dark-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <p className="relative z-10 text-xs font-semibold tracking-widest text-[#B2C5FF] uppercase">
-            Kathmandu Marriott Hotel &bull; Magh 15, 16 &amp; 17
+            Kathmandu Marriott Hotel &bull; 22, 23 &amp; 24 Magh
           </p>
           <h2
             id="closing-summit-headline"
             className="relative z-10 font-display text-[26px] leading-[32px] font-bold tracking-[-0.5px] text-balance text-[#F0F1F1] sm:text-[28px] sm:leading-[34px] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
           >
-            Reserve your seat for the 3-Day Business Summit.
+            Reserve your seat for the 3-Days Business Growth Summit.
           </h2>
           <p className="relative z-10 max-w-2xl text-base leading-6 text-pretty text-[#D0D7E2] sm:text-lg sm:leading-7">
             Three days in person with Lokesh Rohilla&mdash;diagnostic frameworks, systems architecture, and executive alignment you can take straight back to your team.
