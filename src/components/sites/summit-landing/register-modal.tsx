@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Info, MapPin, X } from "@phosphor-icons/react/dist/ssr";
 
@@ -15,7 +14,6 @@ export function SummitRegisterModal({
   open: boolean;
   onClose: () => void;
 }) {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("+977 ");
   const [email, setEmail] = useState("");
@@ -135,7 +133,7 @@ export function SummitRegisterModal({
       setSeatPass("Executive");
       onClose();
       const search = typeof window !== "undefined" ? window.location.search : "";
-      router.push(`/businessdoctor/thank-you${search}`);
+      window.location.assign(`/businessdoctor/thank-you${search}`);
     } catch (err) {
       setError(
         err instanceof Error && err.message !== "Failed"
