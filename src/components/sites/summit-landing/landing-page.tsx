@@ -433,9 +433,9 @@ export function SummitLandingPage({
                 Join Business Doctor{" "}
                 <strong className="font-semibold text-[#1A1C1C]">Lokesh Rohilla</strong> live at{" "}
                 <strong className="font-semibold text-[#1A1C1C]">
-                  Kathmandu Marriott Hotel
+                  Crowne Plaza Kathmandu Pulchowk by IHG
                 </strong>{" "}
-                on <strong className="font-semibold text-[#1A1C1C]">22, 23 &amp; 24 Magh</strong>{" "}
+                on <strong className="font-semibold text-[#1A1C1C]">Magh 15, 16 &amp; 17</strong>{" "}
                 for three intensive days of operational diagnosis, systems architecture, and leadership alignment.
               </p>
             </div>
@@ -1038,7 +1038,7 @@ export function SummitLandingPage({
         >
           <div className="vip-dark-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <p className="relative z-10 text-xs font-semibold tracking-widest text-[#B2C5FF] uppercase">
-            Kathmandu Marriott Hotel &bull; 22, 23 &amp; 24 Magh
+            Crowne Plaza Kathmandu Pulchowk by IHG &bull; Magh 15, 16 &amp; 17
           </p>
           <h2
             id="closing-summit-headline"

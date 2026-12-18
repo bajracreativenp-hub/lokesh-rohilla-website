@@ -42,7 +42,7 @@ export function SummitAssistant() {
               <div>
                 <p className="font-headline text-[13px] font-semibold">Summit Assistant</p>
                 <p className="text-[11px] font-medium text-[#DAE2FF]">
-                  22, 23 &amp; 24 Magh &bull; Kathmandu Marriott
+                  Magh 15, 16 &amp; 17 &bull; Crowne Plaza Pulchowk
                 </p>
               </div>
             </div>
@@ -59,7 +59,7 @@ export function SummitAssistant() {
           <div className="flex flex-col gap-2 bg-[#F5F7FA] p-4">
             <div className="rounded border border-[#D0D7E2] bg-white p-2.5">
               <p className="text-[13px] leading-5 text-[#1A1C1C]">
-                Hi! Ask anything about the 3-Days Business Growth Summit at Kathmandu Marriott Hotel (22, 23 &amp; 24 Magh).
+                Hi! Ask anything about the 3-Days Business Growth Summit at Crowne Plaza Kathmandu Pulchowk by IHG (Magh 15, 16 &amp; 17).
               </p>
             </div>
 

@@ -92,7 +92,7 @@ export function SummitThankYouView() {
               </motion.span>
             </div>
             <p className="mt-4 text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
-              3-Days Business Growth Summit &bull; 22, 23 &amp; 24 Magh
+              3-Days Business Growth Summit &bull; Magh 15, 16 &amp; 17
             </p>
             <h1 className="mt-1.5 font-display text-3xl font-bold tracking-[-0.5px] text-[#1A1C1C] sm:text-4xl">
               {booking?.name ? `Thank You, ${booking.name}!` : "Thank You for Registering!"}
@@ -137,14 +137,16 @@ export function SummitThankYouView() {
               <div className="flex items-start gap-2.5">
                 <CalendarBlank weight="fill" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-[#1A1C1C]">22, 23 &amp; 24 Magh</p>
+                  <p className="font-semibold text-[#1A1C1C]">Magh 15, 16 &amp; 17</p>
                   <p className="text-xs text-[#5D6679]">9:00 AM &ndash; 5:30 PM NST</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <MapPin weight="fill" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-[#1A1C1C]">Kathmandu Marriott Hotel</p>
+                  <p className="font-semibold text-[#1A1C1C]">
+                    Crowne Plaza Kathmandu Pulchowk by IHG
+                  </p>
                   <p className="text-xs text-[#5D6679]">In-Person Executive Summit</p>
                 </div>
               </div>

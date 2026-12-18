@@ -166,7 +166,7 @@ export function SummitRegisterModal({
         <div className="flex items-start justify-between gap-4 border-b border-[#D0D7E2] bg-[#F5F7FA] px-6 py-4">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold tracking-wider text-[#0052CC] uppercase">
-              3-Days Business Growth Summit &bull; 22, 23 &amp; 24 Magh
+              3-Days Business Growth Summit &bull; Magh 15, 16 &amp; 17
             </span>
             <h2
               id="register-modal-title"
@@ -189,7 +189,7 @@ export function SummitRegisterModal({
             <div className="flex items-center gap-2 rounded border border-[#D0D7E2] bg-[#F5F7FA] px-4 py-2 text-[#434654]">
               <MapPin weight="regular" className="size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
               <span className="text-[13px] leading-5">
-                Kathmandu Marriott Hotel &bull; 9:00 AM &ndash; 5:30 PM NST
+                Crowne Plaza Kathmandu Pulchowk by IHG &bull; 9:00 AM &ndash; 5:30 PM NST
               </span>
             </div>
 
