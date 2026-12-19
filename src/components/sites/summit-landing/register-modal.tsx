@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Info, MapPin, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, MapPin, X } from "@phosphor-icons/react/dist/ssr";
 
 import { normalizeNepaliPhone } from "@/components/sites/summit-landing/data";
 
@@ -300,16 +300,6 @@ export function SummitRegisterModal({
               aria-hidden="true"
               className="hidden"
             />
-
-            {/* Seat Reservation & Demo Guarantee Notice */}
-            <div className="flex items-start gap-2 rounded border border-[#0052CC]/30 bg-[#EEF4FF] px-4 py-2.5 text-[#1A1C1C]">
-              <Info weight="regular" className="mt-0.5 size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
-              <p className="text-[13px] leading-5">
-                <strong className="font-semibold">Reserve with Rs. 9,999</strong> (Early-bird investment Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT) &mdash; includes a{" "}
-                <strong className="font-semibold">complimentary 45-minute demo session</strong> on a scheduled Saturday with a{" "}
-                <strong className="font-semibold">100% full refund guarantee, no questions asked</strong>.
-              </p>
-            </div>
 
             <div className="flex items-center justify-end gap-2 border-t border-[#D0D7E2] pt-4">
               <button
