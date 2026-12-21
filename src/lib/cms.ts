@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { getPayload } from "payload";
 import configPromise from "@payload-config";
 
@@ -441,22 +443,32 @@ export function resolveMediaUrl(
   return defaultSrc;
 }
 
-/**
- * Get global SiteSettings (theme color, fonts, landing page photos & videos).
- */
-export async function getSiteSettings(): Promise<LiveSiteSettings> {
-  try {
+const fetchSiteSettingsUncached = unstable_cache(
+  async (): Promise<LiveSiteSettings> => {
     const payload = await getPayload({ config: configPromise });
     const settings = await payload.findGlobal({
       slug: "site-settings",
       depth: 1,
     });
     return (settings as unknown as LiveSiteSettings) ?? {};
+  },
+  ["site-settings"],
+  { revalidate: 300, tags: ["site-settings"] },
+);
+
+/**
+ * Get global SiteSettings (theme color, fonts, landing page photos & videos).
+ * Deduplicated per request via React.cache and cached across requests for 5 min
+ * so cold serverless/DB handshakes do not stall iPad/mobile page loads.
+ */
+export const getSiteSettings = cache(async (): Promise<LiveSiteSettings> => {
+  try {
+    return await fetchSiteSettingsUncached();
   } catch (error) {
     console.warn("Could not query site-settings from Payload CMS:", error);
     return {};
   }
-}
+});
 
 /**
  * Get gallery items from Payload CMS.

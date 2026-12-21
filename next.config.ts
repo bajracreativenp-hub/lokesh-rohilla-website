@@ -64,6 +64,24 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/(logos|videos)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/:file([^/]+\\.(?:jpg|jpeg|png|webp|svg|ico))",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
 
@@ -107,6 +125,7 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     localPatterns: [
       {
         pathname: "/**",

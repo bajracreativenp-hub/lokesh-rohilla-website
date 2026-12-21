@@ -6,8 +6,7 @@ import { getSiteSettings, resolveMediaUrl } from "@/lib/cms";
 import { SITE_DESCRIPTION } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   alternates: {

@@ -559,7 +559,7 @@ export function SummitLandingPage({
                       alt="Transforming a 21-Year-Old Brand — Business Doctor client case study"
                       fill
                       priority
-                      sizes="(min-width: 1024px) 1080px, 100vw"
+                      sizes="(min-width: 1024px) 1024px, 100vw"
                       className="object-cover object-center transition-transform duration-500 hover:scale-[1.01]"
                     />
                   </div>
@@ -696,7 +696,9 @@ export function SummitLandingPage({
                               alt={`${logo.name} logo`}
                               width={w}
                               height={h}
-                              loading="eager"
+                              sizes="144px"
+                              loading="lazy"
+                              decoding="async"
                               className="h-auto max-h-12 w-auto max-w-full object-contain"
                             />
                           ) : (
@@ -787,7 +789,8 @@ export function SummitLandingPage({
                           src={reel.imageSrc}
                           alt={`${reel.speakerName} (${reel.speakerRole}) — ${reel.title}`}
                           fill
-                          loading="eager"
+                          loading="lazy"
+                          decoding="async"
                           draggable={false}
                           sizes="(min-width: 1024px) 260px, (min-width: 768px) 24vw, 78vw"
                           className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
@@ -881,7 +884,8 @@ export function SummitLandingPage({
                         src={override?.src || story.imageSrc}
                         alt={story.alt}
                         fill
-                        loading="eager"
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         sizes="(min-width: 1024px) 260px, (min-width: 768px) 24vw, 78vw"
                         className="object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
@@ -959,8 +963,9 @@ export function SummitLandingPage({
                     src={meetPortraitSrc || "/lokesh-about.jpg"}
                     alt="Lokesh Rohilla — Business Doctor"
                     fill
-                    unoptimized
-                    loading="eager"
+                    quality={85}
+                    loading="lazy"
+                    decoding="async"
                     sizes="(min-width: 768px) 560px, 100vw"
                     className="object-cover object-center"
                   />

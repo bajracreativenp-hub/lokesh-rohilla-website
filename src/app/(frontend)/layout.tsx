@@ -37,6 +37,7 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
   variable: "--font-newsreader",
   display: "swap",
+  preload: false,
 });
 
 const figure = JetBrains_Mono({
@@ -44,6 +45,7 @@ const figure = JetBrains_Mono({
   weight: "700",
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
 });
 
 const openSans = Open_Sans({
@@ -51,6 +53,7 @@ const openSans = Open_Sans({
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-open-sans",
   display: "swap",
+  preload: false,
 });
 
 const THEME_PALETTES: Record<string, { light: string; dark: string }> = {
