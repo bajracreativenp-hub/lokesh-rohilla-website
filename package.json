@@ -30,6 +30,7 @@
     "@payloadcms/richtext-lexical": "^3.91.0",
     "@payloadcms/storage-vercel-blob": "^3.91.0",
     "@phosphor-icons/react": "^2.1.10",
+    "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "graphql": "^16.14.2",
     "lucide-react": "^1.59.0",
