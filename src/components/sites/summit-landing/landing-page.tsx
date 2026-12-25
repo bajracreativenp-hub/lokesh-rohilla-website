@@ -39,6 +39,7 @@ import {
   WHATSAPP_CONTACT_URL,
   type VideoStoryItem,
 } from "@/components/sites/summit-landing/data";
+import { ProgramHighlightsSections } from "@/components/sites/summit-landing/program-sections";
 import { SummitRegisterModal } from "@/components/sites/summit-landing/register-modal";
 import { SummitAssistant } from "@/components/sites/summit-landing/summit-assistant";
 import { clientLogos } from "@/lib/content";
@@ -817,6 +818,8 @@ export function SummitLandingPage({
           </div>
         </motion.div>
       </section>
+
+      <ProgramHighlightsSections onBookNow={() => setModalOpen(true)} />
 
       {/* ===================================================================
           BAND 4: CLIENT & COHORT FACEBOOK VIDEO STORIES (11 REAL STORIES)
