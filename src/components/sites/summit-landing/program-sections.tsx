@@ -2,116 +2,144 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Minus,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { SUMMIT_EVENT } from "@/components/sites/summit-landing/data";
 
-const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+// Unslop tokens: single ease-out curve for all purposeful motion.
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const DOSSIER_ITEMS = [
   {
-    index: "01",
-    label: "3-Day Live Diagnosis",
-    detail: "Three full days of practical, diagnosis-first sessions led in person by Lokesh Rohilla.",
+    index: 1,
+    label: "Three full days of live diagnosis",
+    detail:
+      "Work directly on your own bottlenecks, numbers, and team structure with Lokesh Rohilla",
   },
   {
-    index: "02",
-    label: "Crowne Plaza Hospitality",
-    detail: "Curated lunch and premium refreshments throughout all three days at Crowne Plaza Pulchowk.",
+    index: 2,
+    label: "Lunch and refreshments at Crowne Plaza",
+    detail:
+      "Full hospitality across all three days at Crowne Plaza Kathmandu Pulchowk by IHG",
   },
   {
-    index: "03",
-    label: "Implementation Workbook",
-    detail: "Complete Summit Growth Workbook and operational diagnostic templates included with your seat.",
+    index: 3,
+    label: "Summit Growth Workbook and templates",
+    detail:
+      "Printed diagnostic sheets, SOP templates, and review scorecards included with your seat",
   },
   {
-    index: "04",
-    label: "All Workshop Materials",
-    detail: "Every toolkit, checklist, and piece of stationery prepared at your table—arrive ready to build.",
+    index: 4,
+    label: "Every workshop material at your table",
+    detail:
+      "Stationery and working packs prepared in advance so sessions start on execution",
   },
   {
-    index: "05",
-    label: "Founder Peer Room",
-    detail: "Focused conversations and networking with serious business owners and leaders across Nepal.",
+    index: 5,
+    label: "A room of working founders across Nepal",
+    detail:
+      "Focused peer conversations with owners running active teams, sales, and operations",
   },
+] as const;
+
+const SUMMIT_DAYS = [
+  { day: 1, label: "Day 1", focus: "Diagnose bottlenecks" },
+  { day: 2, label: "Day 2", focus: "Architect systems" },
+  { day: 3, label: "Day 3", focus: "Transfer ownership" },
 ] as const;
 
 const MUST_ATTEND_PILLARS = [
   {
-    num: "01",
+    num: 1,
     tag: "Methodology",
-    title: "Diagnosis, Not Hype",
-    body: "We don't sell temporary motivation—we diagnose root operational causes. Backed by 19+ years of hands-on work across 10+ sectors, Lokesh Rohilla teaches systems that hold up under real market pressure.",
-    takeaway: "A clear diagnostic map of what is actually holding your company back.",
+    dayIndex: 0,
+    title: "Root-cause diagnosis, not stage hype",
+    body: "Temporary motivation fades by Monday morning. Drawing from 19+ years across aviation, hospitality, healthcare, and consulting in 10+ sectors, Lokesh Rohilla diagnoses what is actually stalling your company.",
+    takeaway: "A written diagnostic map of the constraints holding back revenue and margins",
   },
   {
-    num: "02",
+    num: 2,
     tag: "Execution",
-    title: "Built for Immediate Action",
-    body: "This is a working summit, not a passive seminar. You design practical workflows right inside the room so your business can operate and grow without leaning on you for every approval.",
-    takeaway: "Ready-to-deploy operational checklists built around your own company.",
+    dayIndex: 1,
+    title: "Built inside the room, not after",
+    body: "You do not sit back and collect notes for later. Each session turns directly into working workflows built around your own staff, reporting lines, and daily handoffs.",
+    takeaway: "Ready-to-use operating checklists tailored to your company",
   },
   {
-    num: "03",
-    tag: "Problem Solving",
-    title: "Fix Your Real Bottlenecks",
-    body: "Whether you're dealing with shrinking margins, delayed collections, key-person dependency, or flat sales, leave with step-by-step fixes grounded in everyday business realities.",
-    takeaway: "Targeted action plans for cash flow, margins, sales, and delegation.",
+    num: 3,
+    tag: "Bottlenecks",
+    dayIndex: 0,
+    title: "Direct fixes for cash, sales, and delegation",
+    body: "Whether margins are thinning, collections lag behind invoices, or growth leans on one key manager, you work through practical remedies tested inside operating businesses.",
+    takeaway: "Step-by-step plans for cash discipline, sales cadence, and delegation",
   },
   {
-    num: "04",
-    tag: "Founder Role",
-    title: "Step Into Your True Role",
-    body: "Get sharp clarity on where a founder should actually spend their week. Move out of daily firefighting and redirect your energy toward the high-leverage decisions that multiply enterprise value.",
-    takeaway: "A personal founder scorecard separating CEO work from operational noise.",
+    num: 4,
+    tag: "Founder role",
+    dayIndex: 2,
+    title: "Define what belongs on the founder’s desk",
+    body: "Separate decisions only the owner can make from routine operational approvals. Reclaim your calendar for strategy, senior hires, and long-term enterprise value.",
+    takeaway: "A personal founder scorecard dividing leadership work from daily firefighting",
   },
   {
-    num: "05",
-    tag: "Strategy",
-    title: "A Clear Growth Roadmap",
-    body: "Build a practical, adaptable 12-month execution plan you can run the Monday after the summit—keeping your brand differentiated and resilient regardless of market shifts.",
-    takeaway: "A quarterly milestone blueprint with measurable owner accountability.",
+    num: 5,
+    tag: "Roadmap",
+    dayIndex: 1,
+    title: "A twelve-month execution plan",
+    body: "Leave with quarterly milestones and named ownership you can introduce to your team the Monday after the summit, built to hold steady when market conditions shift.",
+    takeaway: "A quarterly milestone plan with named owners and review dates",
   },
   {
-    num: "06",
-    tag: "Scale",
-    title: "Systems That Scale Fast",
-    body: "Align your sales engine, team cadence, and financial controls into one repeatable operating rhythm—unlocking predictable profit growth without sacrificing your sanity.",
-    takeaway: "Repeatable weekly review rhythms your leadership team can run without you.",
+    num: 6,
+    tag: "Operating rhythm",
+    dayIndex: 2,
+    title: "One repeatable operating rhythm",
+    body: "Connect your sales pipeline, weekly team reviews, and financial controls into one cadence so profit grows steadily without demanding longer hours from you.",
+    takeaway: "Weekly and monthly review agendas your leadership team can run independently",
   },
 ] as const;
 
 const SHIFT_PAIRS = [
   {
-    axis: "Founder Time",
-    before: "The business depends entirely on you—long hours, constant firefighting, and zero personal freedom.",
-    after: "Your business runs on documented systems, freeing your time for strategic leadership and clarity.",
+    index: 1,
+    axis: "Founder time",
+    before:
+      "The business depends on you for every approval, creating long hours and daily firefighting",
+    after:
+      "Documented systems carry daily operations, freeing your calendar for strategic decisions",
   },
   {
-    axis: "Team Culture",
-    before: "Low accountability, endless follow-ups, internal friction, and heavy reliance on key individuals.",
-    after: "A culture of ownership where teams execute independently with clear roles and measurable standards.",
+    index: 2,
+    axis: "Team ownership",
+    before:
+      "Low accountability, constant follow-ups, internal friction, and reliance on key individuals",
+    after:
+      "Teams execute independently against clear role scorecards and measurable weekly standards",
   },
   {
-    axis: "Sales Engine",
-    before: "Unpredictable sales, missed targets, heavy discounting, and weak market positioning.",
-    after: "A structured sales and marketing engine delivering consistent leads, confident pricing, and hit targets.",
+    index: 3,
+    axis: "Sales engine",
+    before:
+      "Unpredictable sales, missed monthly targets, reactive discounting, and unclear positioning",
+    after:
+      "A structured sales and marketing cadence delivering steady leads and disciplined pricing",
   },
   {
-    axis: "Cash & Margins",
-    before: "Cash flow pressure, delayed collections, and constant financial stress behind the scenes.",
-    after: "Strong cash flow discipline, tighter collections, and healthy reserves ensuring lasting stability.",
+    index: 4,
+    axis: "Cash and margins",
+    before:
+      "Cash flow pressure, delayed collections, and quiet financial stress behind the scenes",
+    after:
+      "Tighter collection rules, visible unit margins, and working reserves that protect stability",
   },
   {
-    axis: "Trajectory",
-    before: "Stagnant growth, shrinking margins, and no clear long-term direction despite relentless effort.",
-    after: "Sustained profit growth, a focused roadmap, and scalable systems built to expand without burnout.",
+    index: 5,
+    axis: "Growth trajectory",
+    before:
+      "Stagnant growth, shrinking margins, and no clear long-term plan despite relentless effort",
+    after:
+      "Consistent profit growth backed by a quarterly roadmap built to scale without burnout",
   },
 ] as const;
 
@@ -135,14 +163,14 @@ function computeCountdown(targetMs: number): CountdownParts {
 
 function RollingDigit({ value, reduceMotion }: { value: string; reduceMotion: boolean }) {
   return (
-    <span className="relative inline-flex h-[1.15em] min-w-[1.6ch] items-center justify-center overflow-hidden tabular-nums">
+    <span className="relative inline-flex h-[1.15em] min-w-[2ch] items-center justify-center overflow-hidden tabular-nums">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={value}
-          initial={reduceMotion ? false : { y: "-55%", opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
-          exit={reduceMotion ? undefined : { y: "55%", opacity: 0 }}
-          transition={{ duration: 0.28, ease: EASE_OUT }}
+          initial={reduceMotion ? false : { y: -8, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={reduceMotion ? undefined : { y: 8, opacity: 0 }}
+          transition={{ duration: 0.22, ease: EASE_OUT }}
           className="inline-block"
         >
           {value}
@@ -154,7 +182,7 @@ function RollingDigit({ value, reduceMotion }: { value: string; reduceMotion: bo
 
 export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void }) {
   const reduceMotion = Boolean(useReducedMotion());
-  const [hoveredDossier, setHoveredDossier] = useState(0);
+  const [activeDossier, setActiveDossier] = useState(0);
   const [activePillar, setActivePillar] = useState(0);
   const [shiftView, setShiftView] = useState<ShiftView>("both");
   const [countdown, setCountdown] = useState<CountdownParts>({
@@ -177,174 +205,168 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
   return (
     <>
       {/* ===================================================================
-          SECTION A: NOW IS THE TIME — ARCHITECTURAL EXECUTIVE DOSSIER
+          SECTION A: NOW IS THE TIME — CLINICAL DIAGNOSTIC DOSSIER
          =================================================================== */}
       <section
         id="now-is-the-time"
         aria-labelledby="now-is-the-time-headline"
-        className="scroll-mt-[72px] border-t border-[#D0D7E2] bg-white py-14 sm:py-20"
+        className="scroll-mt-[72px] border-t border-[#111827]/[0.08] bg-white py-20 sm:py-24"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-            {/* Left Editorial Statement + Framed Studio Portrait */}
-            <motion.div
-              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, ease: EASE_OUT }}
-              className="flex flex-col gap-6 lg:sticky lg:top-24 lg:col-span-5"
-            >
+        <div className="mx-auto max-w-6xl px-6 sm:px-8">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.36, ease: EASE_OUT }}
+            className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16"
+          >
+            {/* Left narrative + softly integrated founder visual */}
+            <div className="flex flex-col gap-6 lg:col-span-5">
               <div className="flex flex-col gap-3">
-                <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
-                  <span className="inline-block h-2 w-2 rounded-full bg-[#0052CC]" aria-hidden="true" />
-                  <span>{SUMMIT_EVENT.dates} &bull; Crowne Plaza Pulchowk</span>
+                <p className="font-mono text-xs leading-4 font-normal tracking-[0.01em] text-[#6B7487]">
+                  {SUMMIT_EVENT.dates} &middot; Crowne Plaza Pulchowk
                 </p>
                 <h2
                   id="now-is-the-time-headline"
-                  className="font-display text-[30px] leading-[36px] font-bold tracking-[-0.75px] text-[#1A1C1C] md:text-[42px] md:leading-[48px] md:tracking-[-1.2px]"
+                  className="font-display text-[32px] leading-[36px] font-medium! tracking-[-0.02em] text-[#111827] sm:text-[40px] sm:leading-[44px]"
                 >
-                  Clarity beats noise.
-                  <span className="block text-[#0453CD]">Now is the time.</span>
+                  Three days to fix how your business runs
                 </h2>
-                <motion.div
-                  initial={reduceMotion ? false : { scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.65, ease: EASE_OUT }}
-                  style={{ transformOrigin: "left" }}
-                  className="mt-1 h-[2px] w-16 bg-[#0052CC]"
-                  aria-hidden="true"
-                />
               </div>
 
-              <p className="text-[15px] leading-6 text-pretty text-[#434654] sm:text-base sm:leading-7">
-                In an unpredictable market, founders don&rsquo;t need another motivational talk—they
-                need systems that hold. Three focused days with{" "}
-                <strong className="font-semibold text-[#1A1C1C]">Lokesh Rohilla</strong> to regain
-                control, stabilize margins, and scale without burnout.
+              <p className="text-[15px] leading-6 font-normal text-[#4B5565]">
+                When a market turns unpredictable, effort alone stops working. Join Lokesh Rohilla
+                in person to diagnose where time, cash, and accountability leak—and leave with
+                operating systems your team can run without you.
               </p>
 
-              {/* Editorial Framed Portrait Strip */}
-              <div className="overflow-hidden rounded-lg border border-[#D0D7E2] bg-[#F5F7FA]">
-                <div className="relative aspect-[16/9] w-full">
+              {/* Softly integrated founder visual (no boxed caption frame) */}
+              <div className="flex flex-col gap-3">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#F5F7FA]">
                   <Image
                     src="/hero-artwork.jpg"
-                    alt="Lokesh Rohilla — Business Doctor, 3-Days Business Growth Summit"
+                    alt="Lokesh Rohilla leading Business Doctor diagnostic sessions"
                     fill
                     loading="lazy"
                     decoding="async"
                     sizes="(min-width: 1024px) 440px, 100vw"
                     className="object-cover object-top"
                   />
-                </div>
-                <div className="flex items-center justify-between border-t border-[#D0D7E2] bg-white px-4 py-2.5 text-xs">
-                  <span className="font-semibold text-[#1A1C1C]">Lokesh Rohilla &middot; Business Doctor</span>
-                  <span className="font-mono font-semibold text-[#0453CD]">19+ YRS &middot; 10+ SECTORS</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <button
-                  type="button"
-                  onClick={onBookNow}
-                  className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0052CC] px-7 py-3.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#003D9B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] focus-visible:ring-offset-2"
-                >
-                  <span>Reserve My Seat</span>
-                  <ArrowRight
-                    weight="bold"
-                    className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  {/* Soft bottom edge blend into the white page surface */}
+                  <div
                     aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/40 to-transparent"
                   />
-                </button>
-                <span className="text-xs font-medium text-[#5D6679]">
-                  Rs. 4,999 to reserve &bull; Early-bird Rs. 29,999 + VAT
-                </span>
+                </div>
+                <div className="flex items-center justify-between gap-4 border-b border-[#111827]/[0.08] pb-3 text-xs leading-4">
+                  <span className="font-medium text-[#111827]">
+                    Lokesh Rohilla &middot; Business Doctor
+                  </span>
+                  <span className="font-mono font-normal tabular-nums text-[#6B7487]">
+                    19+ years &middot; 10+ sectors
+                  </span>
+                </div>
               </div>
-            </motion.div>
 
-            {/* Right Interactive Architectural Dossier Rows */}
+              <div className="flex flex-col gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={onBookNow}
+                    className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0052CC] px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#0041A3] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
+                  >
+                    <span>Reserve your seat</span>
+                    <ArrowRight weight="regular" className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <p className="text-xs leading-4 font-normal tabular-nums text-[#6B7487]">
+                  Rs. 4,999 to reserve &middot; Early-bird Rs. 29,999 + VAT for first 25 seats
+                </p>
+              </div>
+            </div>
+
+            {/* Right operational dossier ledger */}
             <div className="flex flex-col lg:col-span-7">
-              <div className="mb-4 flex items-baseline justify-between border-b border-[#1A1C1C] pb-3">
-                <span className="text-xs font-bold tracking-widest text-[#1A1C1C] uppercase">
-                  Program Experience Dossier
+              <div className="flex items-baseline justify-between gap-4 border-b border-[#111827]/[0.12] pb-4">
+                <span className="text-sm leading-5 font-medium text-[#111827]">
+                  What your three-day seat includes
                 </span>
-                <span className="font-mono text-xs text-[#5D6679]">25 EARLY-BIRD SEATS</span>
+                <span className="font-mono text-xs leading-4 font-normal tabular-nums text-[#6B7487]">
+                  5 inclusions
+                </span>
               </div>
 
-              <ol className="divide-y divide-[#D0D7E2] border-b border-[#D0D7E2]">
+              <ol className="divide-y divide-[#111827]/[0.08] border-b border-[#111827]/[0.08]">
                 {DOSSIER_ITEMS.map((item, idx) => {
-                  const active = hoveredDossier === idx;
+                  const active = activeDossier === idx;
                   return (
-                    <motion.li
+                    <li
                       key={item.index}
-                      initial={reduceMotion ? false : { opacity: 0, x: 14 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true, amount: 0.05 }}
-                      transition={{ duration: 0.42, delay: idx * 0.06, ease: EASE_OUT }}
-                      onMouseEnter={() => setHoveredDossier(idx)}
-                      onFocus={() => setHoveredDossier(idx)}
-                      className={`relative py-5 pr-3 pl-5 transition-colors duration-200 sm:py-6 sm:pl-6 ${
+                      onMouseEnter={() => setActiveDossier(idx)}
+                      onFocus={() => setActiveDossier(idx)}
+                      className={`relative px-4 py-6 transition-colors duration-150 sm:px-6 ${
                         active ? "bg-[#F5F7FA]" : "bg-transparent"
                       }`}
                     >
-                      {active ? (
-                        <motion.span
-                          layoutId="dossier-accent-bar"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="absolute inset-y-0 left-0 w-[3px] bg-[#0052CC]"
-                          aria-hidden="true"
-                        />
-                      ) : null}
+                      {/* Signature detail: 1px diagnostic registration tick */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-6 left-0 h-5 w-[2px] transition-colors duration-150 ${
+                          active ? "bg-[#0052CC]" : "bg-transparent"
+                        }`}
+                      />
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-baseline sm:gap-4">
                         <span
-                          className={`font-mono text-xs font-bold tracking-wider transition-colors sm:col-span-2 ${
-                            active ? "text-[#0052CC]" : "text-[#5D6679]"
+                          className={`font-mono text-xs leading-4 font-normal tabular-nums transition-colors duration-150 sm:col-span-1 ${
+                            active ? "text-[#111827]" : "text-[#6B7487]"
                           }`}
                         >
-                          {item.index} /
+                          {item.index}
                         </span>
-                        <div className="sm:col-span-10">
-                          <h3 className="font-display text-lg font-bold tracking-[-0.2px] text-[#1A1C1C]">
+                        <div className="sm:col-span-11">
+                          <h3 className="font-display text-base leading-6 font-medium! tracking-normal text-[#111827]">
                             {item.label}
                           </h3>
-                          <p className="mt-1 text-[15px] leading-6 text-[#434654]">{item.detail}</p>
+                          <p className="mt-1 text-sm leading-5 font-normal text-[#4B5565]">
+                            {item.detail}
+                          </p>
                         </div>
                       </div>
-                    </motion.li>
+                    </li>
                   );
                 })}
               </ol>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* ===================================================================
-          SECTION B: INTERACTIVE 6-POINT DIAGNOSTIC BLUEPRINT (DARK INK BAND)
+          SECTION B: 6-POINT DIAGNOSTIC BLUEPRINT (DARK INK BAND)
          =================================================================== */}
       <section
         id="why-attend"
         aria-labelledby="why-attend-headline"
-        className="vip-dark-grid relative scroll-mt-[72px] overflow-hidden bg-[#0B0F17] py-14 text-[#F0F1F1] sm:py-20"
+        className="scroll-mt-[72px] bg-[#0B0D14] py-20 text-[#EEF0F5] sm:py-24"
       >
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
+        <div className="mx-auto max-w-6xl px-6 sm:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-6 border-b border-[#EEF0F5]/[0.08] pb-6 md:flex-row md:items-end lg:mb-12">
             <div className="max-w-2xl">
-              <p className="mb-1.5 text-xs font-semibold tracking-widest text-[#B2C5FF] uppercase">
-                Six Reasons Founders Commit 3 Days
+              <p className="mb-2 text-xs leading-4 font-normal text-[#7A8296]">
+                Six reasons founders set aside three days
               </p>
               <h2
                 id="why-attend-headline"
-                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+                className="font-display text-[28px] leading-[34px] font-medium! tracking-[-0.02em] text-[#EEF0F5] sm:text-[36px] sm:leading-[42px]"
               >
-                What Makes This Summit a Must-Attend
+                What makes this summit different
               </h2>
             </div>
 
-            {/* Stepper Controls */}
+            {/* Quiet keyboard-accessible stepper */}
             <div className="hidden items-center gap-2 lg:flex">
-              <span className="mr-2 font-mono text-xs tracking-wider text-[#B2C5FF]">
-                {currentPillar.num} / 06
+              <span className="mr-2 font-mono text-xs leading-4 font-normal tabular-nums text-[#7A8296]">
+                {currentPillar.num} of {MUST_ATTEND_PILLARS.length}
               </span>
               <button
                 type="button"
@@ -354,27 +376,27 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
                   )
                 }
                 aria-label="Previous summit pillar"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-[#B2C5FF] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#EEF0F5]/[0.08] bg-[#11141C] text-[#A3A9B8] transition-[background-color,color,transform] duration-150 hover:bg-[#1A1E28] hover:text-[#EEF0F5] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EEF0F5]/40"
               >
-                <ArrowLeft weight="bold" className="size-4" aria-hidden="true" />
+                <ArrowLeft weight="regular" className="size-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setActivePillar((prev) => (prev + 1) % MUST_ATTEND_PILLARS.length)}
                 aria-label="Next summit pillar"
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-[#B2C5FF] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#EEF0F5]/[0.08] bg-[#11141C] text-[#A3A9B8] transition-[background-color,color,transform] duration-150 hover:bg-[#1A1E28] hover:text-[#EEF0F5] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EEF0F5]/40"
               >
-                <ArrowRight weight="bold" className="size-4" aria-hidden="true" />
+                <ArrowRight weight="regular" className="size-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Desktop Interactive Split Blueprint */}
-          <div className="hidden gap-8 lg:grid lg:grid-cols-12">
+          {/* Desktop split blueprint */}
+          <div className="hidden items-stretch gap-8 lg:grid lg:grid-cols-12">
             <div
               role="tablist"
-              aria-label="Summit must-attend pillars"
-              className="flex flex-col border-t border-white/10 lg:col-span-5"
+              aria-label="Summit pillars"
+              className="flex flex-col border-t border-[#EEF0F5]/[0.08] lg:col-span-5"
             >
               {MUST_ATTEND_PILLARS.map((pillar, idx) => {
                 const selected = idx === activePillar;
@@ -388,92 +410,122 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
                     aria-controls="pillar-feature-panel"
                     onClick={() => setActivePillar(idx)}
                     onMouseEnter={() => setActivePillar(idx)}
-                    className={`relative flex cursor-pointer items-center justify-between gap-4 border-b border-white/10 px-4 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF] ${
-                      selected ? "text-white" : "text-[#94A3B8] hover:text-white"
+                    className={`relative flex h-16 cursor-pointer items-center justify-between gap-4 border-b border-[#EEF0F5]/[0.08] px-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EEF0F5]/40 ${
+                      selected
+                        ? "bg-[#1A1E28] text-[#EEF0F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                        : "bg-transparent text-[#A3A9B8] hover:bg-[#11141C] hover:text-[#EEF0F5]"
                     }`}
                   >
-                    {selected ? (
-                      <motion.span
-                        layoutId="active-pillar-bg"
-                        transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                        className="absolute inset-0 border-l-2 border-l-[#B2C5FF] bg-white/[0.06]"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                    <span className="relative z-10 flex items-center gap-3.5">
+                    {/* Signature 1px diagnostic registration tick */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-y-3 left-0 w-[2px] transition-colors duration-150 ${
+                        selected ? "bg-[#4C8BFF]" : "bg-transparent"
+                      }`}
+                    />
+                    <span className="flex items-center gap-4">
                       <span
-                        className={`font-mono text-xs font-bold ${
-                          selected ? "text-[#B2C5FF]" : "text-white/40"
+                        className={`w-4 font-mono text-xs leading-4 font-normal tabular-nums ${
+                          selected ? "text-[#EEF0F5]" : "text-[#7A8296]"
                         }`}
                       >
                         {pillar.num}
                       </span>
-                      <span className="font-display text-base font-semibold">{pillar.title}</span>
+                      <span className="text-[15px] leading-5 font-medium">{pillar.title}</span>
                     </span>
-                    <ArrowRight
-                      weight="bold"
-                      className={`relative z-10 size-4 transition-transform duration-200 ${
-                        selected ? "translate-x-0 text-[#B2C5FF] opacity-100" : "-translate-x-1 opacity-0"
-                      }`}
-                      aria-hidden="true"
-                    />
+                    <span className="font-mono text-xs leading-4 font-normal text-[#7A8296]">
+                      {SUMMIT_DAYS[pillar.dayIndex].label}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Active Pillar Editorial Stage */}
+            {/* Active Pillar Diagnostic Card */}
             <div
               id="pillar-feature-panel"
               role="tabpanel"
               aria-labelledby={`pillar-tab-${currentPillar.num}`}
-              className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-xl border border-white/15 bg-[#101624] p-8 lg:col-span-7 xl:p-10"
+              className="flex min-h-[384px] flex-col justify-between rounded-2xl border border-[#EEF0F5]/[0.08] bg-[#11141C] p-8 lg:col-span-7"
             >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentPillar.num}
-                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -10 }}
-                  transition={{ duration: 0.28, ease: EASE_OUT }}
-                  className="relative z-10 flex h-full flex-col justify-between gap-8"
+                  exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  className="flex h-full flex-col justify-between gap-8"
                 >
-                  {/* Large Background Architectural Numeral */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-6 right-0 font-display text-[132px] leading-none font-extrabold text-white/[0.04] select-none"
-                  >
-                    {currentPillar.num}
-                  </span>
-
                   <div className="flex flex-col gap-4">
-                    <span className="inline-flex w-fit items-center gap-2 rounded border border-[#B2C5FF]/30 bg-[#0052CC]/25 px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-[#B2C5FF] uppercase">
+                    <p className="font-mono text-xs leading-4 font-normal tabular-nums text-[#7A8296]">
                       {currentPillar.num} &middot; {currentPillar.tag}
-                    </span>
-                    <h3 className="font-display text-3xl leading-tight font-bold tracking-[-0.5px] text-white">
+                    </p>
+                    <h3 className="font-display text-[28px] leading-[34px] font-medium! tracking-[-0.02em] text-[#EEF0F5]">
                       {currentPillar.title}
                     </h3>
-                    <p className="max-w-xl text-base leading-7 text-[#D0D7E2]">
+                    <p className="max-w-[56ch] text-[15px] leading-6 font-normal text-[#A3A9B8]">
                       {currentPillar.body}
                     </p>
                   </div>
 
-                  <div className="border-t border-white/10 pt-5">
-                    <p className="text-[11px] font-semibold tracking-widest text-[#B2C5FF] uppercase">
-                      What You Leave With
-                    </p>
-                    <p className="mt-1.5 flex items-start gap-2.5 text-sm leading-6 font-medium text-white">
-                      <Check weight="bold" className="mt-1 size-4 shrink-0 text-[#B2C5FF]" aria-hidden="true" />
-                      <span>{currentPillar.takeaway}</span>
-                    </p>
+                  {/* Product-native moment: 3-Day Summit Progression Track */}
+                  <div className="flex flex-col gap-6">
+                    <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#EEF0F5]/[0.08] bg-[#0B0D14] p-2">
+                      {SUMMIT_DAYS.map((step, idx) => {
+                        const isFocusDay = currentPillar.dayIndex === idx;
+                        return (
+                          <div
+                            key={step.day}
+                            className={`rounded-lg px-3 py-3 transition-colors duration-150 ${
+                              isFocusDay
+                                ? "bg-[#1A1E28] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                                : "bg-transparent"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`font-mono text-xs leading-4 font-normal tabular-nums ${
+                                  isFocusDay ? "text-[#EEF0F5]" : "text-[#7A8296]"
+                                }`}
+                              >
+                                {step.label}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 rounded-full transition-colors duration-150 ${
+                                  isFocusDay ? "bg-[#4C8BFF]" : "bg-[#EEF0F5]/15"
+                                }`}
+                              />
+                            </div>
+                            <p
+                              className={`mt-1 text-xs leading-4 font-normal ${
+                                isFocusDay ? "text-[#EEF0F5]" : "text-[#7A8296]"
+                              }`}
+                            >
+                              {step.focus}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="border-t border-[#EEF0F5]/[0.08] pt-5">
+                      <p className="text-xs leading-4 font-normal text-[#7A8296]">
+                        What you leave with
+                      </p>
+                      <p className="mt-2 border-l-2 border-[#4C8BFF] pl-3 text-sm leading-5 font-medium text-[#EEF0F5]">
+                        {currentPillar.takeaway}
+                      </p>
+                    </div>
                   </div>
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
 
-          {/* Mobile / Tablet Interactive Accordion Index */}
-          <div className="divide-y divide-white/10 border-y border-white/10 lg:hidden">
+          {/* Mobile / Tablet disclosure index (no height:auto layout animation) */}
+          <div className="divide-y divide-[#EEF0F5]/[0.08] border-b border-[#EEF0F5]/[0.08] lg:hidden">
             {MUST_ATTEND_PILLARS.map((pillar, idx) => {
               const open = idx === activePillar;
               return (
@@ -482,35 +534,28 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
                     type="button"
                     aria-expanded={open}
                     onClick={() => setActivePillar(idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left"
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EEF0F5]/40"
                   >
-                    <span className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold text-[#B2C5FF]">{pillar.num}</span>
-                      <span className="font-display text-base font-bold text-white">
+                    <span className="flex items-center gap-4">
+                      <span className="w-4 font-mono text-xs leading-4 font-normal tabular-nums text-[#7A8296]">
+                        {pillar.num}
+                      </span>
+                      <span className="text-[15px] leading-5 font-medium text-[#EEF0F5]">
                         {pillar.title}
                       </span>
                     </span>
-                    <span className="font-mono text-xs text-[#B2C5FF]">{open ? "—" : "+"}</span>
+                    <span className="font-mono text-xs leading-4 text-[#7A8296]">
+                      {open ? "−" : "+"}
+                    </span>
                   </button>
-                  <AnimatePresence initial={false}>
-                    {open ? (
-                      <motion.div
-                        initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25, ease: EASE_OUT }}
-                        className="overflow-hidden"
-                      >
-                        <div className="flex flex-col gap-3 pb-5 pl-7">
-                          <p className="text-sm leading-6 text-[#D0D7E2]">{pillar.body}</p>
-                          <p className="flex items-start gap-2 rounded border border-white/10 bg-white/5 px-3 py-2 text-xs leading-5 text-[#B2C5FF]">
-                            <Check weight="bold" className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                            <span>{pillar.takeaway}</span>
-                          </p>
-                        </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                  {open ? (
+                    <div className="flex flex-col gap-4 pb-6 pl-8">
+                      <p className="text-sm leading-6 font-normal text-[#A3A9B8]">{pillar.body}</p>
+                      <p className="border-l-2 border-[#4C8BFF] pl-3 text-xs leading-5 font-medium text-[#EEF0F5]">
+                        {pillar.takeaway}
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               );
             })}
@@ -519,37 +564,36 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
       </section>
 
       {/* ===================================================================
-          SECTION C: OWN YOUR BUSINESS — PAIRED TRANSFORMATION LEDGER
+          SECTION C: OWN YOUR BUSINESS — OPERATING SHIFT LEDGER
          =================================================================== */}
       <section
         id="before-after"
         aria-labelledby="before-after-headline"
-        className="scroll-mt-[72px] border-t border-[#D0D7E2] bg-[#F5F7FA] py-14 sm:py-20"
+        className="scroll-mt-[72px] border-t border-[#111827]/[0.08] bg-[#F5F7FA] py-20 sm:py-24"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="mx-auto max-w-6xl px-6 sm:px-8">
+          <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="mb-1.5 text-xs font-semibold tracking-widest text-[#0453CD] uppercase">
-                The Operating Shift
+              <p className="mb-2 text-xs leading-4 font-normal text-[#6B7487]">
+                Before and after the summit
               </p>
               <h2
                 id="before-after-headline"
-                className="font-display text-[28px] leading-[34px] font-bold tracking-[-0.5px] text-balance text-[#1A1C1C] md:text-[40px] md:leading-[46px] md:tracking-[-1px]"
+                className="font-display text-[28px] leading-[34px] font-medium! tracking-[-0.02em] text-[#111827] sm:text-[36px] sm:leading-[42px]"
               >
-                Own Your Business,{" "}
-                <span className="text-[#0453CD]">Don&rsquo;t Let It Own You</span>
+                Own your business instead of running inside it
               </h2>
             </div>
 
-            {/* Interactive View Switcher with Sliding Pill */}
+            {/* Quiet nested-radius segmented switcher (outer 10px - padding 4px = inner 6px) */}
             <div
               role="group"
-              aria-label="Transformation comparison view"
-              className="inline-flex w-fit rounded-full border border-[#D0D7E2] bg-white p-1"
+              aria-label="Comparison view"
+              className="inline-flex w-fit rounded-[10px] border border-[#111827]/[0.08] bg-[#ECEFF4] p-1"
             >
               {(
                 [
-                  { id: "both", label: "Side-by-Side" },
+                  { id: "both", label: "Side by side" },
                   { id: "before", label: "Before" },
                   { id: "after", label: "After" },
                 ] as const
@@ -561,154 +605,119 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
                     type="button"
                     aria-pressed={active}
                     onClick={() => setShiftView(tab.id)}
-                    className={`relative cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0453CD] ${
-                      active ? "text-white" : "text-[#434654] hover:text-[#1A1C1C]"
+                    className={`h-8 cursor-pointer rounded-[6px] px-3 text-xs leading-4 font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] ${
+                      active
+                        ? "bg-white text-[#111827] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                        : "text-[#4B5565] hover:text-[#111827]"
                     }`}
                   >
-                    {active ? (
-                      <motion.span
-                        layoutId="shift-view-pill"
-                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-[#0052CC]"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{tab.label}</span>
+                    {tab.label}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Column Labels on Desktop Side-by-Side */}
-          {shiftView === "both" ? (
-            <div className="mb-3 hidden grid-cols-12 gap-4 px-5 text-[11px] font-bold tracking-widest uppercase lg:grid">
-              <span className="col-span-2 text-[#5D6679]">Area</span>
-              <span className="col-span-4 text-[#5D6679]">Before the Summit</span>
-              <span className="col-span-1" />
-              <span className="col-span-5 text-[#0453CD]">After the Summit</span>
+          {/* Operating Shift Ledger */}
+          <div className="overflow-hidden rounded-2xl border border-[#111827]/[0.08] bg-white">
+            {/* Table header row (sentence case, muted role) */}
+            <div className="hidden grid-cols-12 gap-6 border-b border-[#111827]/[0.08] bg-[#F5F7FA]/60 px-6 py-3 text-xs leading-4 font-normal text-[#6B7487] lg:grid">
+              <span className="col-span-3">Operating area</span>
+              {shiftView !== "after" ? (
+                <span className={shiftView === "both" ? "col-span-4" : "col-span-9"}>
+                  Before the summit
+                </span>
+              ) : null}
+              {shiftView !== "before" ? (
+                <span className={shiftView === "both" ? "col-span-5" : "col-span-9"}>
+                  After the summit
+                </span>
+              ) : null}
             </div>
-          ) : null}
 
-          {/* Paired Transformation Rows */}
-          <div className="divide-y divide-[#D0D7E2] overflow-hidden rounded-xl border border-[#D0D7E2] bg-white">
-            {SHIFT_PAIRS.map((pair, idx) => (
-              <motion.div
-                key={pair.axis}
-                layout={!reduceMotion}
-                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.02 }}
-                transition={{ duration: 0.4, delay: idx * 0.05, ease: EASE_OUT }}
-                className="group grid grid-cols-1 gap-4 p-5 transition-colors duration-200 hover:bg-[#FAFBFD] sm:p-6 lg:grid-cols-12 lg:items-center"
-              >
-                <div className="flex items-center gap-2.5 lg:col-span-2">
-                  <span className="font-mono text-xs font-bold text-[#0453CD]">
-                    0{idx + 1}
-                  </span>
-                  <span className="font-display text-sm font-bold tracking-[-0.1px] text-[#1A1C1C]">
-                    {pair.axis}
-                  </span>
-                </div>
-
-                {shiftView !== "after" ? (
-                  <div
-                    className={`flex items-start gap-2.5 ${
-                      shiftView === "both" ? "lg:col-span-4" : "lg:col-span-10"
-                    }`}
-                  >
-                    <Minus
-                      weight="bold"
-                      className="mt-1 size-4 shrink-0 text-[#BA1A1A]/70"
-                      aria-hidden="true"
-                    />
-                    <p className="text-[14px] leading-6 text-[#5D6679] sm:text-[15px]">
-                      {pair.before}
-                    </p>
-                  </div>
-                ) : null}
-
-                {shiftView === "both" ? (
-                  <div
-                    className="hidden items-center justify-center lg:col-span-1 lg:flex"
-                    aria-hidden="true"
-                  >
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D0D7E2] bg-[#F5F7FA] text-[#0052CC] transition-all duration-200 group-hover:translate-x-0.5 group-hover:border-[#0052CC] group-hover:bg-[#0052CC] group-hover:text-white">
-                      <ArrowRight weight="bold" className="size-3.5" />
+            <div className="divide-y divide-[#111827]/[0.08]">
+              {SHIFT_PAIRS.map((pair) => (
+                <div
+                  key={pair.index}
+                  className="grid grid-cols-1 gap-4 px-6 py-6 transition-colors duration-150 hover:bg-[#F5F7FA]/60 lg:grid-cols-12 lg:items-start lg:gap-6"
+                >
+                  <div className="flex items-baseline gap-4 lg:col-span-3">
+                    <span className="w-4 shrink-0 font-mono text-xs leading-4 font-normal tabular-nums text-[#6B7487]">
+                      {pair.index}
+                    </span>
+                    <span className="text-sm leading-5 font-medium text-[#111827]">
+                      {pair.axis}
                     </span>
                   </div>
-                ) : null}
 
-                {shiftView !== "before" ? (
-                  <div
-                    className={`flex items-start gap-2.5 rounded-lg border border-[#0052CC]/15 bg-[#EEF4FF]/65 px-4 py-3 transition-colors duration-200 group-hover:border-[#0052CC]/35 group-hover:bg-[#EEF4FF] ${
-                      shiftView === "both" ? "lg:col-span-5" : "lg:col-span-10"
-                    }`}
-                  >
-                    <Check
-                      weight="bold"
-                      className="mt-1 size-4 shrink-0 text-[#0052CC]"
-                      aria-hidden="true"
-                    />
-                    <p className="text-[14px] leading-6 font-medium text-[#1A1C1C] sm:text-[15px]">
-                      {pair.after}
-                    </p>
-                  </div>
-                ) : null}
-              </motion.div>
-            ))}
+                  {shiftView !== "after" ? (
+                    <div className={shiftView === "both" ? "lg:col-span-4" : "lg:col-span-9"}>
+                      <span className="mb-1 block text-xs leading-4 text-[#6B7487] lg:hidden">
+                        Before
+                      </span>
+                      <p className="text-sm leading-6 font-normal text-[#4B5565]">{pair.before}</p>
+                    </div>
+                  ) : null}
+
+                  {shiftView !== "before" ? (
+                    <div
+                      className={`border-l-2 border-[#0052CC]/60 pl-4 ${
+                        shiftView === "both" ? "lg:col-span-5" : "lg:col-span-9"
+                      }`}
+                    >
+                      <span className="mb-1 block text-xs leading-4 text-[#6B7487] lg:hidden">
+                        After
+                      </span>
+                      <p className="text-sm leading-6 font-normal text-[#111827]">{pair.after}</p>
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===================================================================
-          SECTION D: PRECISION ROLLING-DIGIT CHRONOMETER COUNTDOWN BAR
+          SECTION D: QUIET PRECISION COUNTDOWN BAR (DARK INK BAND)
          =================================================================== */}
       <section
         id="summit-countdown"
         aria-labelledby="summit-countdown-headline"
-        className="relative scroll-mt-[72px] overflow-hidden border-y border-white/10 bg-[#0B0F17] py-10 text-[#F0F1F1] sm:py-12"
+        className="scroll-mt-[72px] border-y border-[#EEF0F5]/[0.08] bg-[#0B0D14] py-12 text-[#EEF0F5] sm:py-16"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(0,82,204,0.28),transparent_60%)]"
-        />
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center justify-between gap-7 px-4 text-center sm:px-8 lg:flex-row lg:text-left">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 px-6 text-center sm:px-8 lg:flex-row lg:text-left">
           <div className="max-w-sm">
-            <p className="mb-1.5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-widest text-[#B2C5FF] uppercase">
-              <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B2C5FF] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#B2C5FF]" />
-              </span>
-              <span>{SUMMIT_EVENT.dates} &bull; Crowne Plaza Pulchowk</span>
+            <p className="mb-2 font-mono text-xs leading-4 font-normal tracking-[0.01em] text-[#7A8296]">
+              {SUMMIT_EVENT.dates} &middot; Crowne Plaza Pulchowk
             </p>
             <h2
               id="summit-countdown-headline"
-              className="font-display text-2xl leading-tight font-bold tracking-[-0.5px] text-white sm:text-[28px]"
+              className="font-display text-2xl leading-8 font-medium! tracking-[-0.02em] text-[#EEF0F5] sm:text-[28px] sm:leading-[34px]"
             >
-              {SUMMIT_EVENT.eyebrow} Starts In
+              {SUMMIT_EVENT.eyebrow} starts in
             </h2>
           </div>
 
-          {/* Precision Rolling-Digit Chronometer */}
+          {/* Precision rolling-digit chronometer */}
           <div
             aria-label="Countdown to 3-Days Business Growth Summit"
-            className="grid grid-cols-4 divide-x divide-white/15 overflow-hidden rounded-xl border border-white/15 bg-white/[0.04]"
+            className="grid grid-cols-4 divide-x divide-[#EEF0F5]/[0.08] overflow-hidden rounded-xl border border-[#EEF0F5]/[0.08] bg-[#11141C]"
           >
             {[
               { value: countdown.days, label: "Days" },
-              { value: countdown.hours, label: "Hrs" },
-              { value: countdown.minutes, label: "Min" },
-              { value: countdown.seconds, label: "Sec" },
+              { value: countdown.hours, label: "Hours" },
+              { value: countdown.minutes, label: "Minutes" },
+              { value: countdown.seconds, label: "Seconds" },
             ].map((unit) => (
               <div
                 key={unit.label}
-                className="flex min-w-[74px] flex-col items-center justify-center px-3 py-3.5 sm:min-w-[92px] sm:px-5 sm:py-4"
+                className="flex w-20 flex-col items-center justify-center px-3 py-4 sm:w-24 sm:px-4"
               >
-                <span className="font-display text-2xl leading-none font-bold text-white sm:text-3xl">
+                <span className="font-display text-2xl leading-none font-medium! tabular-nums text-[#EEF0F5] sm:text-[32px]">
                   <RollingDigit value={unit.value} reduceMotion={reduceMotion} />
                 </span>
-                <span className="mt-1.5 font-mono text-[10px] font-semibold tracking-widest text-[#B2C5FF] uppercase">
+                <span className="mt-2 font-mono text-xs leading-4 font-normal text-[#7A8296]">
                   {unit.label}
                 </span>
               </div>
@@ -718,14 +727,10 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
           <button
             type="button"
             onClick={onBookNow}
-            className="group inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#B2C5FF] px-7 py-3.5 text-sm font-semibold text-[#1A1C1C] transition-all duration-150 hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B2C5FF]"
+            className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#EEF0F5] px-6 text-sm font-medium text-[#0B0D14] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EEF0F5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0D14]"
           >
-            <span>Reserve My Seat</span>
-            <ArrowRight
-              weight="bold"
-              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
+            <span>Reserve your seat</span>
+            <ArrowRight weight="regular" className="size-4" aria-hidden="true" />
           </button>
         </div>
       </section>
