@@ -341,19 +341,19 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-5",
     question: "5. What is the investment for the programme?",
     answer:
-      "The regular investment is Rs. 59,999 + VAT. An exclusive early-bird investment of Rs. 44,999 + VAT is available for the first 25 participants.",
+      "The regular investment is Rs. 59,999 + VAT. An exclusive early-bird investment of Rs. 29,999 + VAT is available for the first 25 participants.",
   },
   {
     id: "faq-6",
     question: "6. Do I need to pay the full investment upfront?",
     answer:
-      "No. You can reserve your seat with Rs. 9,999 and pay the remaining balance when joining the programme. If you choose not to continue after your complimentary demo session, your reservation is covered by our 100% full refund guarantee—no questions asked.",
+      "No. You can reserve your seat with Rs. 4,999 and pay the remaining balance when joining the programme. If you choose not to continue after your complimentary demo session, your reservation is covered by our 100% full refund guarantee—no questions asked.",
   },
   {
     id: "faq-7",
     question: "7. Can I experience the programme before committing fully?",
     answer:
-      "Yes. Once you reserve your seat with Rs. 9,999, you gain access to a complimentary 45-minute physical demo session with Lokesh Rohilla at the Business Doctor office on scheduled demo Saturdays (demo sessions are hosted on select Saturdays, not every Saturday). If you choose not to continue after the demo, you receive a 100% full refund of your reservation amount—no questions asked.",
+      "Yes. Once you reserve your seat with Rs. 4,999, you gain access to a complimentary 45-minute physical demo session with Lokesh Rohilla at the Business Doctor office on scheduled demo Saturdays (demo sessions are hosted on select Saturdays, not every Saturday). If you choose not to continue after the demo, you receive a 100% full refund of your reservation amount—no questions asked.",
   },
   {
     id: "faq-8",
@@ -365,9 +365,9 @@ export const FAQ_ITEMS: FaqItem[] = [
 
 export const CHAT_QUICK_ANSWERS: Record<string, string> = {
   "Programme Investment":
-    "Regular investment is Rs. 59,999 + VAT. Early-bird offer is Rs. 44,999 + VAT for the first 25 participants — reserve your seat with Rs. 9,999.",
+    "Regular investment is Rs. 59,999 + VAT. Early-bird offer is Rs. 29,999 + VAT for the first 25 participants — reserve your seat with Rs. 4,999.",
   "Complimentary Demo":
-    "After reserving your seat with Rs. 9,999, attend a complimentary 45-minute demo session with Lokesh Rohilla on a scheduled demo Saturday. 100% full refund guarantee, no questions asked, if you choose not to continue.",
+    "After reserving your seat with Rs. 4,999, attend a complimentary 45-minute demo session with Lokesh Rohilla on a scheduled demo Saturday. 100% full refund guarantee, no questions asked, if you choose not to continue.",
   "Office & WhatsApp":
     "Business Doctor Office: Khumaltar Height, Civil Homes, Phase IV, Lalitpur. WhatsApp or call us directly at +977 971-4639963.",
 };

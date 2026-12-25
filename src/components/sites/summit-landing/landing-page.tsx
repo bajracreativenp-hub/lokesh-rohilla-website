@@ -510,7 +510,7 @@ export function SummitLandingPage({
                 </a>
               </div>
               <p className="text-[13px] leading-5 text-[#434654]">
-                Reserve with Rs. 9,999 &bull; Early-bird Rs. 44,999 + VAT (first 25 participants).
+                Reserve with Rs. 4,999 &bull; Early-bird Rs. 29,999 + VAT (first 25 participants).
               </p>
             </div>
           </motion.div>

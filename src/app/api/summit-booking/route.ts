@@ -179,7 +179,7 @@ async function saveToPayloadCms(booking: BookingPayload): Promise<boolean> {
       email: booking.email,
       phone: booking.phone,
       company: booking.company || undefined,
-      message: `${EVENT_LABEL}\n[Seat Option]: ${booking.seatPass}\n[Company & Role]: ${booking.company || "Not provided"}\n[Note]: Rs. 9,999 reservation (Early-bird Rs. 44,999 + VAT / Regular Rs. 59,999 + VAT) + complimentary 45-minute scheduled demo session (100% full refund guarantee)`,
+      message: `${EVENT_LABEL}\n[Seat Option]: ${booking.seatPass}\n[Company & Role]: ${booking.company || "Not provided"}\n[Note]: Rs. 4,999 reservation (Early-bird Rs. 29,999 + VAT / Regular Rs. 59,999 + VAT) + complimentary 45-minute scheduled demo session (100% full refund guarantee)`,
     },
   });
   return true;
@@ -242,7 +242,7 @@ async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<bo
           </table>
 
           <div style="background: #EEF4FF; border: 1px solid #B2C5FF; border-radius: 8px; padding: 14px 16px; margin: 0 0 22px; font-size: 13px; line-height: 1.6; color: #1A1C1C;">
-            <strong>Investment &amp; Demo Guarantee:</strong> Reserve your seat with <strong>Rs. 9,999</strong> (Early-bird investment Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute physical demo session with Lokesh Rohilla on a scheduled Saturday at our office (<strong>${escapeHtml(OFFICE_DETAILS.address)}</strong>) with a <strong>100% full refund guarantee, no questions asked</strong> if you choose not to continue.
+            <strong>Investment &amp; Demo Guarantee:</strong> Reserve your seat with <strong>Rs. 4,999</strong> (Early-bird investment Rs. 29,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute physical demo session with Lokesh Rohilla on a scheduled Saturday at our office (<strong>${escapeHtml(OFFICE_DETAILS.address)}</strong>) with a <strong>100% full refund guarantee, no questions asked</strong> if you choose not to continue.
           </div>
 
           <div style="text-align: center; margin: 0 0 20px;">
@@ -273,7 +273,7 @@ async function sendBookingConfirmationEmail(booking: BookingPayload): Promise<bo
     `- Seat Option: ${booking.seatPass}`,
     `- Venue: ${OFFICE_DETAILS.summitVenue} (Magh 15, 16 & 17 • 9:00 AM – 5:30 PM NST)`,
     "",
-    `Investment & Guarantee: Reserve with Rs. 9,999 (Early-bird Rs. 44,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute demo session on a scheduled Saturday at Business Doctor Office (${OFFICE_DETAILS.address}) with a 100% full refund guarantee, no questions asked.`,
+    `Investment & Guarantee: Reserve with Rs. 4,999 (Early-bird Rs. 29,999 + VAT for first 25 participants; regular Rs. 59,999 + VAT). Includes a complimentary 45-minute demo session on a scheduled Saturday at Business Doctor Office (${OFFICE_DETAILS.address}) with a 100% full refund guarantee, no questions asked.`,
     "",
     `Questions? Reply to ${OFFICE_DETAILS.email} or WhatsApp ${OFFICE_DETAILS.phoneDisplay}.`,
   ].join("\n");

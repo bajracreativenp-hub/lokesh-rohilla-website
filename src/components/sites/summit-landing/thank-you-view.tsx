@@ -152,7 +152,7 @@ export function SummitThankYouView() {
               </div>
               <div className="flex items-center gap-2.5 sm:col-span-2">
                 <ShieldCheck weight="fill" className="size-4 shrink-0 text-[#0052CC]" aria-hidden="true" />
-                <p className="text-sm font-semibold text-[#1A1C1C]">Rs. 9,999 Seat Reservation</p>
+                <p className="text-sm font-semibold text-[#1A1C1C]">Rs. 4,999 Seat Reservation</p>
               </div>
             </div>
 
