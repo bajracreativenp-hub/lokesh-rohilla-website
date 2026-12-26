@@ -5,7 +5,6 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
-import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -46,7 +45,7 @@ export default buildConfig({
   collections: [Users, Media, Posts, Gallery, Events, Leads, Products],
   globals: [SiteSettings],
   editor: lexicalEditor(),
-  sharp,
+  // Native sharp cannot load in Cloudflare Workers workerd; omit so uploads pass through.
   plugins: [
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),

@@ -65,3 +65,6 @@ payload.db*
 lokesh-rohilla-logo/
 logo-design-skill/
 __pycache__/
+/dist/
+.vinext/
+.wrangler/

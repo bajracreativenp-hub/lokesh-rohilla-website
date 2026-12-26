@@ -40,10 +40,14 @@ function pruneExpiredMaps(now: number) {
 }
 
 /**
- * Extracts client IP trusting platform-injected proxy headers on Vercel first.
- * Never trusts spoofable multi-hop leftmost XFF values when Vercel headers exist.
+ * Extracts client IP trusting platform-injected proxy headers first
+ * (Cloudflare `cf-connecting-ip`, then Vercel `x-vercel-forwarded-for`).
+ * Never trusts spoofable multi-hop leftmost XFF values when platform headers exist.
  */
 export function getClientIp(request: Request): string {
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp;
+
   const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (vercelIp) return vercelIp;
 
@@ -208,7 +212,10 @@ export function isAllowedOrigin(request: Request): boolean {
     const originHost = parsedOrigin.hostname.toLowerCase();
     if (host && originHost === host) return true;
     if (originHost === "lokeshrohilla.com" || originHost === "www.lokeshrohilla.com") return true;
-    if (originHost.endsWith(".vercel.app") && originHost.includes("lokesh-rohilla-website")) {
+    if (
+      (originHost.endsWith(".vercel.app") || originHost.endsWith(".workers.dev")) &&
+      originHost.includes("lokesh-rohilla-website")
+    ) {
       return true;
     }
     if (
