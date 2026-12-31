@@ -268,20 +268,15 @@ export function ProgramHighlightsSections({ onBookNow }: { onBookNow: () => void
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 pt-2">
-                <div className="flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={onBookNow}
-                    className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0052CC] px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#0041A3] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
-                  >
-                    <span>Reserve your seat</span>
-                    <ArrowRight weight="regular" className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-                <p className="text-xs leading-4 font-normal tabular-nums text-[#6B7487]">
-                  Rs. 4,999 to reserve &middot; Early-bird Rs. 29,999 + VAT for first 25 seats
-                </p>
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={onBookNow}
+                  className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0052CC] px-6 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#0041A3] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052CC] focus-visible:ring-offset-2"
+                >
+                  <span>Reserve your seat</span>
+                  <ArrowRight weight="regular" className="size-4" aria-hidden="true" />
+                </button>
               </div>
             </div>
 
